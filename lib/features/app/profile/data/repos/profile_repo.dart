@@ -10,7 +10,7 @@ abstract class ProfileRepo {
     required String name,
     required String nameAr,
     required String birthdate,
-    required String gender,
+    String? gender,
     required String language,
     required List<String> heardAbout,
     String? fcmToken,

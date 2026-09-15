@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:image_cropper/image_cropper.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:roboo/core/utils/app_localizations.dart';
 import 'package:roboo/core/utils/assets_data.dart';
@@ -36,12 +37,47 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   final TextEditingController _emailController = TextEditingController();
   final ImagePicker _imagePicker = ImagePicker();
 
-  String _selectedGender = "female";
+  /// Null until the student picks one. A Google sign-up has no gender, and
+  /// pre-selecting a value would quietly save a choice they never made.
+  String? _selectedGender;
   String _profileImage = AssetsData.profile;
   String? _selectedImagePath;
   String? _selectedImageName;
   List<String> _selectedSources = const [];
   bool _didPopulate = false;
+
+  /// A snapshot of the form as loaded, so the save button can stay disabled
+  /// until the student actually changes something.
+  _ProfileSnapshot? _loadedSnapshot;
+
+  _ProfileSnapshot get _currentSnapshot => _ProfileSnapshot(
+    name: _nameController.text.trim(),
+    nameAr: _nameArController.text.trim(),
+    birthdate: _dateController.text.trim(),
+    gender: _selectedGender,
+    sources: _selectedSources,
+    imagePath: _selectedImagePath,
+  );
+
+  bool get _hasChanges =>
+      _loadedSnapshot != null && _currentSnapshot != _loadedSnapshot;
+
+  @override
+  void initState() {
+    super.initState();
+    // Typing in any field is a change the button has to react to.
+    for (final controller in [
+      _nameController,
+      _nameArController,
+      _dateController,
+    ]) {
+      controller.addListener(_onFieldChanged);
+    }
+  }
+
+  void _onFieldChanged() {
+    if (mounted) setState(() {});
+  }
 
   @override
   void dispose() {
@@ -60,13 +96,14 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     _dateController.text = user.birthdate ?? '';
     _emailController.text = user.email ?? '';
     _selectedGender = user.gender?.isNotEmpty == true
-        ? user.gender!
+        ? user.gender
         : _selectedGender;
     _profileImage = user.image?.isNotEmpty == true
         ? user.image!
         : AssetsData.profile;
     _selectedSources = List<String>.from(user.heardAbout);
     _didPopulate = true;
+    _loadedSnapshot = _currentSnapshot;
   }
 
   Future<void> _pickImage() async {
@@ -82,10 +119,37 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       requestFullMetadata: false,
     );
 
-    if (pickedImage == null) return;
+    if (pickedImage == null || !mounted) return;
+
+    // The avatar is shown in a hexagon, so the student chooses the area that
+    // lands inside it rather than getting whatever the centre of the photo
+    // happened to be. A square is the shape that framing works from.
+    final cropped = await ImageCropper().cropImage(
+      sourcePath: pickedImage.path,
+      aspectRatio: const CropAspectRatio(ratioX: 1, ratioY: 1),
+      compressQuality: 85,
+      uiSettings: [
+        AndroidUiSettings(
+          toolbarTitle: "crop_image".tr(context),
+          toolbarColor: AppColors.primaryColors,
+          toolbarWidgetColor: Colors.white,
+          activeControlsWidgetColor: AppColors.primaryColors,
+          lockAspectRatio: true,
+          hideBottomControls: false,
+        ),
+        IOSUiSettings(
+          title: "crop_image".tr(context),
+          aspectRatioLockEnabled: true,
+          resetAspectRatioEnabled: false,
+        ),
+      ],
+    );
+
+    // Backing out of the cropper keeps whatever was there before.
+    if (cropped == null || !mounted) return;
 
     setState(() {
-      _selectedImagePath = pickedImage.path;
+      _selectedImagePath = cropped.path;
       _selectedImageName = pickedImage.name;
     });
   }
@@ -175,6 +239,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                 ? _ProfileSubmitBar(
                     isLoading: isSubmitting,
                     onSubmit: () => _submit(context),
+                    isEnabled: _hasChanges,
                   )
                 : null,
             body: SafeArea(
@@ -213,15 +278,12 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                             ),
                             const SizedBox(height: 20),
                             buildLabel("what_is_your_arabic_name".tr(context)),
+                            // Optional: a Google sign-up arrives with no Arabic
+                            // name, and demanding one blocks every other edit.
                             CustomTextField(
                               hintText: "name_ar_hint".tr(context),
                               controller: _nameArController,
                               keyboardType: TextInputType.name,
-                              validator: (value) => Validator.validate(
-                                value,
-                                ValidationState.normal,
-                                context,
-                              ),
                             ),
                             const SizedBox(height: 20),
                             buildLabel("birth_date".tr(context)),
@@ -251,8 +313,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                             const SizedBox(height: 20),
                             buildLabel("gender_question".tr(context)),
                             GenderSelector(
-                              selectedGender: _selectedGender,
-                              enabled: false,
+                              selectedGender: _selectedGender ?? '',
                               onSelect: (val) =>
                                   setState(() => _selectedGender = val),
                             ),
@@ -279,7 +340,15 @@ class _ProfileSubmitBar extends StatelessWidget {
   final bool isLoading;
   final VoidCallback onSubmit;
 
-  const _ProfileSubmitBar({required this.isLoading, required this.onSubmit});
+  /// False until something on the form differs from what was loaded: the
+  /// button is grey and inert, so there is never a "save" of nothing.
+  final bool isEnabled;
+
+  const _ProfileSubmitBar({
+    required this.isLoading,
+    required this.onSubmit,
+    this.isEnabled = true,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -301,9 +370,13 @@ class _ProfileSubmitBar extends StatelessWidget {
             : PrimaryButton(
                 text: "save_changes".tr(context),
                 enterButton: true,
-                backgroundColor: AppColors.primaryColors,
-                mainColor: AppColors.primaryTwoColors,
-                onTap: onSubmit,
+                backgroundColor: isEnabled
+                    ? AppColors.primaryColors
+                    : Colors.grey,
+                mainColor: isEnabled
+                    ? AppColors.primaryTwoColors
+                    : Colors.grey.shade400,
+                onTap: isEnabled ? onSubmit : () {},
               ),
       ),
     );
@@ -361,4 +434,58 @@ class _LoadingButton extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Everything on the form that can change, compared by value so the save
+/// button reacts to a real edit and not to a rebuild.
+class _ProfileSnapshot {
+  final String name;
+  final String nameAr;
+  final String birthdate;
+  final String? gender;
+  final List<String> sources;
+  final String? imagePath;
+
+  const _ProfileSnapshot({
+    required this.name,
+    required this.nameAr,
+    required this.birthdate,
+    required this.gender,
+    required this.sources,
+    required this.imagePath,
+  });
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! _ProfileSnapshot) return false;
+
+    return name == other.name &&
+        nameAr == other.nameAr &&
+        birthdate == other.birthdate &&
+        gender == other.gender &&
+        imagePath == other.imagePath &&
+        _sameSources(sources, other.sources);
+  }
+
+  // Order is not meaningful for "where did you hear about us".
+  static bool _sameSources(List<String> a, List<String> b) {
+    if (a.length != b.length) return false;
+    final sortedA = [...a]..sort();
+    final sortedB = [...b]..sort();
+    for (var i = 0; i < sortedA.length; i++) {
+      if (sortedA[i] != sortedB[i]) return false;
+    }
+    return true;
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    name,
+    nameAr,
+    birthdate,
+    gender,
+    imagePath,
+    Object.hashAll([...sources]..sort()),
+  );
 }

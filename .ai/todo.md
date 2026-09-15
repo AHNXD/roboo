@@ -949,3 +949,165 @@ Three things worth knowing:
 **Side effect of the probing, on the owner's account:** homework 16 and 18 now have submissions from
 these tests (16 was left with a junk `.txt` at one point and has since been overwritten with a real
 png). Submitting again from the app replaces them.
+
+
+## Gender is editable again — 2026-08-31
+
+The profile screen passed `enabled: false` to `GenderSelector`, which wraps its options in an
+`IgnorePointer` — the control rendered normally and simply ignored every tap. One flag; removed.
+
+The endpoint was already right. Verified live on the demo account:
+
+- `gender=male` → `profile.updated`, and `auth/me` returns `male` afterwards.
+- `gender=banana` → `422 {"gender": ["The gender must be either male or female"]}`.
+- **omitted entirely → the stored value is kept**, not cleared.
+
+That last one matters for the case this was raised for. A Google sign-up has **no gender at all** —
+the demo account itself came back `gender: null`. The screen used to initialise
+`_selectedGender = "female"`, so such a student saving anything else would have silently been
+recorded as female without ever choosing. Now the field starts empty, and the request omits `gender`
+until they pick one — which the backend treats as "leave it alone" rather than "clear it". Both the
+json and the multipart paths omit it, so it behaves the same with and without a new profile picture.
+
+Note the demo account's gender was `null` before this check and is `female` after: there is no way
+to unset it through the API, only to change it between the two values.
+
+
+## Profile updates are now partial — 2026-08-31
+
+Enabling the gender selector exposed a bigger problem in the same screen, so it was fixed with it.
+
+**A Google sign-up could not save their profile at all.** The screen sent every field on every save
+and required an Arabic name and a birthdate — neither of which Google provides. Even past the
+client-side validators, the request was rejected:
+
+```
+POST auth/profile  name_ar=""  birthdate=""
+  → 422 {"name_ar": ["The name ar field must be a string."],
+         "birthdate": ["The birthdate must be a valid date"]}
+```
+
+The rule the endpoint actually follows, verified: **an omitted field keeps its stored value; an
+empty one is a validation error.** So the request now carries only what the student has —
+`name_ar`, `birthdate`, `gender` and `heard_about` are each left out when empty — and the two
+validators no longer demand fields the account may never have had. Confirmed live: name-only now
+answers `profile.updated`, and `name_ar` and `gender` are untouched afterwards.
+
+The same rule is applied in both request paths, since profile updates go out as json without a new
+picture and as multipart with one.
+
+### The practice worth keeping
+
+- **Absence is not a value.** Never seed a personal field with a default; a blank control is honest,
+  a pre-filled one silently answers for the student.
+- **Send what changed, not the whole form.** With a backend that treats omission as "leave alone",
+  a full-form resend can only lose information — and it turns one missing field into a wall in front
+  of every other edit.
+- **Make optionality survive the whole chain.** `gender` is `String?` from the widget to the
+  request; a `?? ''` anywhere in between would have put the bug straight back.
+- **Mirror the server's own validation** rather than inventing stricter rules: it accepts only
+  `male`/`female` and requires neither name_ar nor birthdate.
+
+
+## Edit profile: crop, label, disabled save — 2026-09-15
+
+**a. Cropping.** `image_cropper` (9.1.0) after the pick, locked to a square — the avatar sits in a
+hexagon, so the student chooses what lands inside it instead of getting whatever was at the centre
+of the photo. Backing out of the cropper keeps the previous picture. Android needs the crop screen
+registered as an activity in the manifest (the plugin does not do it), otherwise the first crop
+throws `ActivityNotFoundException`; added, and confirmed `UCropActivity` is in the built APK. iOS
+needs nothing.
+
+**b. Label.** `what_is_your_name` / `name_hint` now say *English name* in both languages. Both the
+register and edit-profile screens read the same keys, so one change covers both.
+
+**c. Save only when something changed.** The screen snapshots the form as loaded and compares on
+every rebuild; the button is grey and inert until a value differs. Text fields are compared
+trimmed, sources as a set, so a stray space or a re-ordered selection does not light it up, and an
+edit typed then reverted greys it again. After a successful save the form re-populates from the
+server and the snapshot resets, so the button goes back to grey on its own.
+
+
+## Server messages now respect the app language — 2026-09-15
+
+`coupons/apply` answers `"Invalid coupon code"` — an English sentence, and the same one whether
+`Accept-Language` says `ar` or `en` (verified). `translate()` returned any key it could not find
+unchanged, so that sentence reached the snackbar as-is for Arabic users. The same path was open to
+every other prose message the backend sends.
+
+Fixed in `AppLocalizations.translate`, which every `.tr()` call goes through, so it covers all
+screens at once — a sweep confirmed every `messages()` call in the app is already translated, so
+this is the only layer that needed to change:
+
+1. **Known sentences map to keys.** `serverMessageKeys` lists each English message observed on the
+   live API — invalid coupon, empty cart, second quiz attempt, locked lesson, unauthenticated,
+   not-found, validation-failed — and the key that says the same thing. Add to it when a new one
+   turns up.
+2. **Unknown prose falls back by locale.** No translation key contains a space, so a space means
+   prose from the server. English users see it as it is; anyone else gets `error_tryAgain` rather
+   than a language they did not choose.
+
+The second rule also catches joined validation messages ("The birthdate must be a valid date, …"),
+which lose their specificity for Arabic users. That is the right trade for now, and the fix belongs
+on the backend.
+
+**Backend ask:** honour `Accept-Language` for error messages, or return translation keys as the
+enrollment endpoint already does (`enrollment.invalid_code`). Until then the app's mapping table has
+to grow by hand each time a new sentence appears.
+
+
+## AI chat: keyboard covered the input — fixed 2026-09-15
+
+The suggestion chips and the text field lived in `Scaffold.bottomNavigationBar`. That slot is
+pinned to the physical bottom of the screen: Flutter shrinks only the *body* to make room for the
+keyboard, and leaves the bottom bar underneath it by design — it is meant for a navigation bar
+that should disappear while typing, not for the thing being typed into. `resizeToAvoidBottomInset`
+was already `true` and the manifest already used `adjustResize`; neither could help, because the
+widget was in the wrong slot.
+
+Measured before the change with a 320px keyboard: the field's bottom edge sat at y=828 on an
+844px screen — 304px under the keyboard.
+
+The footer is now the last child of the body's `Column`, so it moves with everything else. After:
+320px keyboard → field bottom 508, visible until 524; 400px keyboard → chips 368 and field 428,
+visible until 444. Zero layout errors in either case.
+
+Aside, noted while verifying: the machine ran out of disk mid-test (`No space left on device`),
+which is what made earlier runs hang rather than fail. The project's `build/` directory was 4.4GB
+and was cleared with `flutter clean`, plus ~330MB of temp dirs left by killed test runs. Gradle's
+8.6GB cache and Xcode's 2.2GB DerivedData were left alone — deleting those makes the next build
+very slow, so that is the owner's call.
+
+
+## Homework links — 2026-09-15
+
+Homework now carries an optional `links: [{title, url}]` — a simulator to solve on, a video to
+watch first. Parsed into `HomeworkLinkModel` and shown as a "Links" section between the task's
+description and the answer form, each row opening in the browser through `ExternalLinks`.
+
+- `title` may be null (the example shows one). The row then shows the url's host — "example.com" —
+  rather than a blank line, and a titled link shows its address underneath so the student knows
+  where it goes.
+- Entries with no url are dropped at parse time; a homework with no `links` key renders as before.
+
+Built from the example payload — the token had expired, so it was not confirmed against a live
+homework. The shape is explicit enough that the risk is low, but the first real one is worth a
+glance.
+
+
+## Topic chips scroll to the selection — 2026-09-15
+
+Arriving on the courses tab from a home-screen shape selected the topic, but the chip row stayed
+scrolled to the start, so a topic past the right edge was selected and invisible at the same time.
+
+`CourseFilterTabs` is now stateful: each chip carries a key, and whenever the selected index changes
+from outside (`didUpdateWidget`) it calls `Scrollable.ensureVisible` on that chip, centred and
+animated. Labels are translated and vary in width, so measuring positions by hand was never going
+to be reliable — keys let the framework find the chip wherever it landed.
+
+One thing that would have broken it silently: a `ListView.builder` only builds children near the
+viewport, and a chip that has never been built has no context to scroll to. `cacheExtent: 2000`
+builds every chip up front, which a handful of topics makes free.
+
+Verified: with eight chips on a 390pt screen, selecting Robotics (index 5) scrolled the row by
+1177pt and left the chip at x=130..260, fully inside the viewport.

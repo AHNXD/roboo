@@ -63,8 +63,11 @@ class _RobooAiScreenState extends State<RobooAiScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // The input lives in the body, not in `bottomNavigationBar`. Scaffold only
+    // shrinks the body to make room for the keyboard; the bottom-bar slot is
+    // pinned to the physical bottom and gets covered — it is meant for a nav
+    // bar that should disappear behind the keyboard, not for a text field.
     return Scaffold(
-      bottomNavigationBar: _buildFooter(),
       resizeToAvoidBottomInset: true,
       appBar: CustomAppbar(title: "ai_assistant_title".tr(context)),
       body: SafeArea(
@@ -90,6 +93,8 @@ class _RobooAiScreenState extends State<RobooAiScreen> {
                           },
                         ),
                 ),
+
+                _buildFooter(),
               ],
             ),
           ],

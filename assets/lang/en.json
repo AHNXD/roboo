@@ -106,8 +106,8 @@
   "profile.updated": "Profile updated successfully.",
   "delete_account": "Delete Account",
   "edit": "Edit",
-  "what_is_your_name": "What is your name?",
-  "name_hint": "Name",
+  "what_is_your_name": "What is your English name?",
+  "name_hint": "English name",
   "what_is_your_arabic_name": "What is your Arabic name?",
   "name_ar_hint": "Arabic name",
   "birth_date": "Birth Date",
@@ -345,5 +345,11 @@
   "homework_video_required": "A video is required",
   "change": "Change",
   "homework_your_file": "Your upload",
-  "homework_resubmit": "Submit again"
+  "homework_resubmit": "Submit again",
+  "crop_image": "Crop photo",
+  "coupon_invalid": "This activation code is not valid",
+  "unauthenticated": "Please sign in again",
+  "cart_is_empty": "Your cart is empty",
+  "lesson_locked": "Buy the course to watch this lesson",
+  "homework_links": "Links"
 }

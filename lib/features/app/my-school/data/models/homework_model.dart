@@ -50,6 +50,10 @@ class HomeworkModel {
   /// Only `GET homework/{id}` fills this; the list leaves it empty.
   final List<HomeworkQuestionModel> questions;
 
+  /// Links the teacher attached — a simulator to solve on, a video to watch
+  /// first. Optional; most homework has none. A link may have no title.
+  final List<HomeworkLinkModel> links;
+
   /// Present on both the list and the detail — this is how the app knows
   /// whether the student already handed in.
   final HomeworkSubmissionModel? mySubmission;
@@ -69,11 +73,13 @@ class HomeworkModel {
     this.creatorName,
     this.creatorNameAr,
     required this.questions,
+    this.links = const [],
     this.mySubmission,
   });
 
   factory HomeworkModel.fromJson(Map<String, dynamic> json) {
     final questions = json['questions'];
+    final links = json['links'];
     final section = json['section'];
     final creator = json['creator'];
     final submission = json['my_submission'];
@@ -116,6 +122,13 @@ class HomeworkModel {
       mySubmission: submission is Map<String, dynamic>
           ? HomeworkSubmissionModel.fromJson(submission)
           : null,
+      links: links is List
+          ? links
+                .whereType<Map<String, dynamic>>()
+                .map(HomeworkLinkModel.fromJson)
+                .where((link) => link.url.isNotEmpty)
+                .toList()
+          : const [],
     );
   }
 
@@ -155,5 +168,29 @@ class HomeworkModel {
     final due = DateTime.tryParse(dueAt ?? '');
     if (due == null || isSubmitted) return false;
     return due.toLocal().isBefore(DateTime.now());
+  }
+}
+
+/// A link on a homework. `title` is optional; the host stands in for it, so a
+/// bare `https://example.com/simulator` still reads as "example.com".
+class HomeworkLinkModel {
+  final String? title;
+  final String url;
+
+  const HomeworkLinkModel({this.title, required this.url});
+
+  factory HomeworkLinkModel.fromJson(Map<String, dynamic> json) {
+    return HomeworkLinkModel(
+      title: json['title']?.toString(),
+      url: json['url']?.toString().trim() ?? '',
+    );
+  }
+
+  String get displayTitle {
+    final text = title?.trim();
+    if (text != null && text.isNotEmpty) return text;
+
+    final host = Uri.tryParse(url)?.host ?? '';
+    return host.isNotEmpty ? host.replaceFirst('www.', '') : url;
   }
 }

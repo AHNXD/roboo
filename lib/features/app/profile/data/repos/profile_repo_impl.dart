@@ -59,7 +59,7 @@ class ProfileRepoImpl implements ProfileRepo {
     required String name,
     required String nameAr,
     required String birthdate,
-    required String gender,
+    String? gender,
     required String language,
     required List<String> heardAbout,
     String? fcmToken,
@@ -67,13 +67,19 @@ class ProfileRepoImpl implements ProfileRepo {
     String? imageName,
   }) async {
     try {
+      // A partial update: only fields the student actually has are sent, and
+      // the backend keeps whatever it already holds for the rest. Sending an
+      // empty string instead is rejected outright — `birthdate: ""` answers
+      // "The birthdate must be a valid date" — which used to make a profile
+      // with missing fields unsavable, exactly the case a Google sign-up
+      // lands in.
       final data = <String, dynamic>{
         'name': name,
-        'name_ar': nameAr,
-        'birthdate': birthdate,
-        'gender': gender,
+        if (nameAr.isNotEmpty) 'name_ar': nameAr,
+        if (birthdate.isNotEmpty) 'birthdate': birthdate,
+        if (gender != null && gender.isNotEmpty) 'gender': gender,
         'language': language,
-        'heard_about': heardAbout,
+        if (heardAbout.isNotEmpty) 'heard_about': heardAbout,
       };
       if (fcmToken?.isNotEmpty == true) {
         data['fcm_token'] = fcmToken;
@@ -91,11 +97,16 @@ class ProfileRepoImpl implements ProfileRepo {
       final formData = FormData();
       formData.fields.addAll([
         MapEntry('name', data['name'].toString()),
-        MapEntry('name_ar', data['name_ar'].toString()),
-        MapEntry('birthdate', data['birthdate'].toString()),
-        MapEntry('gender', data['gender'].toString()),
         MapEntry('language', data['language'].toString()),
+        // Same rule as above: an absent field is left out, not blanked.
+        if (data['name_ar'] != null)
+          MapEntry('name_ar', data['name_ar'].toString()),
+        if (data['birthdate'] != null)
+          MapEntry('birthdate', data['birthdate'].toString()),
       ]);
+      if (data['gender'] != null) {
+        formData.fields.add(MapEntry('gender', data['gender'].toString()));
+      }
       for (final source in heardAbout) {
         formData.fields.add(MapEntry('heard_about[]', source));
       }

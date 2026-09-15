@@ -128,6 +128,14 @@ class _HomeworkDetailsScreenState extends State<HomeworkDetailsScreen> {
           ),
         const SizedBox(height: 12),
         _buildMetaRow(context, homework, languageCode),
+
+        // Where the teacher wants the work done or watched first. Shown above
+        // the answer form because the student needs it before answering.
+        if (homework.links.isNotEmpty) ...[
+          const SizedBox(height: 16),
+          _HomeworkLinks(links: homework.links),
+        ],
+
         const SizedBox(height: 16),
 
         if (homework.mySubmission != null)
@@ -618,6 +626,87 @@ class _SubmittedAttachment extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// The teacher's links, each opening in the browser. A link with no title
+/// shows its host, so the row is never blank.
+class _HomeworkLinks extends StatelessWidget {
+  final List<HomeworkLinkModel> links;
+
+  const _HomeworkLinks({required this.links});
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          "homework_links".tr(context),
+          style: GoogleFonts.cairo(fontWeight: FontWeight.bold),
+        ),
+        const SizedBox(height: 8),
+        for (final link in links)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: GestureDetector(
+              onTap: () => ExternalLinks.openUrl(context, link.url),
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 12,
+                ),
+                decoration: BoxDecoration(
+                  color: AppColors.primaryColors.withValues(alpha: 0.06),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(
+                    color: AppColors.primaryColors.withValues(alpha: 0.35),
+                  ),
+                ),
+                child: Row(
+                  children: [
+                    const Icon(
+                      Icons.link,
+                      color: AppColors.primaryColors,
+                      size: 20,
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            link.displayTitle,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: GoogleFonts.cairo(
+                              fontWeight: FontWeight.w600,
+                              color: Colors.black87,
+                            ),
+                          ),
+                          // The address itself, so the student knows where a
+                          // titled link is taking them.
+                          if (link.title?.trim().isNotEmpty == true)
+                            Text(
+                              link.url,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: GoogleFonts.cairo(
+                                fontSize: 11,
+                                color: Colors.grey,
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                    const Icon(Icons.open_in_new, size: 16, color: Colors.grey),
+                  ],
+                ),
+              ),
+            ),
+          ),
+      ],
     );
   }
 }

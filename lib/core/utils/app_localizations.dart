@@ -26,7 +26,43 @@ class AppLocalizations {
     });
   }
 
-  String translate(String key) => _localizedString[key] ?? key;
+  /// English sentences the backend sends instead of translation keys, mapped
+  /// to the key that says the same thing. It ignores `Accept-Language` for
+  /// these — verified: `coupons/apply` answers "Invalid coupon code" whether
+  /// the header says `ar` or `en` — so the app has to do the translating.
+  ///
+  /// Every entry was observed on the live API; add to it when a new one turns
+  /// up rather than letting it fall through to the generic message below.
+  static const Map<String, String> serverMessageKeys = {
+    'Invalid coupon code': 'coupon_invalid',
+    'Resource not found': 'notFound',
+    'Validation failed': 'validationError',
+    'Unauthenticated': 'unauthenticated',
+    'Your cart is empty.': 'cart_is_empty',
+    'You have already taken this course quiz. Only one attempt is allowed.':
+        'quiz_already_solved',
+    'Access denied. Please purchase the course to view this lesson.':
+        'lesson_locked',
+  };
+
+  String translate(String key) {
+    final direct = _localizedString[key];
+    if (direct != null) return direct;
+
+    final mapped = serverMessageKeys[key];
+    if (mapped != null) return _localizedString[mapped] ?? mapped;
+
+    // A sentence the app has no translation for. Translation keys never
+    // contain a space, so a space means prose from the server. English users
+    // can read it as it is; anyone else gets the generic message rather than
+    // a language they did not choose.
+    final isProse = key.contains(' ');
+    if (isProse && locale?.languageCode != 'en') {
+      return _localizedString['error_tryAgain'] ?? key;
+    }
+
+    return key;
+  }
 }
 
 class _AppLocalizationsDelegate

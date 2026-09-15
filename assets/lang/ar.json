@@ -108,8 +108,8 @@
   "profile.updated": "تم تحديث الملف الشخصي بنجاح.",
   "delete_account": "حذف الحساب",
   "edit": "تعديل",
-  "what_is_your_name": "ما اسمك؟",
-  "name_hint": "الاسم",
+  "what_is_your_name": "ما اسمك باللغة الإنجليزية؟",
+  "name_hint": "الاسم باللغة الإنجليزية",
   "what_is_your_arabic_name": "ما اسمك باللغة العربية؟",
   "name_ar_hint": "الاسم باللغة العربية",
   "birth_date": "تاريخ الولادة",
@@ -347,5 +347,11 @@
   "homework_video_required": "الفيديو مطلوب",
   "change": "تغيير",
   "homework_your_file": "الملف المرفوع",
-  "homework_resubmit": "إعادة الإرسال"
+  "homework_resubmit": "إعادة الإرسال",
+  "crop_image": "قص الصورة",
+  "coupon_invalid": "رمز التفعيل غير صالح",
+  "unauthenticated": "يرجى تسجيل الدخول مرة أخرى",
+  "cart_is_empty": "سلة التسوق فارغة",
+  "lesson_locked": "اشترِ الدورة لمشاهدة هذا الدرس",
+  "homework_links": "الروابط"
 }
