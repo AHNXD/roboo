@@ -9,6 +9,9 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import '../utils/services_locater.dart';
 import 'fcm_token_sync.dart';
 
+/// Runs in a separate isolate when a message arrives in the background. The
+/// pragma keeps release (AOT) builds from tree-shaking it away.
+@pragma('vm:entry-point')
 Future<void> handleBackgroundMessage(RemoteMessage message) async {
   final FlutterLocalNotificationsPlugin localNotifications =
       FlutterLocalNotificationsPlugin();

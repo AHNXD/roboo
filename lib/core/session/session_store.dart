@@ -53,11 +53,17 @@ class SessionStore {
   Future<void> clear() async {
     _token = null;
     isGuest = true;
+    // Two separate attempts: a keystore failure must not leave the cached
+    // user profile behind.
     try {
       await _vault.delete();
+    } catch (error) {
+      log('Could not erase the stored token: $error');
+    }
+    try {
       await CacheHelper.removeData(key: userKey);
     } catch (error) {
-      log('Could not erase the stored session: $error');
+      log('Could not erase the cached user: $error');
     }
   }
 }

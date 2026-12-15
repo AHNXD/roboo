@@ -1,7 +1,7 @@
-import 'dart:async';
 import 'package:roboo/core/widgets/primary_button_loading.dart';
 
 import 'package:flutter/material.dart';
+import 'package:roboo/core/utils/resend_countdown.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:roboo/core/utils/app_localizations.dart';
 import 'package:roboo/core/utils/colors.dart';
@@ -28,43 +28,16 @@ class RegisterVerificationScreen extends StatefulWidget {
       _RegisterVerificationScreenState();
 }
 
-class _RegisterVerificationScreenState
-    extends State<RegisterVerificationScreen> {
+class _RegisterVerificationScreenState extends State<RegisterVerificationScreen>
+    with ResendCountdown<RegisterVerificationScreen> {
   static const int _otpLength = 6;
-  static const int _resendDuration = 30;
 
   String _code = '';
-  int _secondsLeft = _resendDuration;
-  Timer? _timer;
 
   @override
   void initState() {
     super.initState();
-    _startTimer();
-  }
-
-  @override
-  void dispose() {
-    _timer?.cancel();
-    super.dispose();
-  }
-
-  void _startTimer() {
-    _timer?.cancel();
-    setState(() => _secondsLeft = _resendDuration);
-    _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
-      if (_secondsLeft <= 1) {
-        timer.cancel();
-        if (mounted) {
-          setState(() => _secondsLeft = 0);
-        }
-        return;
-      }
-
-      if (mounted) {
-        setState(() => _secondsLeft--);
-      }
-    });
+    startResendCountdown();
   }
 
   void _verifyCode(BuildContext context) {
@@ -118,13 +91,13 @@ class _RegisterVerificationScreenState
                 ? state.message
                 : 'register_verification_code_sent';
             showSuccessMessage(context, resendMessage.tr(context));
-            _startTimer();
+            startResendCountdown();
           }
         },
         builder: (context, state) {
           final isVerifying = state is RegisterVerificationLoading;
           final isResending = state is RegisterResendLoading;
-          final canResend = _secondsLeft == 0 && !isResending && !isVerifying;
+          final canResend = resendReady && !isResending && !isVerifying;
 
           return Scaffold(
             resizeToAvoidBottomInset: true,
@@ -183,7 +156,7 @@ class _RegisterVerificationScreenState
                                       ? 'wait'.tr(context)
                                       : canResend
                                       ? 'resend_code'.tr(context)
-                                      : '${'resend_code'.tr(context)} 00:${_secondsLeft.toString().padLeft(2, '0')}',
+                                      : resendCountdownLabel(context),
                                   style: TextStyle(
                                     color: canResend
                                         ? AppColors.primaryColors

@@ -6,14 +6,12 @@ import '../utils/colors.dart';
 /// colour, radius and drop shadow, with a spinner instead of the label, and
 /// not tappable.
 class PrimaryButtonLoading extends StatelessWidget {
-  const PrimaryButtonLoading({super.key, this.height = 40});
-
-  final double height;
+  const PrimaryButtonLoading({super.key});
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      height: height,
+      height: 40,
       width: double.infinity,
       decoration: BoxDecoration(
         color: AppColors.primaryColors,

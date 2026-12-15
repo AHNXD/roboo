@@ -1,7 +1,7 @@
-import 'dart:async';
 import 'package:roboo/core/widgets/primary_button_loading.dart';
 
 import 'package:flutter/material.dart';
+import 'package:roboo/core/utils/resend_countdown.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:roboo/core/utils/enums.dart';
 import 'package:roboo/core/utils/functions.dart';
@@ -28,9 +28,9 @@ class ForgotPasswordScreen extends StatefulWidget {
   State<ForgotPasswordScreen> createState() => _ForgotPasswordScreenState();
 }
 
-class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
+class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
+    with ResendCountdown<ForgotPasswordScreen> {
   static const int _otpLength = 6;
-  static const int _resendDuration = 30;
 
   int _currentStep = 1; // 1 = Email, 2 = OTP, 3 = New Password
   final _formKey = GlobalKey<FormState>();
@@ -38,12 +38,9 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   final TextEditingController _passController = TextEditingController();
   final TextEditingController _confirmController = TextEditingController();
   String _code = '';
-  int _secondsLeft = 0;
-  Timer? _timer;
 
   @override
   void dispose() {
-    _timer?.cancel();
     _emailController.dispose();
     _passController.dispose();
     _confirmController.dispose();
@@ -75,24 +72,6 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
       default:
         return "";
     }
-  }
-
-  void _startResendTimer() {
-    _timer?.cancel();
-    setState(() => _secondsLeft = _resendDuration);
-    _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
-      if (_secondsLeft <= 1) {
-        timer.cancel();
-        if (mounted) {
-          setState(() => _secondsLeft = 0);
-        }
-        return;
-      }
-
-      if (mounted) {
-        setState(() => _secondsLeft--);
-      }
-    });
   }
 
   void _nextStep(BuildContext context) {
@@ -130,7 +109,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   }
 
   void _resendCode(BuildContext context) {
-    if (_secondsLeft > 0) return;
+    if (!resendReady) return;
 
     context.read<ResetPasswordCubit>().resendCode(
       email: _emailController.text.trim(),
@@ -159,13 +138,13 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                 : "reset_code_sent";
             showSuccessMessage(context, message.tr(context));
             setState(() => _currentStep = 2);
-            _startResendTimer();
+            startResendCountdown();
           } else if (state is ResendCodeSuccess) {
             final message = state.message.isNotEmpty
                 ? state.message
                 : "reset_code_sent";
             showSuccessMessage(context, message.tr(context));
-            _startResendTimer();
+            startResendCountdown();
           } else if (state is ResetPasswordSuccess) {
             final message = state.loginResponse.message.isNotEmpty
                 ? state.loginResponse.message
@@ -286,15 +265,15 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                                 if (_currentStep == 2) ...[
                                   const SizedBox(height: 16),
                                   TextButton(
-                                    onPressed: _secondsLeft == 0 && !isResending
+                                    onPressed: resendReady && !isResending
                                         ? () => _resendCode(context)
                                         : null,
                                     child: Text(
                                       isResending
                                           ? "wait".tr(context)
-                                          : _secondsLeft == 0
+                                          : resendReady
                                           ? "resend_code".tr(context)
-                                          : "${"resend_code".tr(context)} 00:${_secondsLeft.toString().padLeft(2, '0')}",
+                                          : resendCountdownLabel(context),
                                       style: TextStyle(
                                         color: AppColors.primaryColors
                                             .withValues(alpha: 0.6),

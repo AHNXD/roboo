@@ -206,13 +206,14 @@ Multipart uses `_apiServices.postFormData(endPoint: ..., data: FormData.fromMap(
 ```dart
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:roboo/core/utils/safe_emit.dart';
 
 import '../../../data/models/quiz_model.dart';
 import '../../../data/repos/quizzes_repo.dart';
 
 part 'quizzes_state.dart';
 
-class QuizzesCubit extends Cubit<QuizzesState> {
+class QuizzesCubit extends Cubit<QuizzesState> with SafeEmit<QuizzesState> {
   final QuizzesRepo _quizzesRepo;
 
   QuizzesCubit(this._quizzesRepo) : super(const QuizzesInitial());
@@ -354,8 +355,9 @@ app-wide cubits use `BlocProvider.value(value: getit<CartCubit>())`.
 Actions dispatch through `context.read<XCubit>().method(...)` — never a repository call.
 
 Shared presentation widgets to reuse before writing new ones:
-`StatusDisplayWidget` (loading / empty / error), `ShimmerContainer`, `CustomErrorWidget`,
-`CustomImageWidget`, `CustomAppbar`, `PrimaryButton`.
+`StatusDisplayWidget` (loading / empty / error), `CustomImageWidget`, `CustomAppbar`,
+`PrimaryButton`, `PrimaryButtonLoading`, `LoadMoreIndicator` (pagination spinner),
+`CodeEntryDialog`, `SkewedIcon`, and `showErrorMessage` / `showSuccessMessage` for snackbars.
 
 ---
 
@@ -376,8 +378,10 @@ return (the error path renders `errorMsg.tr(context)`, so an unmapped key leaks 
 ## 9. Verify
 
 ```bash
-/Users/ahn/develop/flutter/bin/flutter analyze
+flutter analyze   # 0 issues
+flutter test
 ```
 
-There is no `test/` directory and no test convention. Do not stand one up as part of an
-integration task.
+Add a repository test under `test/` mirroring `lib/`: run the real `ApiServices` on
+`FakeHttpAdapter` (`test/helpers/fake_http.dart`) and assert the success, empty and error
+paths. See `test/features/auth/login_repo_test.dart` for the pattern.

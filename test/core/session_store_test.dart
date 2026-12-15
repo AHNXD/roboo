@@ -44,4 +44,20 @@ void main() {
     expect(CacheHelper.getData(key: SessionStore.userKey), isNull);
     expect(isGuest, isTrue);
   });
+
+  test(
+    'clear still drops the cached user when the token store fails',
+    () async {
+      final vault = FakeTokenVault();
+      final store = SessionStore(vault);
+      await store.save(token: 't3', userJson: {'id': 9});
+
+      vault.failDeletes = true;
+      await store.clear();
+
+      expect(store.token, isNull);
+      expect(isGuest, isTrue);
+      expect(CacheHelper.getData(key: SessionStore.userKey), isNull);
+    },
+  );
 }

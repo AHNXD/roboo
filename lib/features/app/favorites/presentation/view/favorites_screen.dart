@@ -2,12 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:roboo/core/utils/app_localizations.dart';
 import 'package:roboo/core/utils/colors.dart';
-import 'package:roboo/core/utils/functions.dart';
 import 'package:roboo/core/utils/services_locater.dart';
 import 'package:roboo/core/widgets/custom_appbar.dart';
 import 'package:roboo/core/widgets/status_display_widget.dart';
 import 'package:roboo/features/app/favorites/presentation/view-model/favorites_cubit/favorites_cubit.dart';
 import 'package:roboo/features/app/favorites/presentation/view/widgets/favorite_product_card_widget.dart';
+import 'package:roboo/features/app/favorites/presentation/view/widgets/favorite_toggle_feedback.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:roboo/features/app/courses/presentation/view-model/course_favorites_cubit/course_favorites_cubit.dart';
 import 'package:roboo/features/app/favorites/presentation/view/widgets/favorite_courses_tab.dart';
@@ -46,18 +46,7 @@ class _FavoritesScreenState extends State<FavoritesScreen>
     return BlocProvider.value(
       value: getit<FavoritesCubit>()..refreshFavorites(),
       child: BlocConsumer<FavoritesCubit, FavoritesState>(
-        listener: (context, state) {
-          if (state is FavoriteToggleSuccess) {
-            showSuccessMessage(
-              context,
-              state.isNowFavorite
-                  ? "favorite_added".tr(context)
-                  : "favorite_removed".tr(context),
-            );
-          } else if (state is FavoriteToggleError) {
-            showErrorMessage(context, state.errorMsg.tr(context));
-          }
-        },
+        listener: showFavoriteToggleFeedback,
         builder: (context, state) {
           return Scaffold(
             backgroundColor: Colors.white,

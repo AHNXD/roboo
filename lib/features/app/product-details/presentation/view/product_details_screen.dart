@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:roboo/features/app/store/presentation/view/widgets/store_action_feedback.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:roboo/core/utils/assets_data.dart';
-import 'package:roboo/core/utils/functions.dart';
 import 'package:roboo/core/utils/services_locater.dart';
 import 'package:roboo/core/widgets/custom_back_button.dart';
 import 'package:roboo/core/utils/app_localizations.dart';
@@ -62,40 +62,7 @@ class ProductDetailsScreen extends StatelessWidget {
         BlocProvider.value(value: getit<CartCubit>()),
         BlocProvider.value(value: getit<FavoritesCubit>()),
       ],
-      child: MultiBlocListener(
-        listeners: [
-          BlocListener<CartCubit, CartState>(
-            // Both this screen and the one pushed over it listen to the same
-            // app-wide cubit, so without this the message appears once per
-            // mounted listener. Only the visible route reports.
-            listenWhen: (_, _) => ModalRoute.of(context)?.isCurrent ?? true,
-            listener: (context, state) {
-              if (state is CartItemAdded) {
-                showSuccessMessage(context, "cart_item_added".tr(context));
-              } else if (state is CartActionError) {
-                showErrorMessage(context, state.errorMsg.tr(context));
-              }
-            },
-          ),
-          BlocListener<FavoritesCubit, FavoritesState>(
-            // Both this screen and the one pushed over it listen to the same
-            // app-wide cubit, so without this the message appears once per
-            // mounted listener. Only the visible route reports.
-            listenWhen: (_, _) => ModalRoute.of(context)?.isCurrent ?? true,
-            listener: (context, state) {
-              if (state is FavoriteToggleSuccess) {
-                showSuccessMessage(
-                  context,
-                  state.isNowFavorite
-                      ? "favorite_added".tr(context)
-                      : "favorite_removed".tr(context),
-                );
-              } else if (state is FavoriteToggleError) {
-                showErrorMessage(context, state.errorMsg.tr(context));
-              }
-            },
-          ),
-        ],
+      child: StoreActionFeedback(
         child: BlocBuilder<ProductDetailsCubit, ProductDetailsState>(
           builder: (context, state) {
             return switch (state) {

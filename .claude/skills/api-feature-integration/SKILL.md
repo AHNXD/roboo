@@ -27,7 +27,7 @@ Exact code templates for each layer: `references/patterns.md`.
 3. `docs/api/update-profile-api.md` — older prose doc, still useful for profile error detail.
 4. `docs/api/endpoint-digest.md` — readable digest of the collection.
 
-`lib/core/Api_services/urls.dart` still holds dead legacy paths (`login`, `get_profile`, …). Use only the `// current …` sections; add new paths there as `static const`. Never hardcode a path string inside a repository.
+`lib/core/Api_services/urls.dart` groups paths by area (`// current auth endpoints`, `// protected shop endpoints`, …); add new paths to the matching group as `static const`. Never hardcode a path string inside a repository.
 
 If the collection has no endpoint for what the UI needs, stop and report it. Do not invent endpoints — there is no backend for `games` or `roboo-ai`.
 
@@ -51,7 +51,7 @@ Then wire the screen with `BlocProvider` + `BlocBuilder`, and delete the mock li
 - **Localized fields:** models expose `titleFor(languageCode)` / `nameFor(...)` / `descriptionFor(...)`; screens pass `Localizations.localeOf(context).languageCode`. Do not pick `_ar` fields inside widgets.
 - **`price` arrives as a String** — keep it a String unless you need arithmetic.
 - **Multipart** (profile image) uses `ApiServices.postFormData`, not `post`.
-- **Token** is injected by `ApiServices` from `CacheHelper`. Never pass a token from a widget, and do not gate a screen on login just because the endpoint is in a protected Postman folder — check `docs/api/feature-api-mapping.md` risk notes first (leaderboard and forgot-password are both flagged ambiguous).
+- **Token** is injected by `ApiServices` from `SessionStore`. Never pass a token from a widget, and do not gate a screen on login just because the endpoint is in a protected Postman folder — check `docs/api/feature-api-mapping.md` risk notes first (leaderboard and forgot-password are both flagged ambiguous).
 - **Cubit ownership:** create the feature Cubit at the screen with `BlocProvider(create: (_) => XCubit(getit.get())..load())`. Only app-wide cubits live in `get_it` (`CartCubit`, `FavoritesCubit`, `CourseFavoritesCubit`, `NotificationsBadgeCubit`, `LocaleCubit`, `MainNavCubit` as lazy singletons, `OrdersCubit` as a factory) and are reused with `BlocProvider.value(value: getit<CartCubit>())`.
 - **401 and 403 are different.** 401 means the token is missing/expired — `AuthInterceptor` bounces to login. 403 means authenticated but not allowed (a student token on a `teacher/*` route); never log the user out for it.
 - **Some API surfaces have no screen at all** — student enrollment, student homework, and the whole teacher app. Those are new features, not integrations; check `docs/api/feature-api-mapping.md` before assuming a screen exists.
@@ -62,7 +62,7 @@ Then wire the screen with `BlocProvider` + `BlocBuilder`, and delete the mock li
 - Loading, loaded, empty, and error are all handled — empty is a distinct state, not an empty list rendered as success.
 - Repo is registered in `services_locater.dart`.
 - New keys exist in **both** `en.json` and `ar.json`.
-- `flutter analyze` adds no issues.
+- `flutter analyze` adds no issues and `flutter test` passes, with a repository test for the new endpoint.
 - Report anything the backend contract left ambiguous instead of guessing a field name.
 
 ## Running against a real backend

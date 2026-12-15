@@ -1,7 +1,7 @@
-import 'dart:async';
 import 'package:roboo/core/widgets/primary_button_loading.dart';
 
 import 'package:flutter/material.dart';
+import 'package:roboo/core/utils/resend_countdown.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_otp_text_field/flutter_otp_text_field.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -27,42 +27,21 @@ class ChangePasswordScreen extends StatefulWidget {
   State<ChangePasswordScreen> createState() => _ChangePasswordScreenState();
 }
 
-class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
+class _ChangePasswordScreenState extends State<ChangePasswordScreen>
+    with ResendCountdown<ChangePasswordScreen> {
   static const int _otpLength = 6;
-  static const int _resendDuration = 30;
 
   final _formKey = GlobalKey<FormState>();
   final _passwordController = TextEditingController();
   final _confirmPasswordController = TextEditingController();
   String _code = '';
   bool _codeRequested = false;
-  int _secondsLeft = 0;
-  Timer? _timer;
 
   @override
   void dispose() {
-    _timer?.cancel();
     _passwordController.dispose();
     _confirmPasswordController.dispose();
     super.dispose();
-  }
-
-  void _startResendTimer() {
-    _timer?.cancel();
-    setState(() => _secondsLeft = _resendDuration);
-    _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
-      if (_secondsLeft <= 1) {
-        timer.cancel();
-        if (mounted) {
-          setState(() => _secondsLeft = 0);
-        }
-        return;
-      }
-
-      if (mounted) {
-        setState(() => _secondsLeft--);
-      }
-    });
   }
 
   void _requestCode(BuildContext context) {
@@ -71,7 +50,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
   }
 
   void _resendCode(BuildContext context) {
-    if (_secondsLeft > 0) return;
+    if (!resendReady) return;
     FocusScope.of(context).unfocus();
     context.read<ProfilePasswordCubit>().resendPasswordUpdateCode();
   }
@@ -109,13 +88,13 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                 : 'profile_password_code_sent';
             showSuccessMessage(context, message.tr(context));
             setState(() => _codeRequested = true);
-            _startResendTimer();
+            startResendCountdown();
           } else if (state is ProfilePasswordCodeResent) {
             final message = state.message.isNotEmpty
                 ? state.message
                 : 'profile_password_code_sent';
             showSuccessMessage(context, message.tr(context));
-            _startResendTimer();
+            startResendCountdown();
           } else if (state is ProfilePasswordUpdateSuccess) {
             final message = state.response.message.isNotEmpty
                 ? state.response.message
@@ -214,15 +193,15 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                           if (_codeRequested) ...[
                             const SizedBox(height: 16),
                             TextButton(
-                              onPressed: _secondsLeft == 0 && !isResending
+                              onPressed: resendReady && !isResending
                                   ? () => _resendCode(context)
                                   : null,
                               child: Text(
                                 isResending
                                     ? 'wait'.tr(context)
-                                    : _secondsLeft == 0
+                                    : resendReady
                                     ? 'resend_code'.tr(context)
-                                    : '${'resend_code'.tr(context)} 00:${_secondsLeft.toString().padLeft(2, '0')}',
+                                    : resendCountdownLabel(context),
                                 style: GoogleFonts.cairo(
                                   color: AppColors.primaryColors.withValues(
                                     alpha: 0.65,
