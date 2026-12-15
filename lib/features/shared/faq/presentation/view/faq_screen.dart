@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:roboo/core/utils/colors.dart';
 import 'package:roboo/core/utils/services_locater.dart';
 import 'package:roboo/core/widgets/load_more_listener.dart';
 import 'package:roboo/core/widgets/custom_appbar.dart';
@@ -10,6 +9,7 @@ import 'package:roboo/core/utils/app_localizations.dart';
 import 'package:roboo/features/shared/faq/data/models/faq_model.dart';
 import 'package:roboo/features/shared/faq/presentation/view-model/faq_cubit/faq_cubit.dart';
 import 'package:roboo/features/shared/faq/presentation/view/widgets/faq_tile_widget.dart';
+import 'package:roboo/core/widgets/load_more_indicator.dart';
 
 class FaqScreen extends StatelessWidget {
   static const String routeName = '/faq';
@@ -83,14 +83,7 @@ class _FaqList extends StatelessWidget {
         itemCount: faqs.length + (isLoadingMore ? 1 : 0),
         itemBuilder: (context, index) {
           if (index >= faqs.length) {
-            return const Padding(
-              padding: EdgeInsets.symmetric(vertical: 16),
-              child: Center(
-                child: CircularProgressIndicator(
-                  color: AppColors.primaryColors,
-                ),
-              ),
-            );
+            return const LoadMoreIndicator();
           }
 
           final item = faqs[index];

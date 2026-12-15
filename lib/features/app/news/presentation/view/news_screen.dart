@@ -2,13 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:roboo/core/utils/services_locater.dart';
 import 'package:roboo/core/widgets/custom_drawer.dart';
-import 'package:roboo/core/utils/colors.dart';
 import 'package:roboo/core/widgets/load_more_listener.dart';
 import 'package:roboo/core/widgets/status_display_widget.dart';
 import 'package:roboo/core/utils/app_localizations.dart';
 import 'package:roboo/features/app/home/presentation/view/widgets/custom_app_bar.dart';
 import 'package:roboo/features/app/news/presentation/view-model/news_cubit/news_cubit.dart';
 import 'package:roboo/features/app/news/presentation/view/widgets/news_card_widget.dart';
+import 'package:roboo/core/widgets/load_more_indicator.dart';
 
 class NewsScreen extends StatelessWidget {
   static const String routeName = "/news";
@@ -62,14 +62,7 @@ class NewsScreen extends StatelessWidget {
                                   galleries.length + (isLoadingMore ? 1 : 0),
                               itemBuilder: (context, index) {
                                 if (index >= galleries.length) {
-                                  return const Padding(
-                                    padding: EdgeInsets.symmetric(vertical: 16),
-                                    child: Center(
-                                      child: CircularProgressIndicator(
-                                        color: AppColors.primaryColors,
-                                      ),
-                                    ),
-                                  );
+                                  return const LoadMoreIndicator();
                                 }
 
                                 final gallery = galleries[index];

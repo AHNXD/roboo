@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'exit_app_dialog.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:roboo/core/navigation/main_nav_cubit.dart';
@@ -65,28 +66,9 @@ class _MainScreenState extends State<MainScreen> {
       return;
     }
 
-    final shouldExit = await showDialog<bool>(
-      context: context,
-      barrierDismissible: false,
-      builder: (dialogContext) {
-        return AlertDialog(
-          title: Text('exit_app_title'.tr(dialogContext)),
-          content: Text('exit_app_message'.tr(dialogContext)),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(dialogContext).pop(false),
-              child: Text('stay'.tr(dialogContext)),
-            ),
-            TextButton(
-              onPressed: () => Navigator.of(dialogContext).pop(true),
-              child: Text('exit_app'.tr(dialogContext)),
-            ),
-          ],
-        );
-      },
-    );
+    final shouldExit = await showExitAppDialog(context);
 
-    if (shouldExit == true && mounted) {
+    if (shouldExit && mounted) {
       await SystemNavigator.pop();
     }
   }

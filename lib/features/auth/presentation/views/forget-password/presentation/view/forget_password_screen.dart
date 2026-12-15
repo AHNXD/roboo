@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:roboo/core/widgets/primary_button_loading.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -272,7 +273,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                                 const SizedBox(height: 30),
 
                                 if (isLoading)
-                                  _LoadingButton()
+                                  PrimaryButtonLoading()
                                 else
                                   PrimaryButton(
                                     text: _buttonText,
@@ -315,36 +316,6 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
             ),
           );
         },
-      ),
-    );
-  }
-}
-
-class _LoadingButton extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      height: 40,
-      width: double.infinity,
-      decoration: BoxDecoration(
-        color: AppColors.primaryColors,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: const [
-          BoxShadow(
-            color: AppColors.primaryTwoColors,
-            offset: Offset(0, 3),
-            blurRadius: 0,
-          ),
-        ],
-      ),
-      alignment: Alignment.center,
-      child: const SizedBox(
-        height: 20,
-        width: 20,
-        child: CircularProgressIndicator(
-          strokeWidth: 2.5,
-          valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
-        ),
       ),
     );
   }

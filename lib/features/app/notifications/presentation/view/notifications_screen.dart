@@ -10,6 +10,7 @@ import 'package:roboo/core/widgets/status_display_widget.dart';
 import 'package:roboo/features/app/course/presentation/view/course_details_screen_screen.dart';
 import 'package:roboo/features/app/notifications/data/models/notification_model.dart';
 import 'package:roboo/features/app/notifications/presentation/view-model/notifications_cubit/notifications_cubit.dart';
+import 'package:roboo/core/widgets/load_more_indicator.dart';
 
 class NotificationsScreen extends StatelessWidget {
   static const String routeName = "/notifications";
@@ -98,13 +99,8 @@ class _NotificationsList extends StatelessWidget {
                 separatorBuilder: (_, _) => const SizedBox(height: 10),
                 itemBuilder: (context, index) {
                   if (index >= state.notifications.length) {
-                    return const Padding(
+                    return const LoadMoreIndicator(
                       padding: EdgeInsets.symmetric(vertical: 12),
-                      child: Center(
-                        child: CircularProgressIndicator(
-                          color: AppColors.primaryColors,
-                        ),
-                      ),
                     );
                   }
 

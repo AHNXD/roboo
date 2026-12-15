@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:roboo/core/utils/app_localizations.dart';
-import 'package:roboo/core/utils/colors.dart';
 import 'package:roboo/core/utils/services_locater.dart';
 import 'package:roboo/core/widgets/load_more_listener.dart';
 import 'package:roboo/core/widgets/custom_appbar.dart';
@@ -9,6 +8,7 @@ import 'package:roboo/core/widgets/status_display_widget.dart';
 import 'package:roboo/features/app/orders/presentation/view-model/orders_cubit/orders_cubit.dart';
 import 'package:roboo/features/app/orders/presentation/view/order_details_screen.dart';
 import 'package:roboo/features/app/orders/presentation/view/widgets/order_history_card_widget.dart';
+import 'package:roboo/core/widgets/load_more_indicator.dart';
 
 class OrderHistoryScreen extends StatelessWidget {
   static const String routeName = "/order-history";
@@ -52,13 +52,8 @@ class OrderHistoryScreen extends StatelessWidget {
                       separatorBuilder: (_, _) => const SizedBox(height: 14),
                       itemBuilder: (context, index) {
                         if (index >= orders.length) {
-                          return const Center(
-                            child: Padding(
-                              padding: EdgeInsets.symmetric(vertical: 8),
-                              child: CircularProgressIndicator(
-                                color: AppColors.primaryColors,
-                              ),
-                            ),
+                          return const LoadMoreIndicator(
+                            padding: EdgeInsets.symmetric(vertical: 8),
                           );
                         }
 

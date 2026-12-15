@@ -12,6 +12,7 @@ import 'package:roboo/features/app/courses/data/models/course_model.dart';
 import 'package:roboo/features/app/courses/presentation/view-model/courses_cubit/courses_cubit.dart';
 import 'package:roboo/features/app/courses/presentation/view/widgets/courses_filter_tabs_widget.dart';
 import 'package:roboo/features/shared/topics/data/models/topic_model.dart';
+import 'package:roboo/core/widgets/load_more_indicator.dart';
 
 import '../../../home/presentation/view/widgets/course_list_item.dart';
 import '../../../home/presentation/view/widgets/custom_app_bar.dart';
@@ -202,14 +203,7 @@ class _CoursesContent extends StatelessWidget {
         itemCount: courses.length + (isLoadingMore ? 1 : 0),
         itemBuilder: (context, index) {
           if (index >= courses.length) {
-            return const Padding(
-              padding: EdgeInsets.symmetric(vertical: 16),
-              child: Center(
-                child: CircularProgressIndicator(
-                  color: AppColors.primaryColors,
-                ),
-              ),
-            );
+            return const LoadMoreIndicator();
           }
 
           final course = courses[index];

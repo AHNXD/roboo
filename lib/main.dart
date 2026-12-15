@@ -21,6 +21,7 @@ import 'core/utils/functions.dart';
 import 'core/utils/routs.dart';
 import 'core/utils/services_locater.dart';
 import 'core/utils/styles.dart';
+import 'core/widgets/exit_app_dialog.dart';
 import 'features/shared/splash/presentation/view/splash_screen.dart';
 
 void main() async {
@@ -119,7 +120,7 @@ class Roboo extends StatelessWidget {
                     return;
                   }
 
-                  final shouldExit = await _showExitAppDialog(context);
+                  final shouldExit = await showExitAppDialog(context);
                   if (shouldExit && context.mounted) {
                     await SystemNavigator.pop();
                   }
@@ -132,81 +133,4 @@ class Roboo extends StatelessWidget {
       ),
     );
   }
-}
-
-Future<bool> _showExitAppDialog(BuildContext context) async {
-  final result = await showDialog<bool>(
-    context: context,
-    barrierDismissible: false,
-    builder: (dialogContext) {
-      return AlertDialog(
-        backgroundColor: AppColors.backgroundColor,
-        elevation: 3,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        contentPadding: const EdgeInsets.fromLTRB(20, 20, 20, 12),
-        titlePadding: const EdgeInsets.fromLTRB(20, 20, 20, 8),
-        actionsPadding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
-        title: Row(
-          children: [
-            Container(
-              height: 36,
-              width: 36,
-              decoration: BoxDecoration(
-                color: AppColors.primaryColors.withValues(alpha: 0.16),
-                shape: BoxShape.circle,
-              ),
-              child: const Icon(
-                Icons.exit_to_app_rounded,
-                color: AppColors.primaryTwoColors,
-                size: 20,
-              ),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Text(
-                'exit_app_title'.tr(dialogContext),
-                style: Styles.textStyle18.copyWith(
-                  color: AppColors.primaryTwoColors,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ),
-          ],
-        ),
-        content: Text(
-          'exit_app_message'.tr(dialogContext),
-          style: Styles.textStyle15.copyWith(color: AppColors.lightTextColor),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            style: TextButton.styleFrom(
-              foregroundColor: AppColors.baseShimmerColor,
-              textStyle: Styles.textStyle15.copyWith(
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-            child: Text('stay'.tr(dialogContext)),
-          ),
-          ElevatedButton(
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.primaryColors,
-              foregroundColor: Colors.white,
-              elevation: 0,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
-              textStyle: Styles.textStyle15.copyWith(
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-            child: Text('exit_app'.tr(dialogContext)),
-          ),
-        ],
-      );
-    },
-  );
-
-  return result ?? false;
 }

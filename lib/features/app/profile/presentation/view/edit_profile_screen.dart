@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:roboo/core/widgets/primary_button_loading.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_cropper/image_cropper.dart';
 import 'package:image_picker/image_picker.dart';
@@ -366,7 +367,7 @@ class _ProfileSubmitBar extends StatelessWidget {
       ),
       child: SafeArea(
         child: isLoading
-            ? const _LoadingButton()
+            ? const PrimaryButtonLoading()
             : PrimaryButton(
                 text: "save_changes".tr(context),
                 enterButton: true,
@@ -398,38 +399,6 @@ class _ProfileRetry extends StatelessWidget {
           backgroundColor: AppColors.primaryColors,
           mainColor: AppColors.primaryTwoColors,
           onTap: onRetry,
-        ),
-      ),
-    );
-  }
-}
-
-class _LoadingButton extends StatelessWidget {
-  const _LoadingButton();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      height: 40,
-      width: double.infinity,
-      decoration: BoxDecoration(
-        color: AppColors.primaryColors,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: const [
-          BoxShadow(
-            color: AppColors.primaryTwoColors,
-            offset: Offset(0, 3),
-            blurRadius: 0,
-          ),
-        ],
-      ),
-      alignment: Alignment.center,
-      child: const SizedBox(
-        height: 20,
-        width: 20,
-        child: CircularProgressIndicator(
-          strokeWidth: 2.5,
-          valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
         ),
       ),
     );

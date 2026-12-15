@@ -8,6 +8,7 @@ import 'package:roboo/core/widgets/refreshable_status.dart';
 import 'package:roboo/core/widgets/status_display_widget.dart';
 import 'package:roboo/features/app/courses/presentation/view-model/course_favorites_cubit/course_favorites_cubit.dart';
 import 'package:roboo/features/app/home/presentation/view/widgets/course_list_item.dart';
+import 'package:roboo/core/widgets/load_more_indicator.dart';
 
 /// The courses half of the favourites screen. Reads the same app-wide cubit the
 /// hearts elsewhere write to, so un-favouriting here or on the courses list
@@ -60,14 +61,7 @@ class FavoriteCoursesTab extends StatelessWidget {
               itemCount: state.courses.length + (state.isLoadingMore ? 1 : 0),
               itemBuilder: (context, index) {
                 if (index >= state.courses.length) {
-                  return const Padding(
-                    padding: EdgeInsets.symmetric(vertical: 16),
-                    child: Center(
-                      child: CircularProgressIndicator(
-                        color: AppColors.primaryColors,
-                      ),
-                    ),
-                  );
+                  return const LoadMoreIndicator();
                 }
 
                 final course = state.courses[index];

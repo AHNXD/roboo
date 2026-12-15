@@ -17,6 +17,7 @@ import 'package:roboo/features/app/store/presentation/view-model/store_cubit/sto
 import 'package:roboo/features/app/store/presentation/view/widgets/product_card_widget.dart';
 import 'package:roboo/features/app/store/presentation/view/widgets/store_filter_lits_widget.dart';
 import 'package:roboo/features/app/store/presentation/view/widgets/store_search_field_widget.dart';
+import 'package:roboo/core/widgets/load_more_indicator.dart';
 
 class StoreScreen extends StatelessWidget {
   static const String routeName = "/store";
@@ -302,14 +303,7 @@ class _ProductsGrid extends StatelessWidget {
         ),
         if (isLoadingMore)
           const SliverToBoxAdapter(
-            child: Padding(
-              padding: EdgeInsets.only(bottom: 24),
-              child: Center(
-                child: CircularProgressIndicator(
-                  color: AppColors.primaryColors,
-                ),
-              ),
-            ),
+            child: LoadMoreIndicator(padding: EdgeInsets.only(bottom: 24)),
           ),
       ],
     );

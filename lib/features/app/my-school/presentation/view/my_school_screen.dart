@@ -16,6 +16,7 @@ import 'package:roboo/features/app/my-school/presentation/view/homework_details_
 import 'package:roboo/features/app/my-school/presentation/view/widgets/enrollment_code_dialog.dart';
 import 'package:roboo/features/app/my-school/presentation/view/widgets/homework_list_item_widget.dart';
 import 'package:roboo/features/app/my-school/presentation/view/widgets/school_info_card_widget.dart';
+import 'package:roboo/core/widgets/load_more_indicator.dart';
 
 class MySchoolScreen extends StatefulWidget {
   static const String routeName = '/my-school';
@@ -160,15 +161,7 @@ class _SchoolContent extends StatelessWidget {
                 ),
               ),
 
-            if (state.isLoadingMore)
-              const Padding(
-                padding: EdgeInsets.symmetric(vertical: 16),
-                child: Center(
-                  child: CircularProgressIndicator(
-                    color: AppColors.primaryColors,
-                  ),
-                ),
-              ),
+            if (state.isLoadingMore) const LoadMoreIndicator(),
           ],
         ),
       ),

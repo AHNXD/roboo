@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:roboo/core/widgets/primary_button_loading.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:roboo/core/utils/cache_helper.dart';
 import 'package:roboo/core/utils/colors.dart';
@@ -256,33 +257,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                 ),
                                 const SizedBox(height: 30),
                                 if (isLoading)
-                                  Container(
-                                    height: 40,
-                                    width: double.infinity,
-                                    decoration: BoxDecoration(
-                                      color: AppColors.primaryColors,
-                                      borderRadius: BorderRadius.circular(16),
-                                      boxShadow: const [
-                                        BoxShadow(
-                                          color: AppColors.primaryTwoColors,
-                                          offset: Offset(0, 3),
-                                          blurRadius: 0,
-                                        ),
-                                      ],
-                                    ),
-                                    alignment: Alignment.center,
-                                    child: const SizedBox(
-                                      height: 20,
-                                      width: 20,
-                                      child: CircularProgressIndicator(
-                                        strokeWidth: 2.5,
-                                        valueColor:
-                                            AlwaysStoppedAnimation<Color>(
-                                              Colors.white,
-                                            ),
-                                      ),
-                                    ),
-                                  )
+                                  const PrimaryButtonLoading()
                                 else
                                   PrimaryButton(
                                     text: "next".tr(context),
