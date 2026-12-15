@@ -1,24 +1,12 @@
 class Urls {
-  //base urls
-  static String ip = "api.robooq.com";
-  static String baseUrl = "https://$ip/api/";
-
-  //assets urls
-  static String assetsBaseUrl = "https://$ip/storage/app/public/";
-
-  //auth endpoint
-  static String login = "login";
-  static String logout = "logout";
-  static String register = "register";
-  static String verifiPhoneNum = "verify-account";
-  static String forgetPassword = "forget-password";
-  static String verfiResetPassword = "verify-reset-password";
-  static String resendCode = "resend-code";
-
-  //profile endpoint
-  static String getProfile = "get_profile";
-  static String updateProfile = "update_profile";
-  static String deleteProfile = "delete_account";
+  /// API host. Override per build with `--dart-define=API_HOST=staging.example.com`;
+  /// the default is production. Must stay HTTPS: plain HTTP answers with a
+  /// redirect that Dio does not follow for POST, so every write would fail.
+  static const String ip = String.fromEnvironment(
+    'API_HOST',
+    defaultValue: 'api.robooq.com',
+  );
+  static const String baseUrl = "https://$ip/api/";
 
   // current auth endpoints
   static const String authLogin = "auth/login";

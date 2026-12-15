@@ -40,7 +40,7 @@ class CartBottomBar extends StatelessWidget {
                 text: isLoading
                     ? "wait".tr(context)
                     : "confirm_order".tr(context),
-                iconData: FontAwesomeIcons.cartShopping,
+                iconData: FontAwesomeIcons.cartShopping.data,
                 mainColor: AppColors.shadowGreen,
                 backgroundColor: AppColors.green,
                 onTap: onConfirm,

@@ -60,7 +60,7 @@ class ActivationDialogs {
                         text: "contact_on_whatsapp".tr(context),
                         mainColor: AppColors.shadowGreen,
                         backgroundColor: AppColors.green,
-                        iconData: FontAwesomeIcons.whatsapp,
+                        iconData: FontAwesomeIcons.whatsapp.data,
                         onTap: () {
                           Navigator.pop(context);
                           ExternalLinks.openWhatsApp(

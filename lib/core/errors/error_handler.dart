@@ -37,6 +37,9 @@ class ErrorHandler {
       case DioExceptionType.sendTimeout:
         return NetworkFailure(sendTimeout);
       case DioExceptionType.receiveTimeout:
+      // The response arrived but decoding it timed out: to the user this is
+      // the same as a slow response.
+      case DioExceptionType.transformTimeout:
         return NetworkFailure(receiveTimeout);
       case DioExceptionType.cancel:
         return NetworkFailure(cancel);

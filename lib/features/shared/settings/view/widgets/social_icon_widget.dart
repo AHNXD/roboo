@@ -3,7 +3,7 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:roboo/core/utils/colors.dart';
 
 class SocialIcon extends StatelessWidget {
-  final IconData icon;
+  final FaIconData icon;
   final VoidCallback? onTap;
 
   const SocialIcon({super.key, required this.icon, this.onTap});
