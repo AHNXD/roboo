@@ -3,10 +3,12 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../data/models/login_response_model.dart';
 import '../../../data/repos/reset_password_repo/reset_password_repo.dart';
+import '../../../../../core/utils/safe_emit.dart';
 
 part 'reset_password_state.dart';
 
-class ResetPasswordCubit extends Cubit<ResetPasswordState> {
+class ResetPasswordCubit extends Cubit<ResetPasswordState>
+    with SafeEmit<ResetPasswordState> {
   final ResetPasswordRepo _resetPasswordRepo;
   ResetPasswordCubit(this._resetPasswordRepo) : super(ResetPasswordInitial());
 

@@ -18,3 +18,9 @@ class ValidationFailure extends Failure {
 class UnknownFailure extends Failure {
   const UnknownFailure(super.message);
 }
+
+/// HTTP 401: the request was not authenticated (expired or missing token, or
+/// wrong credentials on a sign-in endpoint). Only this failure may end a session.
+class UnauthorizedFailure extends ServerFailure {
+  const UnauthorizedFailure(super.message);
+}

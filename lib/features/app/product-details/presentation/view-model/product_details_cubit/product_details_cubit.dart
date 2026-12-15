@@ -4,10 +4,12 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../../../core/errors/error_handler.dart';
 import '../../../data/models/product_details_model.dart';
 import '../../../data/repos/product_details_repo.dart';
+import '../../../../../../core/utils/safe_emit.dart';
 
 part 'product_details_state.dart';
 
-class ProductDetailsCubit extends Cubit<ProductDetailsState> {
+class ProductDetailsCubit extends Cubit<ProductDetailsState>
+    with SafeEmit<ProductDetailsState> {
   final ProductDetailsRepo _productDetailsRepo;
 
   ProductDetailsCubit(this._productDetailsRepo)

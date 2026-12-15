@@ -3,10 +3,12 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../data/models/favorite_product_model.dart';
 import '../../../data/repos/favorites_repo.dart';
+import '../../../../../../core/utils/safe_emit.dart';
 
 part 'favorites_state.dart';
 
-class FavoritesCubit extends Cubit<FavoritesState> {
+class FavoritesCubit extends Cubit<FavoritesState>
+    with SafeEmit<FavoritesState> {
   final FavoritesRepo _favoritesRepo;
 
   List<FavoriteProductModel> _products = const [];

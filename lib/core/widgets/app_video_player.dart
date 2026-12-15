@@ -94,7 +94,7 @@ class _AppVideoPlayerState extends State<AppVideoPlayer> {
     }
 
     if (!mounted) {
-      videoController.dispose();
+      unawaited(videoController.dispose());
       return;
     }
 

@@ -48,7 +48,7 @@ class ProfileRepoImpl implements ProfileRepo {
         data: {'fcm_token': fcmToken},
       );
 
-      return _profileResultFromResponse(resp.statusCode, resp.data);
+      return await _profileResultFromResponse(resp.statusCode, resp.data);
     } catch (error) {
       return left(ErrorHandler.handle(error));
     }
@@ -91,7 +91,7 @@ class ProfileRepoImpl implements ProfileRepo {
           data: data,
         );
 
-        return _profileResultFromResponse(resp.statusCode, resp.data);
+        return await _profileResultFromResponse(resp.statusCode, resp.data);
       }
 
       final formData = FormData();
@@ -134,7 +134,7 @@ class ProfileRepoImpl implements ProfileRepo {
         data: formData,
       );
 
-      return _profileResultFromResponse(resp.statusCode, resp.data);
+      return await _profileResultFromResponse(resp.statusCode, resp.data);
     } catch (e) {
       return left(ErrorHandler.handle(e));
     }

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -353,7 +355,7 @@ class _CourseDetailsScreenState extends State<CourseDetailsScreen> {
       ),
     );
 
-    if (markedWatched == true) cubit.getCourseDetails(courseId);
+    if (markedWatched == true) unawaited(cubit.getCourseDetails(courseId));
   }
 
   void _onBookTap(

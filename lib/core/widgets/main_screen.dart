@@ -87,7 +87,7 @@ class _MainScreenState extends State<MainScreen> {
     );
 
     if (shouldExit == true && mounted) {
-      SystemNavigator.pop();
+      await SystemNavigator.pop();
     }
   }
 

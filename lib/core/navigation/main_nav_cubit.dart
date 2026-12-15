@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import '../utils/safe_emit.dart';
 
 /// The bottom-navigation tabs, in the order `MainScreen` stacks them.
 enum MainTab { home, courses, news, store }
@@ -23,7 +24,7 @@ class MainNavState extends Equatable {
 
 /// Owns which tab `MainScreen` shows, so a screen inside the `IndexedStack`
 /// can switch tabs instead of pushing a route on top of the navigation bar.
-class MainNavCubit extends Cubit<MainNavState> {
+class MainNavCubit extends Cubit<MainNavState> with SafeEmit<MainNavState> {
   MainNavCubit() : super(const MainNavState(tab: MainTab.home));
 
   MainTab get tab => state.tab;

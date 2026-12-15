@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show ScrollCacheExtent;
 import 'package:google_fonts/google_fonts.dart';
 import 'package:roboo/core/utils/colors.dart';
 import 'package:roboo/core/utils/app_localizations.dart';
@@ -82,7 +83,7 @@ class _CourseFilterTabsState extends State<CourseFilterTabs> {
         scrollDirection: Axis.horizontal,
         // Builds every chip up front, so a chip far off the right edge has a
         // context to scroll to. A handful of topics makes this free.
-        cacheExtent: 2000,
+        scrollCacheExtent: const ScrollCacheExtent.pixels(2000),
         itemCount: filters.length,
         separatorBuilder: (c, i) => const SizedBox(width: 12),
         itemBuilder: (context, index) {

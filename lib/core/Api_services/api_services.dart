@@ -1,6 +1,8 @@
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import 'package:pretty_dio_logger/pretty_dio_logger.dart';
 import 'package:roboo/features/auth/presentation/views/login/view/login_screen.dart';
+import '../session/session_store.dart';
 import '../utils/cache_helper.dart';
 import '../utils/constats.dart';
 import 'auth_interceptor.dart';
@@ -8,12 +10,15 @@ import 'urls.dart';
 
 class ApiServices {
   final Dio _dio;
+  final SessionStore _session;
 
   /// Uploads carry an image, so they get a longer window than an ordinary
   /// request before the app gives up on them.
   static const Duration _uploadSendTimeout = Duration(seconds: 60);
 
-  ApiServices(this._dio) {
+  /// [logRequests] defaults to debug builds only: request bodies carry
+  /// passwords and OTP codes, and the device log is readable on many phones.
+  ApiServices(this._dio, this._session, {bool logRequests = kDebugMode}) {
     _dio.options.baseUrl = Urls.baseUrl;
     // Dio applies no timeout of its own: without these a stalled request hangs
     // forever behind a spinner with nothing the user can act on. The receive
@@ -23,20 +28,24 @@ class ApiServices {
     _dio.options.connectTimeout = const Duration(seconds: 15);
     _dio.options.receiveTimeout = const Duration(seconds: 30);
     _dio.options.sendTimeout = const Duration(seconds: 30);
-    _dio.interceptors.add(
-      PrettyDioLogger(
-        requestHeader: true,
-        requestBody: true,
-        responseBody: true,
-        responseHeader: true,
-        error: true,
-        request: true,
-        compact: true,
-        maxWidth: 50,
-      ),
-    );
+    if (logRequests) {
+      _dio.interceptors.add(
+        PrettyDioLogger(
+          // Never log headers: they carry the bearer token.
+          requestHeader: false,
+          requestBody: true,
+          responseBody: true,
+          responseHeader: false,
+          error: true,
+          request: true,
+          compact: true,
+          maxWidth: 50,
+        ),
+      );
+    }
     _dio.interceptors.add(
       AuthInterceptor(
+        clearSession: _session.clear,
         onUnauthorized: () {
           navigatorKey.currentState?.pushNamedAndRemoveUntil(
             LoginScreen.routeName,
@@ -46,9 +55,6 @@ class ApiServices {
       ),
     );
   }
-  Future<String?> _getStoredToken() async {
-    return CacheHelper.getData(key: 'token');
-  }
 
   String _getLatestLanguageCode() {
     final cachedLang = CacheHelper.getData(key: "LOCALE");
@@ -57,7 +63,7 @@ class ApiServices {
   }
 
   Future<Map<String, String>> _headers({bool isMultipart = false}) async {
-    final token = await _getStoredToken();
+    final token = _session.token;
 
     final String languageCode = _getLatestLanguageCode();
 

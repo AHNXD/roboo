@@ -59,6 +59,8 @@ import '../../features/shared/privacy_policy/data/repos/legal_content_repo_impl.
 import '../../features/shared/topics/data/repos/topics_repo.dart';
 import '../../features/shared/topics/data/repos/topics_repo_impl.dart';
 import '../Api_services/api_services.dart';
+import '../session/session_store.dart';
+import '../session/token_vault.dart';
 import '../notification_services/fcm_token_sync.dart';
 import 'google_auth_service.dart';
 import '../locale/locale_cubit.dart';
@@ -67,34 +69,36 @@ import '../navigation/main_nav_cubit.dart';
 final getit = GetIt.instance;
 
 void setupLocatorServices() {
-  // init Dio
-  getit.registerLazySingleton<Dio>(
-    () => Dio(
-      BaseOptions(
-        connectTimeout: Duration(minutes: 1),
-        sendTimeout: const Duration(minutes: 1),
-        receiveTimeout: Duration(minutes: 1),
-      ),
-    ),
-  );
+  // Timeouts and base URL are configured in ApiServices.
+  getit.registerLazySingleton<Dio>(() => Dio());
+  getit.registerSingleton<SessionStore>(SessionStore(const PrefsTokenVault()));
 
   getit.registerLazySingleton<LocaleCubit>(() => LocaleCubit());
   getit.registerLazySingleton<MainNavCubit>(() => MainNavCubit());
-  getit.registerLazySingleton<ApiServices>(() => ApiServices(getit.get<Dio>()));
+  getit.registerLazySingleton<ApiServices>(
+    () => ApiServices(getit.get<Dio>(), getit.get<SessionStore>()),
+  );
 
   // auth singleton
   getit.registerSingleton<RegisterRepo>(
-    RegisterRepoIplm(getit.get<ApiServices>()),
+    RegisterRepoIplm(getit.get<ApiServices>(), getit.get<SessionStore>()),
   );
-  getit.registerSingleton<LoginRepo>(LoginRepoIpml(getit.get<ApiServices>()));
+  getit.registerSingleton<LoginRepo>(
+    LoginRepoIpml(getit.get<ApiServices>(), getit.get<SessionStore>()),
+  );
   getit.registerLazySingleton<GoogleAuthService>(() => GoogleAuthService());
-  getit.registerSingleton<LogoutRepo>(LogoutRepoIplm(getit.get<ApiServices>()));
+  getit.registerSingleton<LogoutRepo>(
+    LogoutRepoIplm(getit.get<ApiServices>(), getit.get<SessionStore>()),
+  );
   getit.registerSingleton<TokenRepo>(TokenRepoIpml(getit.get<ApiServices>()));
   getit.registerSingleton<ResetPasswordRepo>(
-    ResetPasswordRepoImpl(getit.get<ApiServices>()),
+    ResetPasswordRepoImpl(getit.get<ApiServices>(), getit.get<SessionStore>()),
   );
   getit.registerSingleton<ProfilePasswordRepo>(
-    ProfilePasswordRepoImpl(getit.get<ApiServices>()),
+    ProfilePasswordRepoImpl(
+      getit.get<ApiServices>(),
+      getit.get<SessionStore>(),
+    ),
   );
   getit.registerSingleton<ProfileRepo>(
     ProfileRepoImpl(getit.get<ApiServices>()),

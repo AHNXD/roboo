@@ -3,10 +3,12 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../data/models/profile_password_update_response_model.dart';
 import '../../../data/repos/profile_password_repo.dart';
+import '../../../../../../core/utils/safe_emit.dart';
 
 part 'profile_password_state.dart';
 
-class ProfilePasswordCubit extends Cubit<ProfilePasswordState> {
+class ProfilePasswordCubit extends Cubit<ProfilePasswordState>
+    with SafeEmit<ProfilePasswordState> {
   final ProfilePasswordRepo _profilePasswordRepo;
 
   ProfilePasswordCubit(this._profilePasswordRepo)

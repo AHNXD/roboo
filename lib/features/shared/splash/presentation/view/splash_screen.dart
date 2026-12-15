@@ -27,7 +27,7 @@ class _SplashScreenState extends State<SplashScreen>
     super.initState();
 
     _controller = AnimationController(vsync: this);
-    _tokenCubit = TokenCubit(getit.get());
+    _tokenCubit = TokenCubit(getit.get(), getit.get());
 
     _controller.addStatusListener((status) {
       if (status == AnimationStatus.completed) {

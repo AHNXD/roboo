@@ -1,20 +1,19 @@
-import 'dart:convert';
-
 import 'package:dartz/dartz.dart';
 
 import '../../../../../core/Api_services/api_services.dart';
 import '../../../../../core/Api_services/urls.dart';
 import '../../../../../core/errors/error_handler.dart';
 import '../../../../../core/errors/failuer.dart';
-import '../../../../../core/utils/cache_helper.dart';
-import '../../../../../core/utils/constats.dart';
+import '../../../../../core/session/session_store.dart';
 import '../models/profile_password_update_response_model.dart';
 import 'profile_password_repo.dart';
 
 class ProfilePasswordRepoImpl implements ProfilePasswordRepo {
   final ApiServices _apiServices;
 
-  ProfilePasswordRepoImpl(this._apiServices);
+  final SessionStore _session;
+
+  ProfilePasswordRepoImpl(this._apiServices, this._session);
 
   @override
   Future<Either<Failure, String>> requestPasswordUpdateCode() async {
@@ -61,12 +60,10 @@ class ProfilePasswordRepoImpl implements ProfilePasswordRepo {
           return left(ServerFailure(ErrorHandler.defaultMessage()));
         }
 
-        await CacheHelper.setString(key: 'token', value: response.token);
-        await CacheHelper.setString(
-          key: 'user',
-          value: jsonEncode(response.user.toJson()),
+        await _session.save(
+          token: response.token,
+          userJson: response.user.toJson(),
         );
-        isGuest = false;
 
         return right(response);
       }

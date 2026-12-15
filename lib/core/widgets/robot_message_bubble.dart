@@ -140,8 +140,8 @@ class RobotBubbleClipper extends CustomClipper<Path> {
     // 2. MAGIC TRICK: If the app is in RTL (Arabic), flip the whole shape horizontally!
     if (isRtl) {
       final Matrix4 matrix = Matrix4.identity()
-        ..translate(size.width, 0.0)
-        ..scale(-1.0, 1.0); // Mirrors the shape
+        ..translateByDouble(size.width, 0.0, 0.0, 1.0)
+        ..scaleByDouble(-1.0, 1.0, -1.0, 1.0); // Mirrors the shape
       return path.transform(matrix.storage);
     }
 

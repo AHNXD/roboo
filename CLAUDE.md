@@ -9,16 +9,18 @@ separate repo; this repo is only the mobile client.
 
 ```bash
 flutter pub get
-flutter analyze                                   # never add issues
-dart format --output=none --set-exit-if-changed lib
+flutter analyze                                   # must stay at 0 issues
+dart format --output=none --set-exit-if-changed lib test
+flutter test                                      # unit tests under test/
+flutter build apk --debug
 flutter run                                       # needs a device/emulator
+flutter run --dart-define=API_HOST=<host>         # point at another backend (HTTPS)
 ```
 
-There is no `test/` directory yet, so `flutter test` has nothing to run.
-
 Build gotchas:
-- `flutter build apk` currently fails on a machine whose only JDK is 25 (Android Studio's
-  bundled JBR): Gradle 8.14 does not support Java 25. Tracked in `docs/takeover-audit.md` §4.
+- Android toolchain: Gradle 9.3.1, AGP 9.1.0 with built-in Kotlin, JDK 25 (Android Studio's
+  JBR) works. Release signing reads the untracked `android/key.properties`; without it the
+  release build is signed with the debug key and cannot go to Play.
 - A base-URL change needs a hot **restart**: `ApiServices` sets `baseUrl` once in its constructor.
 - iOS builds need Xcode signing set up locally; they are not verified here.
 
@@ -36,7 +38,8 @@ lib/
     errors/                      Failure subclasses (failuer.dart) + ErrorHandler
     utils/services_locater.dart  get_it registrations (global `getit`)
     utils/routs.dart             named routes map (Routes.routes)
-    utils/cache_helper.dart      SharedPreferences wrapper (token, user, locale)
+    session/                     SessionStore (token + cached user + isGuest), TokenVault
+    utils/cache_helper.dart      SharedPreferences wrapper (user, locale, FCM token, ...)
     utils/safe_emit.dart         SafeEmit mixin for Cubits
     utils/colors.dart, styles.dart   AppColors / Styles tokens
     widgets/                     shared widgets (StatusDisplayWidget, PrimaryButton, ...)
@@ -64,9 +67,8 @@ Integration status per feature, endpoints and API quirks: `docs/api/feature-api-
   `ApiServices.get` has no query map: build query strings with `Uri(path:, queryParameters:)`.
 - **Models** are hand-written `fromJson` with nullable fields (no codegen). Image URLs go
   through `ApiMediaUrlResolver.resolve`. Localized fields are exposed as `titleFor(languageCode)`.
-- **Cubits** use a `sealed` state (Initial/Loading/Loaded/Empty/Error). Mix in
-  `SafeEmit<State>` and emit through `safeEmit` after any `await` (newer cubits do; older
-  auth/cart/profile cubits still call `emit` directly). Screen-scoped cubits
+- **Cubits** use a `sealed` state (Initial/Loading/Loaded/Empty/Error) and every cubit mixes
+  in `SafeEmit<State>`, which turns an `emit` after `close` into a no-op. Keep it on new cubits. Screen-scoped cubits
   are created with `BlocProvider(create: (_) => XCubit(getit.get())..load())`. App-wide
   cubits (cart, favorites, course favorites, notification badge, locale, main nav) are
   `get_it` lazy singletons and are provided with `BlocProvider.value`.
@@ -76,13 +78,20 @@ Integration status per feature, endpoints and API quirks: `docs/api/feature-api-
   `assets/lang/en.json` and `assets/lang/ar.json`. `Failure.message` is a translation key
   (or a backend message key such as `auth.code_expired`), rendered with `.tr(context)`.
 - **DI**: every new repo is registered in `services_locater.dart`. Widgets never construct repos.
-- **Errors**: 401 = session problem (interceptor). 403 = authenticated but not allowed;
-  never log the user out for it.
+- **Session**: sign-in paths call `SessionStore.save`, sign-out paths call `SessionStore.clear`;
+  never write the token or `isGuest` directly.
+- **Errors**: 401 becomes `UnauthorizedFailure`. On credential endpoints (login, register,
+  OTP, password reset, `auth/me`) it is shown to the user; on any other request
+  `AuthInterceptor` clears the session and bounces to login. 403 = authenticated but not
+  allowed; never log the user out for it.
+- **Tests** live in `test/` mirroring `lib/`. Use hand-written fakes that `implements` the
+  real interface (`test/helpers/`), and `FakeHttpAdapter` to run real `ApiServices` without network.
 
 ## Boundaries
 
 Always:
-- Run `flutter analyze` (and `flutter test` once tests exist) before committing; do not add issues.
+- Run `flutter analyze` and `flutter test` before committing; keep analyze at 0 issues.
+- Add a test with every bug fix.
 - Add both `en` and `ar` translations for new strings.
 - Keep behavior and visuals unchanged unless fixing a bug; log non-obvious choices in
   `docs/decisions.md`.
@@ -106,6 +115,6 @@ Never:
 - `docs/api/Roboo — Professional App API.postman_collection.json`: API contract (the live API wins
   where an example is stale).
 - `.claude/skills/api-feature-integration/`: step-by-step skill + code templates for wiring a feature.
-- `docs/takeover-audit.md` (verified audit), `docs/decisions.md` (decision log),
-  `docs/takeover-progress.md` (takeover status).
+- `docs/takeover-audit.md` (verified audit), `docs/work-plan.md`, `docs/decisions.md`
+  (decision log), `docs/takeover-progress.md` (takeover status).
 - `docs/archive/`: historical notes from earlier agents; do not treat them as current.

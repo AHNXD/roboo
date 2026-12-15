@@ -3,10 +3,11 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../data/models/profile_model.dart';
 import '../../../data/repos/profile_repo.dart';
+import '../../../../../../core/utils/safe_emit.dart';
 
 part 'profile_state.dart';
 
-class ProfileCubit extends Cubit<ProfileState> {
+class ProfileCubit extends Cubit<ProfileState> with SafeEmit<ProfileState> {
   final ProfileRepo _profileRepo;
 
   ProfileCubit(this._profileRepo) : super(ProfileInitial());

@@ -351,5 +351,6 @@
   "unauthenticated": "Please sign in again",
   "cart_is_empty": "Your cart is empty",
   "lesson_locked": "Buy the course to watch this lesson",
-  "homework_links": "Links"
+  "homework_links": "Links",
+  "login_invalid_credentials": "Incorrect email or password."
 }

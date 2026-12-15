@@ -59,17 +59,13 @@ class ErrorHandler {
   static Failure _handleResponseError(DioException error) {
     final response = error.response;
     if (response == null) return ServerFailure(serverError);
+    final data = response.data;
     switch (response.statusCode) {
-      case 400:
       case 401:
+        return UnauthorizedFailure(_messageFrom(data, errorTryAgain));
+      case 400:
       case 403:
-        // An error page rather than the api envelope — nginx answers some
-        // failures with html — must not blow up on a string lookup.
-        return ServerFailure(
-          response.data is Map<String, dynamic>
-              ? response.data['message']?.toString() ?? errorTryAgain
-              : errorTryAgain,
-        );
+        return ServerFailure(_messageFrom(data, errorTryAgain));
       case 404:
         return ServerFailure(notFound);
       // The correct answer to an over-sized upload. Worth naming rather than
@@ -78,19 +74,25 @@ class ErrorHandler {
       case 413:
         return ServerFailure(payloadTooLarge);
       case 422:
-        return ValidationFailure(_handleValidationErrors(response.data));
+        return ValidationFailure(_handleValidationErrors(data));
       case 500:
-        try {
-          return ServerFailure(response.data['message'] ?? internalServerError);
-        } catch (e) {
-          return ServerFailure(internalServerError);
-        }
-
+        return ServerFailure(_messageFrom(data, internalServerError));
       case 503:
-        return ServerFailure(response.data['message'] ?? serverError);
+        return ServerFailure(_messageFrom(data, serverError));
       default:
         return ServerFailure(serverError);
     }
+  }
+
+  /// The API envelope's `message`, or [fallback] when the body is not the
+  /// envelope: nginx answers some failures with an HTML page, and the error
+  /// handler itself must never throw.
+  static String _messageFrom(dynamic data, String fallback) {
+    if (data is! Map) return fallback;
+    final message = data['message'];
+    if (message == null) return fallback;
+    final text = message.toString();
+    return text.isEmpty ? fallback : text;
   }
 
   static String _handleValidationErrors(dynamic data) {

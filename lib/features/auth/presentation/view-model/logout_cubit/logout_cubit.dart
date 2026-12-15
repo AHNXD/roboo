@@ -2,10 +2,11 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../data/repos/logout_repo/logout_repo.dart';
+import '../../../../../core/utils/safe_emit.dart';
 
 part 'logout_state.dart';
 
-class LogoutCubit extends Cubit<LogoutState> {
+class LogoutCubit extends Cubit<LogoutState> with SafeEmit<LogoutState> {
   final LogoutRepo logoutRepo;
   LogoutCubit(this.logoutRepo) : super(LogoutInitial());
 

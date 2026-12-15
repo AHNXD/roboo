@@ -1,37 +1,42 @@
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:equatable/equatable.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../../../core/utils/cache_helper.dart';
-import '../../../../../core/utils/constats.dart';
+import '../../../../../core/errors/failuer.dart';
+import '../../../../../core/session/session_store.dart';
+import '../../../../../core/utils/safe_emit.dart';
 import '../../../data/repos/token_repo/token_repo.dart';
 
 part 'token_state.dart';
 
-class TokenCubit extends Cubit<TokenState> {
+/// Startup check of the stored session.
+///
+/// Only an explicit 401 from `auth/me` ends the session. When the check
+/// cannot complete (offline, timeout, server error) the user stays signed in
+/// and each screen reports its own loading error, instead of an offline app
+/// start silently logging them out.
+class TokenCubit extends Cubit<TokenState> with SafeEmit<TokenState> {
   final TokenRepo _tokenRepo;
-  TokenCubit(this._tokenRepo) : super(TokenInitial());
+  final SessionStore _session;
+
+  TokenCubit(this._tokenRepo, this._session) : super(TokenInitial());
 
   Future<void> cheackToken() async {
     emit(TokenLoadingState());
 
-    final token = CacheHelper.getData(key: 'token')?.toString();
-    if (token == null || token.isEmpty) {
-      isGuest = true;
+    if (!_session.hasSession) {
       emit(IsNotVaildToken());
-    } else {
-      final resp = await _tokenRepo.cheackToken();
-      resp.fold(
-        (failure) async {
-          await CacheHelper.removeData(key: 'token');
-          await CacheHelper.removeData(key: 'user');
-          isGuest = true;
-          emit(IsNotVaildToken());
-        },
-        (user) {
-          isGuest = false;
-          emit(IsVaildToken());
-        },
-      );
+      return;
     }
+
+    final result = await _tokenRepo.cheackToken();
+    final failure = result.fold<Failure?>((failure) => failure, (_) => null);
+
+    if (failure is UnauthorizedFailure) {
+      await _session.clear();
+      emit(IsNotVaildToken());
+      return;
+    }
+
+    emit(IsVaildToken());
   }
 }

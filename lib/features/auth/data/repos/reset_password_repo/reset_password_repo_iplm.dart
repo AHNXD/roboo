@@ -1,20 +1,19 @@
-import 'dart:convert';
-
 import 'package:dartz/dartz.dart';
 
 import '../../../../../core/Api_services/api_services.dart';
 import '../../../../../core/Api_services/urls.dart';
 import '../../../../../core/errors/error_handler.dart';
 import '../../../../../core/errors/failuer.dart';
-import '../../../../../core/utils/cache_helper.dart';
-import '../../../../../core/utils/constats.dart';
+import '../../../../../core/session/session_store.dart';
 import '../../models/login_response_model.dart';
 import 'reset_password_repo.dart';
 
 class ResetPasswordRepoImpl implements ResetPasswordRepo {
   final ApiServices _apiServices;
 
-  ResetPasswordRepoImpl(this._apiServices);
+  final SessionStore _session;
+
+  ResetPasswordRepoImpl(this._apiServices, this._session);
 
   @override
   Future<Either<Failure, String>> requestPasswordReset({
@@ -65,12 +64,10 @@ class ResetPasswordRepoImpl implements ResetPasswordRepo {
           return left(ServerFailure(ErrorHandler.defaultMessage()));
         }
 
-        await CacheHelper.setString(key: 'token', value: resetResponse.token);
-        await CacheHelper.setString(
-          key: 'user',
-          value: jsonEncode(resetResponse.user.toJson()),
+        await _session.save(
+          token: resetResponse.token,
+          userJson: resetResponse.user.toJson(),
         );
-        isGuest = false;
 
         return right(resetResponse);
       }

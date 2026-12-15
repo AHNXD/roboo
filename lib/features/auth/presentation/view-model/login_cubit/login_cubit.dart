@@ -1,12 +1,14 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import '../../../../../core/errors/failuer.dart';
 import '../../../data/models/login_response_model.dart';
 import '../../../../../core/utils/google_auth_service.dart';
 import '../../../data/repos/login_repo/login_repo.dart';
+import '../../../../../core/utils/safe_emit.dart';
 
 part 'login_state.dart';
 
-class LoginCubit extends Cubit<LoginState> {
+class LoginCubit extends Cubit<LoginState> with SafeEmit<LoginState> {
   final LoginRepo _loginRepo;
   final GoogleAuthService _googleAuthService;
 
@@ -17,7 +19,15 @@ class LoginCubit extends Cubit<LoginState> {
     final resp = await _loginRepo.login(email: email, password: password);
     resp.fold(
       (failure) {
-        emit(LoginError(errorMsg: failure.message));
+        // The API answers wrong credentials with 401 and a message that must
+        // not reveal whether the email exists; show one fixed sentence.
+        emit(
+          LoginError(
+            errorMsg: failure is UnauthorizedFailure
+                ? 'login_invalid_credentials'
+                : failure.message,
+          ),
+        );
       },
       (loginResponse) {
         if (loginResponse.mustVerify) {

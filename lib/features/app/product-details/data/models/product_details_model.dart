@@ -94,7 +94,7 @@ class ProductDetailsModel {
       return media.collectionName == 'thumbnail' && media.imageUrl.isNotEmpty;
     }).firstOrNull;
     final orderedMedia = [
-      if (thumbnail != null) thumbnail,
+      ?thumbnail,
       ...mediaList.where((media) => media != thumbnail),
     ];
 

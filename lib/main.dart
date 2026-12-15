@@ -10,6 +10,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'core/locale/locale_cubit.dart';
+import 'core/session/session_store.dart';
 import 'core/notification_services/notification.dart';
 import 'firebase_options.dart';
 import 'core/utils/app_localizations.dart';
@@ -26,7 +27,8 @@ void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await CacheHelper.init();
   setupLocatorServices();
-  enableScreenshot();
+  await getit<SessionStore>().load();
+  unawaited(enableScreenshot());
   // Contact details are only needed once a screen with a WhatsApp or social
   // button is built, so this must not hold up the first frame.
   unawaited(getit<AppSettingsHolder>().load());
@@ -119,7 +121,7 @@ class Roboo extends StatelessWidget {
 
                   final shouldExit = await _showExitAppDialog(context);
                   if (shouldExit && context.mounted) {
-                    SystemNavigator.pop();
+                    await SystemNavigator.pop();
                   }
                 },
                 child: child ?? const SizedBox.shrink(),

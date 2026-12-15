@@ -3,8 +3,7 @@ import '../../../../../core/Api_services/api_services.dart';
 import '../../../../../core/Api_services/urls.dart';
 import '../../../../../core/errors/error_handler.dart';
 import '../../../../../core/errors/failuer.dart';
-import '../../../../../core/utils/cache_helper.dart';
-import '../../../../../core/utils/constats.dart';
+import '../../../../../core/session/session_store.dart';
 import '../../../../../core/utils/google_auth_service.dart';
 import '../../../../../core/utils/services_locater.dart';
 import 'logout_repo.dart';
@@ -12,7 +11,9 @@ import 'logout_repo.dart';
 class LogoutRepoIplm implements LogoutRepo {
   final ApiServices _apiServices;
 
-  LogoutRepoIplm(this._apiServices);
+  final SessionStore _session;
+
+  LogoutRepoIplm(this._apiServices, this._session);
   @override
   Future<Either<Failure, void>> logout() async {
     try {
@@ -74,8 +75,6 @@ class LogoutRepoIplm implements LogoutRepo {
     // Otherwise the next Google sign-in silently reuses the same account
     // instead of showing the chooser.
     await getit.get<GoogleAuthService>().signOut();
-    await CacheHelper.removeData(key: "token");
-    await CacheHelper.removeData(key: "user");
-    isGuest = true;
+    await _session.clear();
   }
 }

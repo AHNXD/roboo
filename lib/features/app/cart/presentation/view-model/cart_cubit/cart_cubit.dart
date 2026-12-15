@@ -5,10 +5,11 @@ import '../../../data/models/cart_model.dart';
 import '../../../data/models/cart_checkout_response_model.dart';
 import '../../../data/models/cart_item_model.dart';
 import '../../../data/repos/cart_repo.dart';
+import '../../../../../../core/utils/safe_emit.dart';
 
 part 'cart_state.dart';
 
-class CartCubit extends Cubit<CartState> {
+class CartCubit extends Cubit<CartState> with SafeEmit<CartState> {
   final CartRepo _cartRepo;
   CartModel _cart = const CartModel.empty();
 

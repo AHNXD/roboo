@@ -27,6 +27,13 @@ class _RobooAiScreenState extends State<RobooAiScreen> {
   // Suggestion Keys (Stored as keys to be translated in the widget)
   final List<String> _suggestionKeys = ["faq_q1", "faq_q2", "faq_q3", "faq_q4"];
 
+  @override
+  void dispose() {
+    _controller.dispose();
+    _scrollController.dispose();
+    super.dispose();
+  }
+
   void _sendMessage(String text) {
     if (text.trim().isEmpty) return;
 

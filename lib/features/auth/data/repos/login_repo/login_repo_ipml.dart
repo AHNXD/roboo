@@ -1,12 +1,10 @@
-import 'dart:convert';
-
 import 'package:dartz/dartz.dart';
 import '../../../../../core/Api_services/api_services.dart';
 import '../../../../../core/Api_services/urls.dart';
 import '../../../../../core/errors/error_handler.dart';
 import '../../../../../core/errors/failuer.dart';
 import '../../../../../core/utils/cache_helper.dart';
-import '../../../../../core/utils/constats.dart';
+import '../../../../../core/session/session_store.dart';
 import '../../models/login_response_model.dart';
 
 import 'login_repo.dart';
@@ -14,7 +12,9 @@ import 'login_repo.dart';
 class LoginRepoIpml implements LoginRepo {
   final ApiServices apiServices;
 
-  LoginRepoIpml(this.apiServices);
+  final SessionStore _session;
+
+  LoginRepoIpml(this.apiServices, this._session);
 
   @override
   Future<Either<Failure, LoginResponseModel>> login({
@@ -31,11 +31,11 @@ class LoginRepoIpml implements LoginRepo {
         data: <String, dynamic>{
           'email': email,
           'password': password,
-          if (fcmToken != null) 'fcm_token': fcmToken,
+          'fcm_token': ?fcmToken,
         },
       );
 
-      return _sessionFromResponse(resp.statusCode, resp.data, fcmToken);
+      return await _sessionFromResponse(resp.statusCode, resp.data, fcmToken);
     } catch (e) {
       return left(ErrorHandler.handle(e));
     }
@@ -50,13 +50,10 @@ class LoginRepoIpml implements LoginRepo {
 
       final resp = await apiServices.post(
         endPoint: Urls.authGoogle,
-        data: <String, dynamic>{
-          'token': idToken,
-          if (fcmToken != null) 'fcm_token': fcmToken,
-        },
+        data: <String, dynamic>{'token': idToken, 'fcm_token': ?fcmToken},
       );
 
-      return _sessionFromResponse(resp.statusCode, resp.data, fcmToken);
+      return await _sessionFromResponse(resp.statusCode, resp.data, fcmToken);
     } catch (e) {
       return left(ErrorHandler.handle(e));
     }
@@ -90,17 +87,14 @@ class LoginRepoIpml implements LoginRepo {
         return left(ServerFailure(ErrorHandler.defaultMessage()));
       }
 
-      await CacheHelper.setString(key: 'token', value: loginResponse.token);
-      await CacheHelper.setString(
-        key: 'user',
-        value: jsonEncode(loginResponse.user.toJson()),
+      await _session.save(
+        token: loginResponse.token,
+        userJson: loginResponse.user.toJson(),
       );
       // Sent with this request, so no follow-up profile call is needed.
       if (fcmToken != null) {
         await CacheHelper.setString(key: 'fcm_token_synced', value: fcmToken);
       }
-      isGuest = false;
-
       return right(loginResponse);
     }
 

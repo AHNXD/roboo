@@ -4,10 +4,11 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../data/models/feedback_request_model.dart';
 import '../../../data/models/feedback_response_model.dart';
 import '../../../data/repos/feedback_repo.dart';
+import '../../../../../../core/utils/safe_emit.dart';
 
 part 'feedback_state.dart';
 
-class FeedbackCubit extends Cubit<FeedbackState> {
+class FeedbackCubit extends Cubit<FeedbackState> with SafeEmit<FeedbackState> {
   final FeedbackRepo _feedbackRepo;
 
   FeedbackCubit(this._feedbackRepo) : super(FeedbackInitial());

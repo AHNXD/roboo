@@ -24,7 +24,7 @@ Future<void> handleBackgroundMessage(RemoteMessage message) async {
 
   final notification = message.notification;
   if (notification != null) {
-    localNotifications.show(
+    await localNotifications.show(
       notification.hashCode,
       notification.title,
       notification.body,
@@ -138,8 +138,6 @@ class FirebaseApi {
     if (initialMessage != null) {
       handleMessage(initialMessage);
     }
-
-    FirebaseMessaging.onBackgroundMessage(handleBackgroundMessage);
 
     // Save the FCM token
     await saveToken();

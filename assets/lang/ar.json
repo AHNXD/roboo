@@ -1,8 +1,6 @@
 {
   "roboo": "رويو",
-  "no_symptom": "لا توجد فئات أعراض متاحة.",
   "wait": "يرجى الانتظار...",
-  "error": "خطأ",
   "this_field_is_required": "هذا الحقل مطلوب",
   "invalid_email_format": "تنسيق البريد الإلكتروني غير صالح",
   "invalid_phone_format_09": "يجب أن يبدأ رقم الهاتف بـ 09 ويتكون من 10 أرقام (على سبيل المثال، 09xxxxxxxxx)",
@@ -353,5 +351,6 @@
   "unauthenticated": "يرجى تسجيل الدخول مرة أخرى",
   "cart_is_empty": "سلة التسوق فارغة",
   "lesson_locked": "اشترِ الدورة لمشاهدة هذا الدرس",
-  "homework_links": "الروابط"
+  "homework_links": "الروابط",
+  "login_invalid_credentials": "البريد الإلكتروني أو كلمة المرور غير صحيحة."
 }

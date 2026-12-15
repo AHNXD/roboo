@@ -3,12 +3,12 @@ import 'package:no_screenshot/no_screenshot.dart';
 
 import '../../features/shared/settings/data/models/app_settings_model.dart';
 import 'app_settings_holder.dart';
-import 'cache_helper.dart';
 import 'services_locater.dart';
 
 final noScreenshot = NoScreenshot.instance;
 
-bool isGuest = CacheHelper.getData(key: "token") == null ? true : false;
+/// Kept in step with the stored session by `SessionStore`.
+bool isGuest = true;
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 
 /// Contact details, served by `GET settings` so the dashboard can change them
