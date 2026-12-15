@@ -6,7 +6,7 @@ Resume here after a context clear. Branch `takeover`, baseline tag `pre-takeover
 | --- | --- | --- |
 | 1 Audit → `docs/takeover-audit.md` | done | see git log "takeover(phase 1)" |
 | 2 Rewrite instruction files | done | "takeover(phase 2)" |
-| 3 Work plan → `docs/work-plan.md` | pending | |
+| 3 Work plan → `docs/work-plan.md` | done | "takeover(phase 3)" |
 | 4 Fix problems | pending | |
 | 5 Security review → `docs/security-audit.md` | pending | |
 | 6 Shared widgets | pending | |
