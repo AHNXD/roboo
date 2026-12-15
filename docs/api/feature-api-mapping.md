@@ -1,18 +1,20 @@
 # Feature API Mapping
 
-This file maps current Flutter feature folders to `Roboo — Professional App API.postman_collection.json` so agents can add one feature at a time without guessing endpoints, response shapes, or integration risk.
+This file maps current Flutter feature folders to `docs/api/Roboo — Professional App API.postman_collection.json` so agents can add one feature at a time without guessing endpoints, response shapes, or integration risk.
 
-For endpoint request/response examples, read `.ai/api-integration.md` first.
+For endpoint request/response examples, read `docs/api/endpoint-digest.md`.
 For the code templates each layer must follow, read `.claude/skills/api-feature-integration/`.
 
 `Roboo — Professional App API.postman_collection.json` was replaced on 2026-08-26 with the `Roboo — Mobile API` export. It
 adds student enrollment, student homework, an official cart folder, and an entire **teacher app**
 surface, and it is now the highest-precedence contract.
 
-## Verified Integration Status (2026-08-24)
+## Verified Integration Status (re-verified 2026-12-15)
 
-This table is verified against the code and overrides the `Current status` line inside each
-section below, which reflects an earlier snapshot.
+This table is verified against the code. It overrides the `Current status` line and the
+"recommended edits" lists in each section below: those are the original Aug 2026 integration
+plan (including `temp_*` file names that no longer exist) and are kept only for their endpoint
+and risk notes.
 
 | Feature | Repo + Cubit | Screen wired | Notes |
 | --- | --- | --- | --- |
@@ -29,11 +31,13 @@ section below, which reflects an earlier snapshot.
 | `shared/faq` | yes | yes | `GET faqs` |
 | `shared/privacy_policy` | yes | yes | `GET privacy-policy`, `GET terms-of-use` |
 | `shared/complaints` | yes | yes | `POST feedbacks` |
-| `shared/topics` | yes | n/a | shared filter repo/cubit, reused by courses + quizes |
+| `shared/topics` | repo only | n/a | `TopicsRepo` is used by the courses, quizzes and my-courses cubits (`TopicsCubit` exists but nothing uses it) |
 | `app/quizes` | yes | yes | `GET quizzes`, `GET quizzes/{id}`, `POST quizzes/{id}/submit` |
 | `app/course` (details) | yes | yes | `GET courses/{id}`, `POST coupons/apply`, `POST courses/{id}/reserve-click` |
-| `app/home` | partial | partial | popular courses from `GET courses`; the My Courses card is still mock |
-| `app/my-courses` | **no** | no | still `temp_*`; no enrolled-courses endpoint exists |
+| `app/home` | yes | yes | `GET courses/featured` + `GET my/courses` via `HomeCubit` |
+| `app/my-courses` | yes | yes | `GET my/courses` (live endpoint, absent from the collection) |
+| `app/notifications` | yes | yes | `GET notifications`, `POST notifications/{id}/read`, `POST notifications/mark-all-read` |
+| `shared/settings` | yes | yes | `GET settings` (contact links), loaded once by `AppSettingsHolder` |
 | `app/games`, `app/roboo-ai` | **no** | no | no backend evidence, do not integrate |
 
 API surfaces that exist on the backend with **no app UI at all** — these are new work, not
@@ -63,9 +67,7 @@ branch on `is_student`, not on the role name.
 - **Unverified:** the request body for a text submission. The app sends `{"content": "..."}`,
   inferred from the submission field name — the collection documents only the mcq body.
 
-Remaining integration order: home composition -> video playback (blocked on backend
-video urls) -> mark-watched. `my-courses`, `games`, and `roboo-ai` are
-blocked on backend, not on app work.
+`games` and `roboo-ai` have no backend; do not integrate them.
 
 ## Status Labels
 

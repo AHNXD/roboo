@@ -1,3 +1,6 @@
+> **Backend document**, copied from the Laravel backend repo. Paths like `app/Services/...` and
+> `php artisan test` refer to that repo, not this one. Useful as an API contract reference.
+
 # Quiz, Homework & Course-Catalog Features
 
 Student-facing features, documented here instead of Postman: what each

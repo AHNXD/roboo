@@ -1,3 +1,6 @@
+> **Older backend API doc** for profile endpoints. The Postman collection is newer; this file
+> only adds error-state detail.
+
 # Update Profile API Documentation
 
 This document covers the mobile/app APIs related to reading and updating the authenticated user's profile, including profile fields, profile image, FCM token, and authenticated password update.

@@ -1,3 +1,7 @@
+> **Archived (2026-12-15).** Work log and backend asks written by a previous AI agent in Aug 2026.
+> Historical only: statuses and file references may be outdated. Current open work is in
+> `docs/work-plan.md`; see `docs/takeover-audit.md` §6 for what was checked.
+
 # Pending Work
 
 Updated 2026-08-26, after the `Roboo — Mobile API` collection refresh.

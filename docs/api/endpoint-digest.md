@@ -1,3 +1,7 @@
+> **Reference, last reviewed 2026-12-15.** Readable digest of the Postman collection written in
+> Aug 2026. The collection (`docs/api/Roboo — Professional App API.postman_collection.json`)
+> and the live API win over this file when they disagree.
+
 # API Integration
 
 ## Source Of Truth
