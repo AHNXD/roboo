@@ -68,7 +68,7 @@ class FirebaseApi {
 
   void handleMessage(RemoteMessage? message) {
     if (message == null) return;
-    log("Notification clicked with data: ${message.data}");
+    log("Notification opened (type: ${message.data['type']})");
     // Handle navigation or action based on message data
   }
 
@@ -162,7 +162,6 @@ class FirebaseApi {
       }
 
       final fcmToken = await _firebaseMessaging.getToken();
-      log('FCM token: $fcmToken');
 
       final tokenSync = getit.get<FcmTokenSync>();
       await tokenSync.saveToken(fcmToken);

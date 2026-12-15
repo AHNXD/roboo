@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:developer';
 
 import '../utils/cache_helper.dart';
 import '../utils/constats.dart';
@@ -23,9 +24,16 @@ class SessionStore {
 
   bool get hasSession => _token != null && _token!.isNotEmpty;
 
+  /// A storage failure here (a broken keystore after a device restore, for
+  /// example) means "signed out", never a crash before the first frame.
   Future<void> load() async {
-    final stored = await _vault.read();
-    _token = (stored == null || stored.isEmpty) ? null : stored;
+    try {
+      final stored = await _vault.read();
+      _token = (stored == null || stored.isEmpty) ? null : stored;
+    } catch (error) {
+      log('Session storage unreadable; starting signed out: $error');
+      _token = null;
+    }
     isGuest = !hasSession;
   }
 
@@ -39,10 +47,17 @@ class SessionStore {
     isGuest = false;
   }
 
+  /// The in-memory session ends first and unconditionally; a storage failure
+  /// is logged, not thrown, because callers (the 401 interceptor) must always
+  /// be able to finish signing the user out.
   Future<void> clear() async {
     _token = null;
     isGuest = true;
-    await _vault.delete();
-    await CacheHelper.removeData(key: userKey);
+    try {
+      await _vault.delete();
+      await CacheHelper.removeData(key: userKey);
+    } catch (error) {
+      log('Could not erase the stored session: $error');
+    }
   }
 }

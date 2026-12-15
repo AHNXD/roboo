@@ -38,7 +38,8 @@ lib/
     errors/                      Failure subclasses (failuer.dart) + ErrorHandler
     utils/services_locater.dart  get_it registrations (global `getit`)
     utils/routs.dart             named routes map (Routes.routes)
-    session/                     SessionStore (token + cached user + isGuest), TokenVault
+    session/                     SessionStore (token + cached user + isGuest); token in
+                                 flutter_secure_storage via MigratingTokenVault
     utils/cache_helper.dart      SharedPreferences wrapper (user, locale, FCM token, ...)
     utils/safe_emit.dart         SafeEmit mixin for Cubits
     utils/colors.dart, styles.dart   AppColors / Styles tokens

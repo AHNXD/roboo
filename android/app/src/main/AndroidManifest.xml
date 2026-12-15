@@ -1,10 +1,28 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
     <!-- Android 13+ will not show a notification without this being granted. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+    <!-- Declared here rather than relying on a plugin's manifest to merge it in. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- Merged in by plugins but never needed:
+         - open_filex adds READ_MEDIA_*; the app only opens its own downloaded
+           files, and Google Play rejects these without a core need for them.
+         - flutter_secure_storage's biometric support adds USE_BIOMETRIC /
+           USE_FINGERPRINT; biometric-protected storage is not used. -->
+    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" tools:node="remove"/>
+    <uses-permission android:name="android.permission.READ_MEDIA_VIDEO" tools:node="remove"/>
+    <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" tools:node="remove"/>
+    <uses-permission android:name="android.permission.USE_BIOMETRIC" tools:node="remove"/>
+    <uses-permission android:name="android.permission.USE_FINGERPRINT" tools:node="remove"/>
     <application
         android:label="roboo"
         android:name="${applicationName}"
-        android:icon="@mipmap/launcher_icon">
+        android:icon="@mipmap/launcher_icon"
+        android:allowBackup="false"
+        android:fullBackupContent="false"
+        android:dataExtractionRules="@xml/data_extraction_rules">
+        <!-- No backups: app data holds the session token, and a keystore-encrypted
+             value restored onto another device cannot be decrypted anyway. -->
         <activity
             android:name=".MainActivity"
             android:exported="true"

@@ -85,6 +85,8 @@ class FileDownloader {
     final name = segments.last
         .replaceAll(RegExp(r'[\\/:*?"<>|\x00-\x1F]'), '_')
         .trim();
-    return name.isEmpty ? 'attachment' : name;
+    // `.` and `..` would resolve to the folder itself or its parent.
+    if (name.isEmpty || name == '.' || name == '..') return 'attachment';
+    return name;
   }
 }

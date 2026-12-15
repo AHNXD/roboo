@@ -71,7 +71,14 @@ final getit = GetIt.instance;
 void setupLocatorServices() {
   // Timeouts and base URL are configured in ApiServices.
   getit.registerLazySingleton<Dio>(() => Dio());
-  getit.registerSingleton<SessionStore>(SessionStore(const PrefsTokenVault()));
+  getit.registerSingleton<SessionStore>(
+    SessionStore(
+      MigratingTokenVault(
+        secure: const SecureTokenVault(),
+        legacy: const PrefsTokenVault(),
+      ),
+    ),
+  );
 
   getit.registerLazySingleton<LocaleCubit>(() => LocaleCubit());
   getit.registerLazySingleton<MainNavCubit>(() => MainNavCubit());

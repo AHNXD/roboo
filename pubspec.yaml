@@ -23,6 +23,7 @@ dependencies:
   flutter_localizations:
     sdk: flutter
   flutter_otp_text_field: ^1.5.1+1
+  flutter_secure_storage: ^11.2.0
   font_awesome_flutter: ^11.0.0
   get_it: ^9.0.5
   google_fonts: ^6.3.3

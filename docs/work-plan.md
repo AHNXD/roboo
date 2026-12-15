@@ -41,11 +41,13 @@ Extra fixes found while doing Phase 4 (all done):
 
 | ID | Pri | Task | Acceptance check | Status |
 | --- | --- | --- | --- | --- |
-| S1 | P0 | Redact the 4 bearer tokens and 5 passwords from the Postman collection in the working tree; list what to rotate [5] | Secret scan of the tree finds 0 tokens/passwords | |
-| S2 | P1 | Store the session token in the platform keychain/keystore (`flutter_secure_storage`), migrating an existing token once from SharedPreferences | Test: migration moves the token and deletes the prefs copy | |
-| S3 | P1 | `android:allowBackup="false"` so app data is not copied into device backups | Manifest check | |
-| S4 | P2 | Stop logging the FCM token; review remaining `log(...)` for personal data | grep | |
-| S5 | P2 | `flutter pub outdated` / advisories review; document anything that is not fixed | Listed in the security audit | |
+| S1 | P0 | Redact the 4 bearer tokens and 5 passwords from the Postman collection in the working tree; list what to rotate [5] | Secret scan of the tree finds 0 tokens/passwords | done |
+| S2 | P1 | Store the session token in the platform keychain/keystore (`flutter_secure_storage`), migrating an existing token once from SharedPreferences | Test: migration moves the token and deletes the prefs copy | done |
+| S3 | P1 | `android:allowBackup="false"` so app data is not copied into device backups | Manifest check | done |
+| S4 | P2 | Stop logging the FCM token; review remaining `log(...)` for personal data | grep | done |
+| S6 | P1 | Remove plugin-merged permissions the app never uses (READ_MEDIA_*, biometric) | Merged manifest check | done |
+| S7 | P2 | Reject `.`/`..` attachment file names | `test/core/file_downloader_test.dart` | done |
+| S5 | P2 | `flutter pub outdated` / advisories review; document anything that is not fixed | Listed in the security audit | done (no advisories) |
 
 ## Phase 6: shared widgets
 

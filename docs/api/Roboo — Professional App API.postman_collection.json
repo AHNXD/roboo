@@ -52,7 +52,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Ahmed Mohammed\",\n  \"name_ar\": \"أحمد محمد\",\n  \"email\": \"{{new_email}}\",\n  \"password\": \"password123\",\n  \"password_confirmation\": \"password123\",\n  \"birthdate\": \"1995-05-15\",\n  \"gender\": \"male\",\n  \"language\": \"ar\",\n  \"heard_about\": [\"social_media\", \"friends\"],\n  \"fcm_token\": \"fcm_device_token_here\"\n}",
+              "raw": "{\n  \"name\": \"Ahmed Mohammed\",\n  \"name_ar\": \"أحمد محمد\",\n  \"email\": \"{{new_email}}\",\n  \"password\": \"<password>\",\n  \"password_confirmation\": \"<password>\",\n  \"birthdate\": \"1995-05-15\",\n  \"gender\": \"male\",\n  \"language\": \"ar\",\n  \"heard_about\": [\"social_media\", \"friends\"],\n  \"fcm_token\": \"fcm_device_token_here\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -86,7 +86,7 @@
                 ],
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"name\": \"Ahmed Mohammed\",\n  \"name_ar\": \"أحمد محمد\",\n  \"email\": \"student@example.com\",\n  \"password\": \"password123\",\n  \"password_confirmation\": \"password123\",\n  \"birthdate\": \"1995-05-15\",\n  \"gender\": \"male\",\n  \"language\": \"ar\",\n  \"heard_about\": [\"social_media\", \"friends\"],\n  \"fcm_token\": \"fcm_device_token_here\"\n}",
+                  "raw": "{\n  \"name\": \"Ahmed Mohammed\",\n  \"name_ar\": \"أحمد محمد\",\n  \"email\": \"student@example.com\",\n  \"password\": \"<password>\",\n  \"password_confirmation\": \"<password>\",\n  \"birthdate\": \"1995-05-15\",\n  \"gender\": \"male\",\n  \"language\": \"ar\",\n  \"heard_about\": [\"social_media\", \"friends\"],\n  \"fcm_token\": \"fcm_device_token_here\"\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -151,7 +151,7 @@
                 ],
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"name\": \"Ahmed Mohammed\",\n  \"name_ar\": \"أحمد محمد\",\n  \"email\": \"student2@example.com\",\n  \"password\": \"password123\",\n  \"password_confirmation\": \"password123\",\n  \"birthdate\": \"1995-05-15\",\n  \"gender\": \"male\",\n  \"language\": \"ar\",\n  \"heard_about\": [\"social_media\", \"friends\"],\n  \"fcm_token\": \"fcm_device_token_here\"\n}",
+                  "raw": "{\n  \"name\": \"Ahmed Mohammed\",\n  \"name_ar\": \"أحمد محمد\",\n  \"email\": \"student2@example.com\",\n  \"password\": \"<password>\",\n  \"password_confirmation\": \"<password>\",\n  \"birthdate\": \"1995-05-15\",\n  \"gender\": \"male\",\n  \"language\": \"ar\",\n  \"heard_about\": [\"social_media\", \"friends\"],\n  \"fcm_token\": \"fcm_device_token_here\"\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -247,7 +247,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"email\": \"student1@robooq.com\",\n  \"password\": \"Roboo@Demo2026\",\n  \"fcm_token\": \"fcm_device_token_here\"\n}",
+              "raw": "{\n  \"email\": \"student1@robooq.com\",\n  \"password\": \"<password>\",\n  \"fcm_token\": \"fcm_device_token_here\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -281,7 +281,7 @@
                 ],
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"email\": \"student2@example.com\",\n  \"password\": \"newpassword123\",\n  \"fcm_token\": \"fcm_device_token_here\"\n}",
+                  "raw": "{\n  \"email\": \"student2@example.com\",\n  \"password\": \"<password>\",\n  \"fcm_token\": \"fcm_device_token_here\"\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -332,7 +332,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n    \"success\": true,\n    \"message\": \"auth.login_success\",\n    \"data\": {\n        \"user\": {\n            \"id\": 7,\n            \"name\": \"Ahmed Mohammed\",\n            \"name_ar\": \"أحمد محمد\",\n            \"email\": \"student2@example.com\",\n            \"google_id\": null,\n            \"fcm_token\": \"fcm_device_token_here\",\n            \"email_verified_at\": \"2026-05-07T12:37:37.000000Z\",\n            \"verification_code\": null,\n            \"verification_code_expires_at\": null,\n            \"birthdate\": \"1995-05-15\",\n            \"gender\": \"male\",\n            \"role_id\": 2,\n            \"points\": 0,\n            \"language\": \"ar\",\n            \"heard_about\": [\n                \"social_media\",\n                \"friends\"\n            ],\n            \"created_at\": \"2026-05-07T12:32:22.000000Z\",\n            \"updated_at\": \"2026-05-07T13:32:45.000000Z\",\n            \"image\": \"\"\n        },\n        \"token\": \"27|3pjZPwsZoRaqox4F1OstFoqgXIad7o2IQcO4q9pPed4c7134\"\n    }\n}"
+              "body": "{\n    \"success\": true,\n    \"message\": \"auth.login_success\",\n    \"data\": {\n        \"user\": {\n            \"id\": 7,\n            \"name\": \"Ahmed Mohammed\",\n            \"name_ar\": \"أحمد محمد\",\n            \"email\": \"student2@example.com\",\n            \"google_id\": null,\n            \"fcm_token\": \"fcm_device_token_here\",\n            \"email_verified_at\": \"2026-05-07T12:37:37.000000Z\",\n            \"verification_code\": null,\n            \"verification_code_expires_at\": null,\n            \"birthdate\": \"1995-05-15\",\n            \"gender\": \"male\",\n            \"role_id\": 2,\n            \"points\": 0,\n            \"language\": \"ar\",\n            \"heard_about\": [\n                \"social_media\",\n                \"friends\"\n            ],\n            \"created_at\": \"2026-05-07T12:32:22.000000Z\",\n            \"updated_at\": \"2026-05-07T13:32:45.000000Z\",\n            \"image\": \"\"\n        },\n        \"token\": \"<REDACTED_SANCTUM_TOKEN>\"\n    }\n}"
             }
           ]
         },
@@ -550,7 +550,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n    \"success\": true,\n    \"message\": \"auth.email_verified_successfully\",\n    \"data\": {\n        \"user\": {\n            \"id\": 7,\n            \"name\": \"Ahmed Mohammed\",\n            \"name_ar\": \"أحمد محمد\",\n            \"email\": \"student2@example.com\",\n            \"google_id\": null,\n            \"fcm_token\": \"fcm_device_token_here\",\n            \"email_verified_at\": \"2026-05-07T12:37:37.000000Z\",\n            \"verification_code\": null,\n            \"verification_code_expires_at\": null,\n            \"birthdate\": \"1995-05-15\",\n            \"gender\": \"male\",\n            \"role_id\": 2,\n            \"points\": 0,\n            \"language\": \"ar\",\n            \"heard_about\": [\n                \"social_media\",\n                \"friends\"\n            ],\n            \"created_at\": \"2026-05-07T12:32:22.000000Z\",\n            \"updated_at\": \"2026-05-07T12:37:37.000000Z\",\n            \"image\": \"\"\n        },\n        \"token\": \"25|fJ731ZIMYpnSZL5b2927qCDCw2mczJYuc7ujgBZn5eecc853\"\n    }\n}"
+              "body": "{\n    \"success\": true,\n    \"message\": \"auth.email_verified_successfully\",\n    \"data\": {\n        \"user\": {\n            \"id\": 7,\n            \"name\": \"Ahmed Mohammed\",\n            \"name_ar\": \"أحمد محمد\",\n            \"email\": \"student2@example.com\",\n            \"google_id\": null,\n            \"fcm_token\": \"fcm_device_token_here\",\n            \"email_verified_at\": \"2026-05-07T12:37:37.000000Z\",\n            \"verification_code\": null,\n            \"verification_code_expires_at\": null,\n            \"birthdate\": \"1995-05-15\",\n            \"gender\": \"male\",\n            \"role_id\": 2,\n            \"points\": 0,\n            \"language\": \"ar\",\n            \"heard_about\": [\n                \"social_media\",\n                \"friends\"\n            ],\n            \"created_at\": \"2026-05-07T12:32:22.000000Z\",\n            \"updated_at\": \"2026-05-07T12:37:37.000000Z\",\n            \"image\": \"\"\n        },\n        \"token\": \"<REDACTED_SANCTUM_TOKEN>\"\n    }\n}"
             }
           ],
           "event": [
@@ -828,7 +828,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"email\": \"student2@example.com\",\n  \"code\": \"832219\",\n  \"password\": \"newpassword123\",\n  \"password_confirmation\": \"newpassword123\"\n}",
+              "raw": "{\n  \"email\": \"student2@example.com\",\n  \"code\": \"832219\",\n  \"password\": \"<password>\",\n  \"password_confirmation\": \"<password>\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -859,7 +859,7 @@
                 ],
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"email\": \"student2@example.com\",\n  \"code\": \"832219\",\n  \"password\": \"newpassword123\",\n  \"password_confirmation\": \"newpassword123\"\n}",
+                  "raw": "{\n  \"email\": \"student2@example.com\",\n  \"code\": \"832219\",\n  \"password\": \"<password>\",\n  \"password_confirmation\": \"<password>\"\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -910,7 +910,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n    \"success\": true,\n    \"message\": \"auth.password_reset_successfully\",\n    \"data\": {\n        \"user\": {\n            \"id\": 7,\n            \"name\": \"Ahmed Mohammed\",\n            \"name_ar\": \"أحمد محمد\",\n            \"email\": \"student2@example.com\",\n            \"google_id\": null,\n            \"fcm_token\": \"fcm_device_token_here\",\n            \"email_verified_at\": \"2026-05-07T12:37:37.000000Z\",\n            \"verification_code\": null,\n            \"verification_code_expires_at\": null,\n            \"birthdate\": \"1995-05-15\",\n            \"gender\": \"male\",\n            \"role_id\": 2,\n            \"points\": 0,\n            \"language\": \"ar\",\n            \"heard_about\": [\n                \"social_media\",\n                \"friends\"\n            ],\n            \"created_at\": \"2026-05-07T12:32:22.000000Z\",\n            \"updated_at\": \"2026-05-07T13:32:45.000000Z\",\n            \"image\": \"\"\n        },\n        \"token\": \"26|7u2bBY4mZQ98vxU1peE6SaUQOC8Nwd2iNkMdI6TK2eb18fb6\"\n    }\n}"
+              "body": "{\n    \"success\": true,\n    \"message\": \"auth.password_reset_successfully\",\n    \"data\": {\n        \"user\": {\n            \"id\": 7,\n            \"name\": \"Ahmed Mohammed\",\n            \"name_ar\": \"أحمد محمد\",\n            \"email\": \"student2@example.com\",\n            \"google_id\": null,\n            \"fcm_token\": \"fcm_device_token_here\",\n            \"email_verified_at\": \"2026-05-07T12:37:37.000000Z\",\n            \"verification_code\": null,\n            \"verification_code_expires_at\": null,\n            \"birthdate\": \"1995-05-15\",\n            \"gender\": \"male\",\n            \"role_id\": 2,\n            \"points\": 0,\n            \"language\": \"ar\",\n            \"heard_about\": [\n                \"social_media\",\n                \"friends\"\n            ],\n            \"created_at\": \"2026-05-07T12:32:22.000000Z\",\n            \"updated_at\": \"2026-05-07T13:32:45.000000Z\",\n            \"image\": \"\"\n        },\n        \"token\": \"<REDACTED_SANCTUM_TOKEN>\"\n    }\n}"
             }
           ],
           "event": [
@@ -952,7 +952,7 @@
             "description": "Teachers sign in through the same mobile endpoint as students. The response carries `is_student: false` and `role_name: \"teacher\"`, which is how the app decides which home screen to open.\n\nStores `{{teacher_token}}`.",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"email\": \"teacher@robooq.com\",\n  \"password\": \"Roboo@Demo2026\"\n}",
+              "raw": "{\n  \"email\": \"teacher@robooq.com\",\n  \"password\": \"<password>\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1338,7 +1338,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"code\": \"123456\",\n  \"password\": \"verysecurepassword\",\n  \"password_confirmation\": \"verysecurepassword\"\n}",
+              "raw": "{\n  \"code\": \"123456\",\n  \"password\": \"<password>\",\n  \"password_confirmation\": \"<password>\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1364,7 +1364,7 @@
                 "header": [],
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"code\": \"778250\",\n  \"password\": \"verysecurepassword\",\n  \"password_confirmation\": \"verysecurepassword\"\n}",
+                  "raw": "{\n  \"code\": \"778250\",\n  \"password\": \"<password>\",\n  \"password_confirmation\": \"<password>\"\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -1415,7 +1415,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n    \"success\": true,\n    \"message\": \"profile.password_updated_successfully\",\n    \"data\": {\n        \"user\": {\n            \"id\": 7,\n            \"name\": \"Ahmed Updated\",\n            \"name_ar\": \"أحمد محمد\",\n            \"email\": \"student2@example.com\",\n            \"google_id\": null,\n            \"fcm_token\": \"fcm_device_token_here\",\n            \"email_verified_at\": \"2026-05-07T12:37:37.000000Z\",\n            \"verification_code\": null,\n            \"verification_code_expires_at\": null,\n            \"birthdate\": \"1995-05-15\",\n            \"gender\": \"female\",\n            \"role_id\": 2,\n            \"points\": 0,\n            \"language\": \"en\",\n            \"heard_about\": [\n                \"social_media\",\n                \"friends\"\n            ],\n            \"created_at\": \"2026-05-07T12:32:22.000000Z\",\n            \"updated_at\": \"2026-05-07T13:37:54.000000Z\",\n            \"image\": \"http://localhost:8000/storage/users/profiles/7/32/Wv5AxVrPHzWyL8wiW25h2r3unH6EO3Y4.png\"\n        },\n        \"token\": \"28|YhNE4skCIJfFUPhUAdYns33fS85Mg0YmYWccAzMq1f5f5a41\"\n    }\n}"
+              "body": "{\n    \"success\": true,\n    \"message\": \"profile.password_updated_successfully\",\n    \"data\": {\n        \"user\": {\n            \"id\": 7,\n            \"name\": \"Ahmed Updated\",\n            \"name_ar\": \"أحمد محمد\",\n            \"email\": \"student2@example.com\",\n            \"google_id\": null,\n            \"fcm_token\": \"fcm_device_token_here\",\n            \"email_verified_at\": \"2026-05-07T12:37:37.000000Z\",\n            \"verification_code\": null,\n            \"verification_code_expires_at\": null,\n            \"birthdate\": \"1995-05-15\",\n            \"gender\": \"female\",\n            \"role_id\": 2,\n            \"points\": 0,\n            \"language\": \"en\",\n            \"heard_about\": [\n                \"social_media\",\n                \"friends\"\n            ],\n            \"created_at\": \"2026-05-07T12:32:22.000000Z\",\n            \"updated_at\": \"2026-05-07T13:37:54.000000Z\",\n            \"image\": \"http://localhost:8000/storage/users/profiles/7/32/Wv5AxVrPHzWyL8wiW25h2r3unH6EO3Y4.png\"\n        },\n        \"token\": \"<REDACTED_SANCTUM_TOKEN>\"\n    }\n}"
             }
           ],
           "event": [
@@ -6379,7 +6379,7 @@
             "description": "Well-formed but wrong. 401, and the message must not reveal whether the email exists.",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"email\": \"student1@robooq.com\",\n  \"password\": \"definitely-wrong\"\n}",
+              "raw": "{\n  \"email\": \"student1@robooq.com\",\n  \"password\": \"<password>\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
