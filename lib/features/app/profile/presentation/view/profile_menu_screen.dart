@@ -47,7 +47,7 @@ class _ProfileMenuScreenState extends State<ProfileMenuScreen> {
               (route) => false,
             );
           } else if (state is LogoutError) {
-            messages(context, state.errorMsg.tr(context), AppColors.red);
+            showErrorMessage(context, state.errorMsg.tr(context));
           }
         },
         builder: (context, state) => _buildScaffold(context, state),

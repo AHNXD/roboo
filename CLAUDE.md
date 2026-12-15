@@ -75,6 +75,9 @@ Integration status per feature, endpoints and API quirks: `docs/api/feature-api-
   `get_it` lazy singletons and are provided with `BlocProvider.value`.
 - **Screens** render loading/empty/error through `StatusDisplayWidget`. No `Dio`,
   `ApiServices` or JSON parsing under `presentation/`.
+- **Shared UI** in `core/`: `LoadMoreIndicator` (pagination spinner), `PrimaryButtonLoading`,
+  `showExitAppDialog`, `CodeEntryDialog`, `SkewedIcon`, and `showErrorMessage` /
+  `showSuccessMessage` for snackbars. Reuse them; don't copy them into a feature.
 - **Strings**: every visible string is a key, used as `'key'.tr(context)`, present in **both**
   `assets/lang/en.json` and `assets/lang/ar.json`. `Failure.message` is a translation key
   (or a backend message key such as `auth.code_expired`), rendered with `.tr(context)`.

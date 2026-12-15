@@ -87,12 +87,12 @@ class _RegisterScreenState extends State<RegisterScreen> {
     }
 
     if (_selectedGender.isEmpty) {
-      messages(context, "please_select_gender".tr(context), Colors.red);
+      showErrorMessage(context, "please_select_gender".tr(context));
       return;
     }
 
     if (_selectedSources.isEmpty) {
-      messages(context, "please_select_source".tr(context), Colors.red);
+      showErrorMessage(context, "please_select_source".tr(context));
       return;
     }
 
@@ -124,7 +124,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
       child: BlocConsumer<RegisterCubit, RegisterState>(
         listener: (context, state) {
           if (state is RegisterError) {
-            messages(context, state.errorMsg.tr(context), Colors.red);
+            showErrorMessage(context, state.errorMsg.tr(context));
           } else if (state is RegisterSuccess) {
             Navigator.pushReplacementNamed(
               context,

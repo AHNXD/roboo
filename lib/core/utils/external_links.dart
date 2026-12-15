@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'app_localizations.dart';
-import 'colors.dart';
 import 'functions.dart';
 
 /// Every outbound link the app opens. Kept in one place so a failure to launch
@@ -102,6 +101,6 @@ class ExternalLinks {
 
   static void _report(BuildContext context, String messageKey) {
     if (!context.mounted) return;
-    messages(context, messageKey.tr(context), AppColors.red);
+    showErrorMessage(context, messageKey.tr(context));
   }
 }

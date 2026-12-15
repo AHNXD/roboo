@@ -225,9 +225,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
             final message = state.profile.message.isNotEmpty
                 ? state.profile.message
                 : 'profile.updated';
-            messages(context, message.tr(context), Colors.green);
+            showSuccessMessage(context, message.tr(context));
           } else if (state is ProfileError) {
-            messages(context, state.errorMsg.tr(context), Colors.red);
+            showErrorMessage(context, state.errorMsg.tr(context));
           }
         },
         builder: (context, state) {

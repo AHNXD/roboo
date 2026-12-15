@@ -75,13 +75,12 @@ class _HomeworkDetailsScreenState extends State<HomeworkDetailsScreen> {
           child: BlocConsumer<HomeworkDetailsCubit, HomeworkDetailsState>(
             listener: (context, state) {
               if (state is HomeworkSubmitSuccess) {
-                messages(
+                showSuccessMessage(
                   context,
                   "homework_submitted_successfully".tr(context),
-                  AppColors.green,
                 );
               } else if (state is HomeworkSubmitError) {
-                messages(context, state.errorMsg.tr(context), AppColors.red);
+                showErrorMessage(context, state.errorMsg.tr(context));
               }
             },
             builder: (context, state) {
@@ -307,7 +306,7 @@ class _HomeworkDetailsScreenState extends State<HomeworkDetailsScreen> {
 
     if (homework.type == HomeworkType.mcq) {
       if (!state.canSubmitMcq) {
-        messages(context, "answer_all_questions".tr(context), AppColors.red);
+        showErrorMessage(context, "answer_all_questions".tr(context));
         return;
       }
 
@@ -318,17 +317,16 @@ class _HomeworkDetailsScreenState extends State<HomeworkDetailsScreen> {
     // The combination types need both halves, so each is reported on its own
     // rather than with one vague "something is missing".
     if (homework.type.needsText && _answerController.text.trim().isEmpty) {
-      messages(context, "this_field_is_required".tr(context), AppColors.red);
+      showErrorMessage(context, "this_field_is_required".tr(context));
       return;
     }
 
     if (homework.type.needsFile && _pickedFile == null) {
-      messages(
+      showErrorMessage(
         context,
         homework.type.needsVideo
             ? "homework_video_required".tr(context)
             : "homework_image_required".tr(context),
-        AppColors.red,
       );
       return;
     }

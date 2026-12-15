@@ -48,15 +48,14 @@ class _FavoritesScreenState extends State<FavoritesScreen>
       child: BlocConsumer<FavoritesCubit, FavoritesState>(
         listener: (context, state) {
           if (state is FavoriteToggleSuccess) {
-            messages(
+            showSuccessMessage(
               context,
               state.isNowFavorite
                   ? "favorite_added".tr(context)
                   : "favorite_removed".tr(context),
-              AppColors.green,
             );
           } else if (state is FavoriteToggleError) {
-            messages(context, state.errorMsg.tr(context), AppColors.red);
+            showErrorMessage(context, state.errorMsg.tr(context));
           }
         },
         builder: (context, state) {

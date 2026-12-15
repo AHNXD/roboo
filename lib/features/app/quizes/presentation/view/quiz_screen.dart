@@ -56,20 +56,12 @@ class QuizScreen extends StatelessWidget {
                 listener: (context, state) {
                   if (state is QuizCompleted) {
                     if (state.isTimeUp) {
-                      messages(
-                        context,
-                        "quiz_time_up".tr(context),
-                        AppColors.red,
-                      );
+                      showErrorMessage(context, "quiz_time_up".tr(context));
                     }
                     _openResult(context, state);
                   } else if (state is QuizTimeExpired) {
                     // Nothing was answered, so there is no result to show.
-                    messages(
-                      context,
-                      "quiz_time_up".tr(context),
-                      AppColors.red,
-                    );
+                    showErrorMessage(context, "quiz_time_up".tr(context));
                     Navigator.pop(context);
                   }
                 },

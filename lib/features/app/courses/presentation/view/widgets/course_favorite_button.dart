@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:roboo/core/utils/app_localizations.dart';
-import 'package:roboo/core/utils/colors.dart';
 import 'package:roboo/core/utils/functions.dart';
 import 'package:roboo/core/utils/services_locater.dart';
 import 'package:roboo/core/widgets/favorite_icon_widget.dart';
@@ -31,7 +30,7 @@ class CourseFavoriteButton extends StatelessWidget {
           current.errorMsg != null &&
           current.errorMsg != previous.errorMsg,
       listener: (context, state) {
-        messages(context, state.errorMsg!.tr(context), AppColors.red);
+        showErrorMessage(context, state.errorMsg!.tr(context));
       },
       buildWhen: (previous, current) =>
           previous.isFavorite(courseId, fallback: initialIsFavorite) !=

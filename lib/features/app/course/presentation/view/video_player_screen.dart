@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:roboo/core/utils/app_localizations.dart';
-import 'package:roboo/core/utils/colors.dart';
 import 'package:roboo/core/utils/functions.dart';
 import 'package:roboo/core/utils/services_locater.dart';
 import 'package:roboo/core/widgets/app_video_player.dart';
@@ -79,7 +78,7 @@ class _VideoPlayerView extends StatelessWidget {
     return BlocConsumer<LessonPlayerCubit, LessonPlayerState>(
       listenWhen: (previous, current) => current.actionErrorMsg != null,
       listener: (context, state) {
-        messages(context, state.actionErrorMsg!.tr(context), AppColors.red);
+        showErrorMessage(context, state.actionErrorMsg!.tr(context));
         context.read<LessonPlayerCubit>().clearActionError();
       },
       builder: (context, state) {

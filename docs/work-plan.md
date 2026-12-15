@@ -51,8 +51,9 @@ Extra fixes found while doing Phase 4 (all done):
 
 ## Phase 6: shared widgets
 
-Inventory and replacements are recorded in `docs/takeover-progress.md` as they land. First known
-candidate: the two exit-app dialogs [4.19].
+Done. Six duplicate patterns merged; the inventory with before/after counts is in
+`docs/takeover-progress.md` ("Phase 6 inventory"). Acceptance: no second copy of any of them is left
+(`grep` for the old private classes returns nothing), analyze 0, a widget test per shared widget.
 
 ## Not planned (documented and left alone)
 

@@ -6,7 +6,6 @@ import 'package:roboo/core/widgets/custom_drawer.dart';
 import 'package:roboo/core/widgets/load_more_listener.dart';
 import 'package:roboo/core/widgets/status_display_widget.dart';
 import 'package:roboo/core/utils/app_localizations.dart';
-import 'package:roboo/core/utils/colors.dart';
 import 'package:roboo/features/app/cart/presentation/view-model/cart_cubit/cart_cubit.dart';
 import 'package:roboo/features/app/favorites/presentation/view-model/favorites_cubit/favorites_cubit.dart';
 import 'package:roboo/features/app/home/presentation/view/widgets/custom_app_bar.dart';
@@ -40,13 +39,9 @@ class StoreScreen extends StatelessWidget {
             listenWhen: (_, _) => ModalRoute.of(context)?.isCurrent ?? true,
             listener: (context, state) {
               if (state is CartItemAdded) {
-                messages(
-                  context,
-                  "cart_item_added".tr(context),
-                  AppColors.green,
-                );
+                showSuccessMessage(context, "cart_item_added".tr(context));
               } else if (state is CartActionError) {
-                messages(context, state.errorMsg.tr(context), AppColors.red);
+                showErrorMessage(context, state.errorMsg.tr(context));
               }
             },
           ),
@@ -57,15 +52,14 @@ class StoreScreen extends StatelessWidget {
             listenWhen: (_, _) => ModalRoute.of(context)?.isCurrent ?? true,
             listener: (context, state) {
               if (state is FavoriteToggleSuccess) {
-                messages(
+                showSuccessMessage(
                   context,
                   state.isNowFavorite
                       ? "favorite_added".tr(context)
                       : "favorite_removed".tr(context),
-                  AppColors.green,
                 );
               } else if (state is FavoriteToggleError) {
-                messages(context, state.errorMsg.tr(context), AppColors.red);
+                showErrorMessage(context, state.errorMsg.tr(context));
               }
             },
           ),

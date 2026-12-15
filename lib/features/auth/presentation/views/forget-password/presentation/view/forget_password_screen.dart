@@ -110,7 +110,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
 
     if (_currentStep == 2) {
       if (_code.length != _otpLength) {
-        messages(context, "reset_code_incomplete".tr(context), Colors.red);
+        showErrorMessage(context, "reset_code_incomplete".tr(context));
         return;
       }
       setState(() => _currentStep = 3);
@@ -152,25 +152,25 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
       child: BlocConsumer<ResetPasswordCubit, ResetPasswordState>(
         listener: (context, state) {
           if (state is ResetPasswordError) {
-            messages(context, state.errorMsg.tr(context), Colors.red);
+            showErrorMessage(context, state.errorMsg.tr(context));
           } else if (state is PasswordResetCodeSent) {
             final message = state.message.isNotEmpty
                 ? state.message
                 : "reset_code_sent";
-            messages(context, message.tr(context), Colors.green);
+            showSuccessMessage(context, message.tr(context));
             setState(() => _currentStep = 2);
             _startResendTimer();
           } else if (state is ResendCodeSuccess) {
             final message = state.message.isNotEmpty
                 ? state.message
                 : "reset_code_sent";
-            messages(context, message.tr(context), Colors.green);
+            showSuccessMessage(context, message.tr(context));
             _startResendTimer();
           } else if (state is ResetPasswordSuccess) {
             final message = state.loginResponse.message.isNotEmpty
                 ? state.loginResponse.message
                 : "reset_password_success";
-            messages(context, message.tr(context), Colors.green);
+            showSuccessMessage(context, message.tr(context));
             Navigator.pushNamedAndRemoveUntil(
               context,
               MainScreen.routeName,

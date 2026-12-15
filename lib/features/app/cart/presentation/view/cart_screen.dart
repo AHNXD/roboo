@@ -4,7 +4,6 @@ import 'package:roboo/core/widgets/custom_appbar.dart';
 import 'package:roboo/core/utils/app_localizations.dart';
 import 'package:roboo/core/widgets/status_display_widget.dart';
 import 'package:roboo/core/utils/services_locater.dart';
-import 'package:roboo/core/utils/colors.dart';
 import 'package:roboo/core/utils/functions.dart';
 import 'package:roboo/features/app/cart/presentation/view-model/cart_cubit/cart_cubit.dart';
 import 'package:roboo/features/app/cart/presentation/view/widgets/cart_bottom_bar_widget.dart';
@@ -21,15 +20,11 @@ class CartScreen extends StatelessWidget {
       child: BlocConsumer<CartCubit, CartState>(
         listener: (context, state) {
           if (state is CartCheckoutSuccess) {
-            messages(
-              context,
-              "cart_checkout_success".tr(context),
-              AppColors.green,
-            );
+            showSuccessMessage(context, "cart_checkout_success".tr(context));
           } else if (state is CartCheckoutError) {
-            messages(context, state.errorMsg.tr(context), AppColors.red);
+            showErrorMessage(context, state.errorMsg.tr(context));
           } else if (state is CartActionError) {
-            messages(context, state.errorMsg.tr(context), AppColors.red);
+            showErrorMessage(context, state.errorMsg.tr(context));
           }
         },
         builder: (context, state) {

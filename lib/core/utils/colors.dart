@@ -17,6 +17,10 @@ class AppColors {
   static const Color red = Color(0xFFE24242);
   static const Color darkRed = Color(0xFFC71E1E);
   static const Color green = Color(0xFF81C784);
+
+  /// Snackbar backgrounds; white text must stay readable on both.
+  static const Color error = red;
+  static const Color success = Color(0xFF4CAF50);
   static const Color shadowGreen = Color(0xFF6EAA71);
 
   static const Color textColor = Color.fromARGB(255, 132, 132, 132);

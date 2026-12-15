@@ -34,7 +34,7 @@ class _ComplaintsScreenState extends State<ComplaintsScreen> {
     final note = _noteController.text.trim();
 
     if (note.isEmpty) {
-      messages(context, "this_field_is_required".tr(context), Colors.red);
+      showErrorMessage(context, "this_field_is_required".tr(context));
       return;
     }
 
@@ -48,12 +48,11 @@ class _ComplaintsScreenState extends State<ComplaintsScreen> {
       child: BlocConsumer<FeedbackCubit, FeedbackState>(
         listener: (context, state) {
           if (state is FeedbackError) {
-            messages(context, state.errorMsg.tr(context), Colors.red);
+            showErrorMessage(context, state.errorMsg.tr(context));
           } else if (state is FeedbackSubmitSuccess) {
-            messages(
+            showSuccessMessage(
               context,
               "feedback_submitted_successfully".tr(context),
-              Colors.green,
             );
             Navigator.pop(context);
           }

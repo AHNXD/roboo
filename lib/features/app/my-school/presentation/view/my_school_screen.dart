@@ -13,7 +13,7 @@ import 'package:roboo/core/widgets/status_display_widget.dart';
 import 'package:roboo/features/app/my-school/data/models/homework_model.dart';
 import 'package:roboo/features/app/my-school/presentation/view-model/my_school_cubit/my_school_cubit.dart';
 import 'package:roboo/features/app/my-school/presentation/view/homework_details_screen.dart';
-import 'package:roboo/features/app/my-school/presentation/view/widgets/enrollment_code_dialog.dart';
+import 'package:roboo/core/widgets/code_entry_dialog.dart';
 import 'package:roboo/features/app/my-school/presentation/view/widgets/homework_list_item_widget.dart';
 import 'package:roboo/features/app/my-school/presentation/view/widgets/school_info_card_widget.dart';
 import 'package:roboo/core/widgets/load_more_indicator.dart';
@@ -45,13 +45,12 @@ class _MySchoolScreenState extends State<MySchoolScreen> {
                 _hasPromptedForCode = true;
                 _openCodeDialog(context);
               } else if (state is MySchoolRedeemSuccess) {
-                messages(
+                showSuccessMessage(
                   context,
                   "school_joined_successfully".tr(context),
-                  AppColors.green,
                 );
               } else if (state is MySchoolRedeemError) {
-                messages(context, state.errorMsg.tr(context), AppColors.red);
+                showErrorMessage(context, state.errorMsg.tr(context));
               }
             },
             builder: (context, state) {
@@ -78,9 +77,11 @@ class _MySchoolScreenState extends State<MySchoolScreen> {
   }
 
   void _openCodeDialog(BuildContext context) {
-    EnrollmentCodeDialog.show(
+    CodeEntryDialog.show(
       context,
-      context.read<MySchoolCubit>().redeemCode,
+      title: "school_code_title".tr(context),
+      note: "school_code_note".tr(context),
+      onConfirm: context.read<MySchoolCubit>().redeemCode,
     );
   }
 }

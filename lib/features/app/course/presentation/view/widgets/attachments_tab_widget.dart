@@ -49,7 +49,7 @@ class _AttachmentsList extends StatelessWidget {
         for (final download in state.downloads.values) {
           final errorMsg = download.errorMsg;
           if (errorMsg != null) {
-            messages(context, errorMsg.tr(context), AppColors.red);
+            showErrorMessage(context, errorMsg.tr(context));
             return;
           }
         }

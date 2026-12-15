@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:roboo/core/utils/app_localizations.dart';
-import 'package:roboo/features/app/quizes/presentation/view/widgets/quize_icon_widget.dart';
+import 'package:roboo/core/utils/colors.dart';
+import 'package:roboo/core/widgets/skewed_icon_widget.dart';
 
 class QuizListItem extends StatelessWidget {
   final String title;
@@ -34,7 +35,11 @@ class QuizListItem extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
             // Skewed Icon
-            const SkewedIcon(),
+            const SkewedIcon(
+              icon: Icons.description_outlined,
+              color: AppColors.primaryColors,
+              iconSize: 30,
+            ),
 
             const SizedBox(width: 16),
 

@@ -11,11 +11,14 @@ class SkewedIcon extends StatelessWidget {
   /// fallback for lessons with no video, and while the image loads.
   final String? imageUrl;
 
+  final double iconSize;
+
   const SkewedIcon({
     super.key,
     this.icon = Icons.play_arrow_rounded,
     this.color = AppColors.primaryTwoColors,
     this.imageUrl,
+    this.iconSize = 32,
   });
 
   @override
@@ -70,7 +73,9 @@ class SkewedIcon extends StatelessWidget {
     return Transform(
       transform: Matrix4.skewX(isRtl ? -skewAmount : skewAmount),
       alignment: Alignment.center,
-      child: Center(child: Icon(icon, color: Colors.white, size: 32)),
+      child: Center(
+        child: Icon(icon, color: Colors.white, size: iconSize),
+      ),
     );
   }
 }

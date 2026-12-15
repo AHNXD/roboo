@@ -61,7 +61,7 @@ class _LoginScreenState extends State<LoginScreen> {
       child: BlocConsumer<LoginCubit, LoginState>(
         listener: (context, state) {
           if (state is LoginError) {
-            messages(context, state.errorMsg.tr(context), Colors.red);
+            showErrorMessage(context, state.errorMsg.tr(context));
           } else if (state is LoginNeedsVerification) {
             messages(
               context,

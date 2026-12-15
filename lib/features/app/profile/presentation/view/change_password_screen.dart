@@ -80,11 +80,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
     FocusScope.of(context).unfocus();
 
     if (_code.length != _otpLength) {
-      messages(
-        context,
-        'profile_password_code_incomplete'.tr(context),
-        Colors.red,
-      );
+      showErrorMessage(context, 'profile_password_code_incomplete'.tr(context));
       return;
     }
 
@@ -106,25 +102,25 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
       child: BlocConsumer<ProfilePasswordCubit, ProfilePasswordState>(
         listener: (context, state) {
           if (state is ProfilePasswordError) {
-            messages(context, state.errorMsg.tr(context), Colors.red);
+            showErrorMessage(context, state.errorMsg.tr(context));
           } else if (state is ProfilePasswordCodeSent) {
             final message = state.message.isNotEmpty
                 ? state.message
                 : 'profile_password_code_sent';
-            messages(context, message.tr(context), Colors.green);
+            showSuccessMessage(context, message.tr(context));
             setState(() => _codeRequested = true);
             _startResendTimer();
           } else if (state is ProfilePasswordCodeResent) {
             final message = state.message.isNotEmpty
                 ? state.message
                 : 'profile_password_code_sent';
-            messages(context, message.tr(context), Colors.green);
+            showSuccessMessage(context, message.tr(context));
             _startResendTimer();
           } else if (state is ProfilePasswordUpdateSuccess) {
             final message = state.response.message.isNotEmpty
                 ? state.response.message
                 : 'profile_password_success';
-            messages(context, message.tr(context), Colors.green);
+            showSuccessMessage(context, message.tr(context));
             Navigator.pop(context);
           }
         },

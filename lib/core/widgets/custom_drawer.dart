@@ -36,7 +36,7 @@ class CustomDrawer extends StatelessWidget {
               (route) => false,
             );
           } else if (state is LogoutError) {
-            messages(context, state.errorMsg.tr(context), Colors.red);
+            showErrorMessage(context, state.errorMsg.tr(context));
           }
         },
         builder: (context, state) {

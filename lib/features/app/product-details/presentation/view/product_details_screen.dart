@@ -4,7 +4,6 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:roboo/core/utils/assets_data.dart';
 import 'package:roboo/core/utils/functions.dart';
 import 'package:roboo/core/utils/services_locater.dart';
-import 'package:roboo/core/utils/colors.dart';
 import 'package:roboo/core/widgets/custom_back_button.dart';
 import 'package:roboo/core/utils/app_localizations.dart';
 import 'package:roboo/core/widgets/custom_image_widget.dart';
@@ -72,13 +71,9 @@ class ProductDetailsScreen extends StatelessWidget {
             listenWhen: (_, _) => ModalRoute.of(context)?.isCurrent ?? true,
             listener: (context, state) {
               if (state is CartItemAdded) {
-                messages(
-                  context,
-                  "cart_item_added".tr(context),
-                  AppColors.green,
-                );
+                showSuccessMessage(context, "cart_item_added".tr(context));
               } else if (state is CartActionError) {
-                messages(context, state.errorMsg.tr(context), AppColors.red);
+                showErrorMessage(context, state.errorMsg.tr(context));
               }
             },
           ),
@@ -89,15 +84,14 @@ class ProductDetailsScreen extends StatelessWidget {
             listenWhen: (_, _) => ModalRoute.of(context)?.isCurrent ?? true,
             listener: (context, state) {
               if (state is FavoriteToggleSuccess) {
-                messages(
+                showSuccessMessage(
                   context,
                   state.isNowFavorite
                       ? "favorite_added".tr(context)
                       : "favorite_removed".tr(context),
-                  AppColors.green,
                 );
               } else if (state is FavoriteToggleError) {
-                messages(context, state.errorMsg.tr(context), AppColors.red);
+                showErrorMessage(context, state.errorMsg.tr(context));
               }
             },
           ),

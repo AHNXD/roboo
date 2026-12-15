@@ -71,12 +71,12 @@ class _RegisterVerificationScreenState
     FocusScope.of(context).unfocus();
 
     if (widget.email.isEmpty) {
-      messages(context, 'register_missing_email'.tr(context), Colors.red);
+      showErrorMessage(context, 'register_missing_email'.tr(context));
       return;
     }
 
     if (_code.length != _otpLength) {
-      messages(context, 'register_code_incomplete'.tr(context), Colors.red);
+      showErrorMessage(context, 'register_code_incomplete'.tr(context));
       return;
     }
 
@@ -88,7 +88,7 @@ class _RegisterVerificationScreenState
 
   void _resendCode(BuildContext context) {
     if (widget.email.isEmpty) {
-      messages(context, 'register_missing_email'.tr(context), Colors.red);
+      showErrorMessage(context, 'register_missing_email'.tr(context));
       return;
     }
 
@@ -102,12 +102,12 @@ class _RegisterVerificationScreenState
       child: BlocConsumer<RegisterCubit, RegisterState>(
         listener: (context, state) {
           if (state is RegisterError) {
-            messages(context, state.errorMsg.tr(context), Colors.red);
+            showErrorMessage(context, state.errorMsg.tr(context));
           } else if (state is RegisterVerificationSuccess) {
             final successMessage = state.loginResponse.message.isNotEmpty
                 ? state.loginResponse.message
                 : 'register_account_verified';
-            messages(context, successMessage.tr(context), Colors.green);
+            showSuccessMessage(context, successMessage.tr(context));
             Navigator.pushNamedAndRemoveUntil(
               context,
               MainScreen.routeName,
@@ -117,7 +117,7 @@ class _RegisterVerificationScreenState
             final resendMessage = state.message.isNotEmpty
                 ? state.message
                 : 'register_verification_code_sent';
-            messages(context, resendMessage.tr(context), Colors.green);
+            showSuccessMessage(context, resendMessage.tr(context));
             _startTimer();
           }
         },

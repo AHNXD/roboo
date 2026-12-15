@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'colors.dart';
 import 'constats.dart';
 
 Future<void> enableScreenshot() async {
@@ -23,3 +24,11 @@ void messages(BuildContext context, String error, Color c, {int msgTime = 2}) {
     ),
   );
 }
+
+/// Red snackbar for a failed action. [message] is already translated.
+void showErrorMessage(BuildContext context, String message) =>
+    messages(context, message, AppColors.error);
+
+/// Green snackbar for a completed action. [message] is already translated.
+void showSuccessMessage(BuildContext context, String message) =>
+    messages(context, message, AppColors.success);

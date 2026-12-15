@@ -5,8 +5,7 @@ import 'package:roboo/core/utils/app_localizations.dart';
 import 'package:roboo/core/utils/colors.dart';
 import 'package:roboo/core/utils/constats.dart';
 import 'package:roboo/core/utils/external_links.dart';
-import 'package:roboo/core/utils/functions.dart';
-import 'package:roboo/core/widgets/custome_text_field.dart';
+import 'package:roboo/core/widgets/code_entry_dialog.dart';
 import 'package:roboo/core/widgets/primary_button.dart';
 import 'package:roboo/features/app/course/data/models/course_place_model.dart';
 
@@ -138,104 +137,16 @@ class ActivationDialogs {
     ValueChanged<String> onConfirm, {
     List<CoursePlaceModel> places = const [],
   }) {
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        backgroundColor: Colors.white,
-        insetPadding: EdgeInsets.symmetric(horizontal: 16),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: Text(
-          "enter_code_title".tr(context),
-
-          style: GoogleFonts.cairo(fontWeight: FontWeight.bold),
-        ),
-        content: _CodeInputContent(onConfirm: onConfirm, places: places),
-      ),
-    );
-  }
-}
-
-/// The controller lives in a State so it is disposed once the dialog has really
-/// left the tree. Disposing it from `showDialog().then(...)` tears it down while
-/// the dialog is still animating out, which throws "used after being disposed".
-class _CodeInputContent extends StatefulWidget {
-  final ValueChanged<String> onConfirm;
-  final List<CoursePlaceModel> places;
-
-  const _CodeInputContent({required this.onConfirm, required this.places});
-
-  @override
-  State<_CodeInputContent> createState() => _CodeInputContentState();
-}
-
-class _CodeInputContentState extends State<_CodeInputContent> {
-  final TextEditingController _codeController = TextEditingController();
-
-  @override
-  void dispose() {
-    _codeController.dispose();
-    super.dispose();
-  }
-
-  void _confirm() {
-    final code = _codeController.text.trim();
-    if (code.isEmpty) {
-      messages(context, "this_field_is_required".tr(context), AppColors.red);
-      return;
-    }
-
-    Navigator.pop(context);
-    widget.onConfirm(code);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      width: double.maxFinite,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            "code_usage_note".tr(context),
-            style: GoogleFonts.cairo(fontSize: 12, color: Colors.grey),
-          ),
-          const SizedBox(height: 16),
-          CustomTextField(
-            hintText: "code_hint".tr(context),
-            controller: _codeController,
-          ),
-          const SizedBox(height: 20),
-          Row(
-            children: [
-              Expanded(
-                child: PrimaryButton(
-                  text: "confirm".tr(context),
-                  backgroundColor: AppColors.primaryColors,
-                  mainColor: AppColors.primaryTwoColors,
-                  enterButton: true,
-                  onTap: _confirm,
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: PrimaryButton(
-                  text: "where_to_buy".tr(context),
-                  mainColor: AppColors.primaryColors,
-                  iconData: Icons.maps_home_work_outlined,
-                  withBorder: true,
-                  onTap: () {
-                    Navigator.pop(context);
-                    ActivationDialogs.showLocationsDialog(
-                      context,
-                      places: widget.places,
-                    );
-                  },
-                ),
-              ),
-            ],
-          ),
-        ],
+    CodeEntryDialog.show(
+      context,
+      title: "enter_code_title".tr(context),
+      note: "code_usage_note".tr(context),
+      onConfirm: onConfirm,
+      secondaryAction: CodeEntrySecondaryAction(
+        label: "where_to_buy".tr(context),
+        icon: Icons.maps_home_work_outlined,
+        onPressed: (dialogContext) =>
+            showLocationsDialog(dialogContext, places: places),
       ),
     );
   }

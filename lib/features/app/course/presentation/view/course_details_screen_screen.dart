@@ -68,13 +68,12 @@ class _CourseDetailsScreenState extends State<CourseDetailsScreen> {
       child: BlocConsumer<CourseDetailsCubit, CourseDetailsState>(
         listener: (context, state) {
           if (state is CourseDetailsCouponApplied) {
-            messages(
+            showSuccessMessage(
               context,
               "course_unlocked_successfully".tr(context),
-              AppColors.green,
             );
           } else if (state is CourseDetailsActionError) {
-            messages(context, state.errorMsg.tr(context), AppColors.red);
+            showErrorMessage(context, state.errorMsg.tr(context));
           }
         },
         builder: (context, state) {
@@ -382,7 +381,7 @@ class _CourseDetailsScreenState extends State<CourseDetailsScreen> {
     // prefilled. Without a configured number there is nothing to open, so the
     // click is still recorded as a lead and the user is told to expect contact.
     if (!AppContact.hasWhatsApp) {
-      messages(context, "reserve_request_sent".tr(context), AppColors.green);
+      showSuccessMessage(context, "reserve_request_sent".tr(context));
       return;
     }
 
