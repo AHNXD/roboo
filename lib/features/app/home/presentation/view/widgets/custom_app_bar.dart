@@ -29,7 +29,7 @@ class _TopBarWidgetState extends State<TopBarWidget> {
     // screens. Guarded inside each cubit against repeat calls, since this bar
     // appears on four tabs.
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      getit.get<NotificationsBadgeCubit>().refresh();
+      getit.get<NotificationsBadgeCubit>().loadIfNeeded();
       getit.get<CartCubit>().loadCartIfNeeded();
     });
   }

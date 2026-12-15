@@ -20,3 +20,10 @@ Color? colorFromHex(String? hex) {
   final parsed = int.tryParse(normalized, radix: 16);
   return parsed == null ? null : Color(parsed);
 }
+
+/// The darker shade drawn under a 3D card of this [color]. The lightness step
+/// is the one between the app's original category colours and their shadows.
+Color shadowShade(Color color) {
+  final hsl = HSLColor.fromColor(color);
+  return hsl.withLightness((hsl.lightness - 0.13).clamp(0.0, 1.0)).toColor();
+}

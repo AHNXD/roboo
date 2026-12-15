@@ -6,52 +6,35 @@ import 'dart:io';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
+import '../utils/colors.dart';
 import '../utils/services_locater.dart';
 import 'fcm_token_sync.dart';
 
 /// Runs in a separate isolate when a message arrives in the background. The
 /// pragma keeps release (AOT) builds from tree-shaking it away.
+///
+/// Deliberately shows nothing: the system already displays a message that
+/// carries a `notification`, so showing it here as well put every push in the
+/// tray twice.
 @pragma('vm:entry-point')
-Future<void> handleBackgroundMessage(RemoteMessage message) async {
-  final FlutterLocalNotificationsPlugin localNotifications =
-      FlutterLocalNotificationsPlugin();
-  const AndroidInitializationSettings android = AndroidInitializationSettings(
-    '@mipmap/launcher_icon',
-  );
-  const DarwinInitializationSettings ios = DarwinInitializationSettings();
-  const InitializationSettings settings = InitializationSettings(
-    android: android,
-    iOS: ios,
-  );
-  await localNotifications.initialize(settings);
+Future<void> handleBackgroundMessage(RemoteMessage message) async {}
 
-  final notification = message.notification;
-  if (notification != null) {
-    await localNotifications.show(
-      notification.hashCode,
-      notification.title,
-      notification.body,
-      const NotificationDetails(
-        android: AndroidNotificationDetails(
-          'high_importance_channel',
-          'Highly Important Notifications',
-          channelDescription:
-              'This Channel is used for important notifications',
-          importance: Importance.max,
-          priority: Priority.high,
-          // `ic_launcher` is Flutter's default logo, left over from project
-          // creation — flutter_launcher_icons writes the real app icon to
-          // mipmap one does and matches the initialisation default.
-          icon: '@mipmap/launcher_icon',
-        ),
-        iOS: DarwinNotificationDetails(
-          presentAlert: true,
-          presentBadge: true,
-          presentSound: true,
-        ),
-      ),
-      payload: jsonEncode(message.data),
-    );
+/// White-on-transparent glyph. Android draws only the alpha channel of a small
+/// icon, so the launcher icon showed up as a solid square.
+const String _notificationIcon = '@drawable/ic_notification';
+
+/// Shows the system's notification prompt (once; later calls do nothing).
+/// Called when the splash is over, so the prompt does not cover the logo.
+Future<void> askForNotificationPermission() async {
+  try {
+    final api = getit.get<FirebaseApi>();
+    await api.requestNotificationPermission();
+    // iOS only hands out a push token after this, so the attempt made at
+    // startup may have come back empty.
+    if (Platform.isIOS) await api.saveToken();
+  } catch (error) {
+    // Firebase may have failed to start; the app works without push.
+    log('Could not ask for notification permission: $error');
   }
 }
 
@@ -76,11 +59,12 @@ class FirebaseApi {
   }
 
   Future initLocalNotifications() async {
-    const android = AndroidInitializationSettings('@mipmap/launcher_icon');
+    const android = AndroidInitializationSettings(_notificationIcon);
     const ios = DarwinInitializationSettings(
-      requestSoundPermission: true,
-      requestBadgePermission: true,
-      requestAlertPermission: true,
+      // Asked by [askForNotificationPermission], not while the app starts.
+      requestSoundPermission: false,
+      requestBadgePermission: false,
+      requestAlertPermission: false,
     );
 
     const settings = InitializationSettings(android: android, iOS: ios);
@@ -121,7 +105,8 @@ class FirebaseApi {
               _androidChannel.id,
               _androidChannel.name,
               channelDescription: _androidChannel.description,
-              icon: '@mipmap/launcher_icon',
+              icon: _notificationIcon,
+              color: AppColors.primaryColors,
               importance: Importance.max,
               priority: Priority.high,
             ),
@@ -208,8 +193,9 @@ class FirebaseApi {
   }
 
   Future<void> initNotifications() async {
-    await requestNotificationPermission();
-    await initPushNotifications();
+    // The channel must exist before the first message; fetching the token below
+    // can take seconds on a slow connection.
     await initLocalNotifications();
+    await initPushNotifications();
   }
 }

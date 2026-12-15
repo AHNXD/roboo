@@ -6,6 +6,7 @@ import 'package:roboo/core/utils/assets_data.dart';
 import 'package:roboo/core/navigation/main_nav_cubit.dart';
 import 'package:roboo/core/utils/services_locater.dart';
 import 'package:roboo/core/utils/colors.dart';
+import 'package:roboo/core/utils/hex_color.dart';
 import 'package:roboo/core/widgets/custom_drawer.dart';
 import 'package:roboo/core/utils/roboo_shapes.dart';
 import 'package:roboo/features/app/home/presentation/view/widgets/category_3d_card.dart';
@@ -17,6 +18,7 @@ import 'package:roboo/features/app/home/presentation/view/widgets/section_header
 import 'package:roboo/features/app/home/presentation/view-model/home_cubit/home_cubit.dart';
 import 'package:roboo/features/app/course/presentation/view/course_details_screen_screen.dart';
 import 'package:roboo/features/app/my-courses/presentation/view/my_courses_screen.dart';
+import 'package:roboo/features/shared/topics/presentation/view-model/topic_colors_cubit/topic_colors_cubit.dart';
 
 class HomeScreen extends StatefulWidget {
   static const String routeName = "/home";
@@ -30,8 +32,13 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     final TextDirection currentDirection = Directionality.of(context);
-    return BlocProvider(
-      create: (_) => HomeCubit(getit.get(), getit.get())..getHomeData(),
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider(
+          create: (_) => HomeCubit(getit.get(), getit.get())..getHomeData(),
+        ),
+        BlocProvider(create: (_) => TopicColorsCubit(getit.get())..load()),
+      ],
       // Builder so the scaffold gets a context *below* the provider; pull-to-
       // refresh reads the cubit from it.
       child: Builder(
@@ -68,69 +75,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       bottom: 0,
                       left: 0,
                       right: 0,
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 16),
-                        child: IntrinsicHeight(
-                          child: Row(
-                            crossAxisAlignment: CrossAxisAlignment.end,
-                            children: [
-                              Expanded(
-                                child: Category3DCard(
-                                  titleKey: "category_ai",
-                                  onTap: () => getit
-                                      .get<MainNavCubit>()
-                                      .openTopic('artificial-intelligence'),
-
-                                  color: AppColors.aiCategoryColor,
-                                  shadowColor: AppColors.aiCategoryShadowColor,
-                                  image: AssetsData.ai,
-                                  height: 190,
-                                  shadowOffset: Offset(-5, 8),
-                                  shapeType:
-                                      currentDirection == TextDirection.ltr
-                                      ? CardShapeType.leftSlope
-                                      : CardShapeType.rightSlope,
-                                ),
-                              ),
-                              SizedBox(width: 16),
-                              Expanded(
-                                child: Category3DCard(
-                                  titleKey: "category_programming",
-                                  onTap: () => getit
-                                      .get<MainNavCubit>()
-                                      .openTopic('programming'),
-                                  color: AppColors.programmingCategoryColor,
-                                  shadowColor:
-                                      AppColors.programmingCategoryShadowColor,
-                                  image: AssetsData.programming,
-                                  height: 160,
-                                  shadowOffset: Offset(0, 8),
-                                  shapeType: CardShapeType.centerNotch,
-                                ),
-                              ),
-                              SizedBox(width: 16),
-                              Expanded(
-                                child: Category3DCard(
-                                  titleKey: "category_robotics",
-                                  onTap: () => getit
-                                      .get<MainNavCubit>()
-                                      .openTopic('robotics'),
-                                  color: AppColors.roboticCategoryColor,
-                                  shadowColor:
-                                      AppColors.roboticCategoryShadowColor,
-                                  image: AssetsData.robotic,
-                                  height: 190,
-                                  shadowOffset: Offset(5, 8),
-                                  shapeType:
-                                      currentDirection == TextDirection.ltr
-                                      ? CardShapeType.rightSlope
-                                      : CardShapeType.leftSlope,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
+                      child: const _TopicCards(),
                     ),
                   ],
                 ),
@@ -251,8 +196,130 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Future<void> _refresh(BuildContext context) =>
-      context.read<HomeCubit>().getHomeData();
+  Future<void> _refresh(BuildContext context) => Future.wait([
+    context.read<HomeCubit>().getHomeData(),
+    context.read<TopicColorsCubit>().load(refresh: true),
+  ]);
+}
+
+/// The three fixed topics, side by side under the banner.
+class _TopicCards extends StatelessWidget {
+  const _TopicCards();
+
+  static const double _margin = 16;
+  static const double _gap = 16;
+
+  @override
+  Widget build(BuildContext context) {
+    final currentDirection = Directionality.of(context);
+    final titleSize = Category3DCard.titleSizeFor(
+      context,
+      titles: [
+        "category_ai".tr(context),
+        "category_programming".tr(context),
+        "category_robotics".tr(context),
+      ],
+      cardWidth:
+          (MediaQuery.sizeOf(context).width - _margin * 2 - _gap * 2) / 3,
+    );
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: _margin),
+      child: IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            Expanded(
+              child: _TopicCard(
+                titleSize: titleSize,
+                titleKey: "category_ai",
+                slug: 'artificial-intelligence',
+                fallbackColor: AppColors.aiCategoryColor,
+                image: AssetsData.ai,
+                height: 190,
+                shadowOffset: Offset(-5, 8),
+                shapeType: currentDirection == TextDirection.ltr
+                    ? CardShapeType.leftSlope
+                    : CardShapeType.rightSlope,
+              ),
+            ),
+            SizedBox(width: _gap),
+            Expanded(
+              child: _TopicCard(
+                titleSize: titleSize,
+                titleKey: "category_programming",
+                slug: 'programming',
+                fallbackColor: AppColors.programmingCategoryColor,
+                image: AssetsData.programming,
+                height: 160,
+                shadowOffset: Offset(0, 8),
+                shapeType: CardShapeType.centerNotch,
+              ),
+            ),
+            SizedBox(width: _gap),
+            Expanded(
+              child: _TopicCard(
+                titleSize: titleSize,
+                titleKey: "category_robotics",
+                slug: 'robotics',
+                fallbackColor: AppColors.roboticCategoryColor,
+                image: AssetsData.robotic,
+                height: 190,
+                shadowOffset: Offset(5, 8),
+                shapeType: currentDirection == TextDirection.ltr
+                    ? CardShapeType.rightSlope
+                    : CardShapeType.leftSlope,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// One of the three fixed topics. The card itself is built in; its colour comes
+/// from the dashboard, with [fallbackColor] until it arrives or when the topic
+/// has none.
+class _TopicCard extends StatelessWidget {
+  final String titleKey;
+  final String slug;
+  final Color fallbackColor;
+  final String image;
+  final double height;
+  final Offset shadowOffset;
+  final CardShapeType shapeType;
+  final double titleSize;
+
+  const _TopicCard({
+    required this.titleKey,
+    required this.slug,
+    required this.fallbackColor,
+    required this.image,
+    required this.height,
+    required this.shadowOffset,
+    required this.shapeType,
+    required this.titleSize,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final color = context.select<TopicColorsCubit, Color>(
+      (cubit) => cubit.state[slug] ?? fallbackColor,
+    );
+
+    return Category3DCard(
+      titleKey: titleKey,
+      onTap: () => getit.get<MainNavCubit>().openTopic(slug),
+      color: color,
+      shadowColor: shadowShade(color),
+      image: image,
+      height: height,
+      shadowOffset: shadowOffset,
+      shapeType: shapeType,
+      titleSize: titleSize,
+    );
+  }
 }
 
 /// Course-shaped placeholders, so the home page does not jump when the

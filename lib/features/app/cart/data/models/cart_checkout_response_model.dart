@@ -20,14 +20,6 @@ class CartCheckoutResponseModel {
     );
   }
 
-  String get displayTotalPrice {
-    final normalizedValue = totalPrice.trim();
-    if (normalizedValue.isEmpty) return '';
-    return normalizedValue.startsWith(r'$')
-        ? normalizedValue
-        : '\$$normalizedValue';
-  }
-
   static int? _parseInt(dynamic value) {
     if (value is int) return value;
     return int.tryParse(value?.toString() ?? '');

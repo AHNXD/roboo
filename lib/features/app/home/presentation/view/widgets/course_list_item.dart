@@ -3,6 +3,7 @@ import 'package:roboo/core/widgets/filter_chip_icon.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:morphable_shape/morphable_shape.dart';
 import 'package:roboo/core/utils/app_localizations.dart';
+import 'package:roboo/core/utils/image_cache_size.dart';
 import 'package:roboo/features/app/courses/presentation/view/widgets/course_favorite_button.dart';
 import 'package:roboo/features/app/course/presentation/view/course_details_screen_screen.dart';
 
@@ -69,7 +70,7 @@ class CourseListItem extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _buildImageSection(isRtl),
+            _buildImageSection(context, isRtl),
             SizedBox(width: 8),
             Expanded(
               child: Padding(
@@ -153,7 +154,7 @@ class CourseListItem extends StatelessWidget {
   /// skewed clip and the accent colour shows through as wedges.
   static const double _overscan = (_skew * _imageHeight / 2) + 1;
 
-  Widget _buildImageSection(bool isRtl) {
+  Widget _buildImageSection(BuildContext context, bool isRtl) {
     return SizedBox(
       width: _imageWidth,
       height: _imageHeight,
@@ -191,6 +192,11 @@ class CourseListItem extends StatelessWidget {
                           ? CachedNetworkImage(
                               imageUrl: imageUrl!,
                               fit: BoxFit.cover,
+                              memCacheWidth: imageCacheWidth(
+                                context,
+                                width: _imageWidth,
+                                height: _imageHeight,
+                              ),
                               placeholder: (context, url) => imagePlaceholder,
                               errorWidget: (context, url, error) =>
                                   imagePlaceholder,

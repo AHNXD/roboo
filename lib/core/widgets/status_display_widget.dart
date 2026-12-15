@@ -82,7 +82,16 @@ class _StatusDisplayWidgetState extends State<StatusDisplayWidget>
                     child: child,
                   );
                 },
-                child: Image.asset(widget.imagePath ?? AssetsData.flyingRoboo),
+                // The picture follows the width, so on a tablet it would grow
+                // taller than the screen and push the message off it.
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(
+                    maxHeight: MediaQuery.sizeOf(context).height * 0.45,
+                  ),
+                  child: Image.asset(
+                    widget.imagePath ?? AssetsData.flyingRoboo,
+                  ),
+                ),
               ),
             ),
 

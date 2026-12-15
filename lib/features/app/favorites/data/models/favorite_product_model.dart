@@ -48,8 +48,6 @@ class FavoriteProductModel {
     return name?.isNotEmpty == true ? name! : nameAr ?? '';
   }
 
-  String get displayPrice => price.isEmpty ? '' : '\$$price';
-
   String get thumbnailUrl {
     if (mediaList.isEmpty) return '';
     final thumbnail = mediaList.where((media) {

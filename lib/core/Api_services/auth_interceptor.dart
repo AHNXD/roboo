@@ -11,10 +11,15 @@ import 'urls.dart';
 /// the server's message, instead of the user being bounced to a fresh login
 /// screen with their input lost.
 class AuthInterceptor extends Interceptor {
-  AuthInterceptor({required this.onUnauthorized, required this.clearSession});
+  AuthInterceptor({
+    required this.onUnauthorized,
+    required this.clearSession,
+    required this.currentToken,
+  });
 
   final void Function() onUnauthorized;
   final Future<void> Function() clearSession;
+  final String? Function() currentToken;
 
   static const Set<String> credentialEndpoints = {
     Urls.authLogin,
@@ -40,6 +45,11 @@ class AuthInterceptor extends Interceptor {
     return credentialEndpoints.contains(normalized);
   }
 
+  bool _isFromEndedSession(RequestOptions request) {
+    final sent = request.headers['Authorization'];
+    return sent != null && sent != 'Bearer ${currentToken()}';
+  }
+
   @override
   Future<void> onError(
     DioException err,
@@ -51,8 +61,13 @@ class AuthInterceptor extends Interceptor {
       return;
     }
 
-    await clearSession();
-    onUnauthorized();
+    // A screen sends several requests at once, so one expired token comes back
+    // as several 401s. Only the first ends the session; the rest (or a slow one
+    // landing after the user signed in again) must not open login once more.
+    if (!_isFromEndedSession(err.requestOptions)) {
+      await clearSession();
+      onUnauthorized();
+    }
 
     // Callers already treat this resolved 401 as a failure (logout treats it
     // as "already signed out"), so the contract stays as it was.

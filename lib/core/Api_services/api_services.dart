@@ -46,6 +46,7 @@ class ApiServices {
     _dio.interceptors.add(
       AuthInterceptor(
         clearSession: _session.clear,
+        currentToken: () => _session.token,
         onUnauthorized: () {
           navigatorKey.currentState?.pushNamedAndRemoveUntil(
             LoginScreen.routeName,

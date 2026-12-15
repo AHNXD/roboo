@@ -3,6 +3,8 @@ import 'package:roboo/core/widgets/primary_button_loading.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_cropper/image_cropper.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:roboo/core/utils/birth_date.dart';
+import 'package:roboo/core/widgets/birth_date_field.dart';
 import 'package:roboo/core/utils/app_localizations.dart';
 import 'package:roboo/core/utils/assets_data.dart';
 import 'package:roboo/core/utils/colors.dart';
@@ -94,7 +96,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
     _nameController.text = user.name ?? '';
     _nameArController.text = user.nameAr ?? '';
-    _dateController.text = user.birthdate ?? '';
+    _dateController.text = BirthDate.fromApi(user.birthdate);
     _emailController.text = user.email ?? '';
     _selectedGender = user.gender?.isNotEmpty == true
         ? user.gender
@@ -155,29 +157,6 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     });
   }
 
-  Future<void> _pickDate() async {
-    final now = DateTime.now();
-    final latestBirthdate = DateTime(now.year, now.month, now.day - 1);
-    final currentBirthdate =
-        DateTime.tryParse(_dateController.text) ?? latestBirthdate;
-    final initialDate = currentBirthdate.isAfter(latestBirthdate)
-        ? latestBirthdate
-        : currentBirthdate;
-
-    final pickedDate = await showDatePicker(
-      context: context,
-      initialDate: initialDate,
-      firstDate: DateTime(1900),
-      lastDate: latestBirthdate,
-    );
-
-    if (pickedDate == null) return;
-
-    setState(() {
-      _dateController.text = pickedDate.toIso8601String().split('T').first;
-    });
-  }
-
   void _toggleSource(String key) {
     setState(() {
       if (_selectedSources.contains(key)) {
@@ -198,7 +177,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     context.read<ProfileCubit>().updateProfile(
       name: _nameController.text.trim(),
       nameAr: _nameArController.text.trim(),
-      birthdate: _dateController.text.trim(),
+      birthdate: BirthDate.toApi(_dateController.text),
       gender: _selectedGender,
       language: Localizations.localeOf(context).languageCode,
       heardAbout: _selectedSources,
@@ -288,21 +267,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                             ),
                             const SizedBox(height: 20),
                             buildLabel("birth_date".tr(context)),
-                            GestureDetector(
-                              onTap: _pickDate,
-                              child: AbsorbPointer(
-                                child: CustomTextField(
-                                  controller: _dateController,
-                                  hintText: "birth_date".tr(context),
-                                  suffixIcon: Icons.calendar_today_outlined,
-                                  validator: (value) => Validator.validate(
-                                    value,
-                                    ValidationState.normal,
-                                    context,
-                                  ),
-                                ),
-                              ),
-                            ),
+                            BirthDateField(controller: _dateController),
                             const SizedBox(height: 20),
                             buildLabel("email".tr(context)),
                             CustomTextField(

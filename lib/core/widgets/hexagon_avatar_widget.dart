@@ -1,8 +1,10 @@
 import 'dart:io';
 
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:hexagon/hexagon.dart';
 import 'package:roboo/core/utils/colors.dart';
+import 'package:roboo/core/utils/image_cache_size.dart';
 
 class HexagonProfileAvatar extends StatelessWidget {
   final String imagePath;
@@ -32,6 +34,7 @@ class HexagonProfileAvatar extends StatelessWidget {
           child: _ProfileAvatarImage(
             imagePath: imagePath,
             borderColor: borderColor,
+            size: size,
           ),
         ),
       ),
@@ -42,10 +45,12 @@ class HexagonProfileAvatar extends StatelessWidget {
 class _ProfileAvatarImage extends StatelessWidget {
   final String imagePath;
   final Color borderColor;
+  final double size;
 
   const _ProfileAvatarImage({
     required this.imagePath,
     required this.borderColor,
+    required this.size,
   });
 
   @override
@@ -56,12 +61,15 @@ class _ProfileAvatarImage extends StatelessWidget {
     }
 
     if (imagePath.startsWith('http://') || imagePath.startsWith('https://')) {
-      return Image.network(
-        imagePath,
+      return CachedNetworkImage(
+        imageUrl: imagePath,
         fit: BoxFit.cover,
         width: double.infinity,
         height: double.infinity,
-        errorBuilder: (context, error, stackTrace) => errorWidget,
+        memCacheWidth: imageCacheWidth(context, width: size, height: size),
+        fadeInDuration: Duration.zero,
+        fadeOutDuration: Duration.zero,
+        errorWidget: (context, url, error) => errorWidget,
       );
     }
 

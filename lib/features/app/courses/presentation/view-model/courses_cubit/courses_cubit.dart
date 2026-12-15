@@ -14,13 +14,19 @@ class CoursesCubit extends Cubit<CoursesState> with SafeEmit<CoursesState> {
   final CoursesRepo _coursesRepo;
   final TopicsRepo _topicsRepo;
 
-  CoursesCubit(this._coursesRepo, this._topicsRepo) : super(CoursesInitial());
+  CoursesCubit(this._coursesRepo, this._topicsRepo, {String? initialTopicSlug})
+    : _pendingSlug = initialTopicSlug,
+      super(CoursesInitial());
 
   List<TopicModel> _topics = const [];
   List<CourseModel> _courses = const [];
   int _selectedIndex = 0;
   PaginationModel _pagination = PaginationModel.single;
   bool _isLoadingMore = false;
+
+  /// Bumped whenever the list is replaced, so an answer that belongs to a topic
+  /// the user has already left is ignored.
+  int _listVersion = 0;
 
   /// Set when a topic was requested before the topic list arrived — the home
   /// screen can ask for one while this tab has never been opened.
@@ -31,17 +37,38 @@ class CoursesCubit extends Cubit<CoursesState> with SafeEmit<CoursesState> {
 
     // Independent requests: fire both, then await, so the screen waits for the
     // slower one rather than for their sum.
+    // With a topic already asked for, the unfiltered list would be thrown away,
+    // so the courses request waits for the topic's id instead.
     final topicsFuture = _topicsRepo.getTopics();
-    final coursesFuture = _coursesRepo.getCourses();
+    final allCoursesFuture = _pendingSlug == null
+        ? _coursesRepo.getCourses()
+        : null;
 
     final topicsResult = await topicsFuture;
-    final coursesResult = await coursesFuture;
 
     final topicsFailure = topicsResult.fold((failure) => failure, (_) => null);
     if (topicsFailure != null) {
       safeEmit(CoursesError(errorMsg: topicsFailure.message));
       return;
     }
+
+    _topics = topicsResult.getOrElse(() => const []);
+    var selectedIndex = 0;
+    if (allCoursesFuture == null) {
+      // -1 (an unknown slug) becomes 0, the "all" entry.
+      selectedIndex =
+          _topics.indexWhere((topic) => topic.slug == _pendingSlug) + 1;
+      _pendingSlug = null;
+    }
+
+    final coursesResult =
+        await (allCoursesFuture ??
+            _coursesRepo.getCourses(
+              topicId: _topicIdForIndex(
+                topics: _topics,
+                selectedIndex: selectedIndex,
+              ),
+            ));
 
     final coursesFailure = coursesResult.fold(
       (failure) => failure,
@@ -52,22 +79,26 @@ class CoursesCubit extends Cubit<CoursesState> with SafeEmit<CoursesState> {
       return;
     }
 
-    _topics = topicsResult.getOrElse(() => const []);
     final page = coursesResult.getOrElse(
       () => const PagedResult(items: [], pagination: PaginationModel.single),
     );
     _courses = page.items;
     _pagination = page.pagination;
-    _selectedIndex = 0;
+    _selectedIndex = selectedIndex;
 
     if (_courses.isEmpty) {
-      safeEmit(CoursesEmpty(topics: _topics));
+      safeEmit(CoursesEmpty(topics: _topics, selectedIndex: selectedIndex));
       await _applyPendingSlug();
       return;
     }
 
     safeEmit(
-      CoursesLoaded(topics: _topics, courses: _courses, hasMore: page.hasMore),
+      CoursesLoaded(
+        topics: _topics,
+        courses: _courses,
+        selectedIndex: selectedIndex,
+        hasMore: page.hasMore,
+      ),
     );
 
     await _applyPendingSlug();
@@ -77,8 +108,8 @@ class CoursesCubit extends Cubit<CoursesState> with SafeEmit<CoursesState> {
   /// need to know the order the API returned topics in — or their ids, which
   /// differ between environments. An unknown slug is ignored.
   Future<void> selectTopicBySlug(String slug) async {
-    if (_topics.isEmpty) {
-      // Asked for before the topics arrived; applied as soon as they do.
+    if (_topics.isEmpty || state is CoursesLoading) {
+      // Asked for while the tab is still loading; applied as soon as it is done.
       _pendingSlug = slug;
       return;
     }
@@ -104,6 +135,7 @@ class CoursesCubit extends Cubit<CoursesState> with SafeEmit<CoursesState> {
     if (_isLoadingMore || !_pagination.hasMore) return;
 
     _isLoadingMore = true;
+    final version = _listVersion;
     safeEmit(
       CoursesLoaded(
         topics: _topics,
@@ -119,6 +151,7 @@ class CoursesCubit extends Cubit<CoursesState> with SafeEmit<CoursesState> {
       page: _pagination.nextPage,
     );
 
+    if (version != _listVersion) return;
     _isLoadingMore = false;
 
     result.fold(
@@ -176,7 +209,11 @@ class CoursesCubit extends Cubit<CoursesState> with SafeEmit<CoursesState> {
     _topics = topics;
     _selectedIndex = selectedIndex;
 
+    final version = ++_listVersion;
+    _isLoadingMore = false;
     final result = await _coursesRepo.getCourses(topicId: topicId);
+    if (version != _listVersion) return;
+
     result.fold(
       (failure) => safeEmit(
         CoursesContentError(

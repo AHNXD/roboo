@@ -1,9 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:roboo/core/utils/colors.dart';
 
 class CustomTextField extends StatelessWidget {
   final String hintText;
   final IconData? suffixIcon;
+
+  /// Makes [suffixIcon] a button.
+  final VoidCallback? onSuffixTap;
+  final String? suffixTooltip;
+  final List<TextInputFormatter>? inputFormatters;
   final TextInputType keyboardType;
   final TextEditingController? controller;
   final String? Function(String?)? validator;
@@ -15,6 +21,9 @@ class CustomTextField extends StatelessWidget {
     super.key,
     required this.hintText,
     this.suffixIcon,
+    this.onSuffixTap,
+    this.suffixTooltip,
+    this.inputFormatters,
     this.keyboardType = TextInputType.text,
     this.controller,
     this.validator,
@@ -25,10 +34,15 @@ class CustomTextField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final icon = suffixIcon == null
+        ? null
+        : Icon(suffixIcon, color: Colors.grey.withValues(alpha: 0.5));
+
     return TextFormField(
       validator: validator,
       controller: controller,
       keyboardType: keyboardType,
+      inputFormatters: inputFormatters,
       obscureText: obscureText,
       enabled: enabled,
       readOnly: readOnly,
@@ -70,9 +84,13 @@ class CustomTextField extends StatelessWidget {
           horizontal: 12.0,
         ),
 
-        suffixIcon: suffixIcon != null
-            ? Icon(suffixIcon, color: Colors.grey.withValues(alpha: 0.5))
-            : null,
+        suffixIcon: icon != null && onSuffixTap != null
+            ? IconButton(
+                onPressed: onSuffixTap,
+                tooltip: suffixTooltip,
+                icon: icon,
+              )
+            : icon,
       ),
     );
   }

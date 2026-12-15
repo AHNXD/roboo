@@ -31,7 +31,7 @@ and risk notes.
 | `shared/faq` | yes | yes | `GET faqs` |
 | `shared/privacy_policy` | yes | yes | `GET privacy-policy`, `GET terms-of-use` |
 | `shared/complaints` | yes | yes | `POST feedbacks` |
-| `shared/topics` | repo only | n/a | `TopicsRepo` is used by the courses, quizzes and my-courses cubits (`TopicsCubit` exists but nothing uses it) |
+| `shared/topics` | repo only | n/a | `TopicsRepo` is used by the courses, quizzes and my-courses cubits, and by `TopicColorsCubit` for the home topic cards |
 | `app/quizes` | yes | yes | `GET quizzes`, `GET quizzes/{id}`, `POST quizzes/{id}/submit` |
 | `app/course` (details) | yes | yes | `GET courses/{id}`, `POST coupons/apply`, `POST courses/{id}/reserve-click` |
 | `app/home` | yes | yes | `GET courses/featured` + `GET my/courses` via `HomeCubit` |

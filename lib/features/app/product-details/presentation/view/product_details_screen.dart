@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:roboo/core/utils/price.dart';
 import 'package:roboo/features/app/store/presentation/view/widgets/store_action_feedback.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:roboo/core/utils/assets_data.dart';
@@ -151,7 +152,7 @@ class _ProductDetailsContentState extends State<_ProductDetailsContent> {
 
     return Scaffold(
       bottomNavigationBar: ProductBottomBar(
-        price: widget.product.displayPrice,
+        price: formatPrice(context, widget.product.price),
         onAddToCart: () {
           context.read<CartCubit>().addProduct(productId: widget.product.id);
         },

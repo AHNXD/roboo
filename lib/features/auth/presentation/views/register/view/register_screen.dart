@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:roboo/core/widgets/primary_button_loading.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:roboo/core/utils/birth_date.dart';
 import 'package:roboo/core/utils/cache_helper.dart';
 import 'package:roboo/core/utils/colors.dart';
 import 'package:roboo/core/utils/enums.dart';
 import 'package:roboo/core/utils/functions.dart';
 import 'package:roboo/core/utils/services_locater.dart';
 import 'package:roboo/core/utils/validation.dart';
+import 'package:roboo/core/widgets/birth_date_field.dart';
 import 'package:roboo/core/widgets/custom_field_lable.dart';
 import 'package:roboo/core/widgets/dot_background.dart';
 import 'package:roboo/core/widgets/gender_selector_row_widget.dart';
@@ -53,21 +55,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
     super.dispose();
   }
 
-  // Date Picker Logic
-  Future<void> _pickDate() async {
-    DateTime? pickedDate = await showDatePicker(
-      context: context,
-      initialDate: DateTime.now(),
-      firstDate: DateTime(1900),
-      lastDate: DateTime.now(),
-    );
-    if (pickedDate != null) {
-      setState(() {
-        _dateController.text = "${pickedDate.toLocal()}".split(' ')[0];
-      });
-    }
-  }
-
   // Source Toggle Logic
   void _toggleSource(String key) {
     setState(() {
@@ -108,7 +95,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
         email: _emailController.text.trim(),
         password: _passwordController.text,
         passwordConfirmation: _confirmPasswordController.text,
-        birthdate: _dateController.text.trim(),
+        birthdate: BirthDate.toApi(_dateController.text),
         gender: _selectedGender,
         language: language,
         heardAbout: List<String>.from(_selectedSources),
@@ -191,20 +178,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                 ),
                                 const SizedBox(height: 20),
                                 buildLabel("birth_date".tr(context)),
-                                GestureDetector(
-                                  onTap: isLoading ? null : _pickDate,
-                                  child: AbsorbPointer(
-                                    child: CustomTextField(
-                                      controller: _dateController,
-                                      hintText: "birth_date".tr(context),
-                                      suffixIcon: Icons.calendar_today_outlined,
-                                      validator: (value) => Validator.validate(
-                                        value,
-                                        ValidationState.normal,
-                                        context,
-                                      ),
-                                    ),
-                                  ),
+                                BirthDateField(
+                                  controller: _dateController,
+                                  enabled: !isLoading,
                                 ),
                                 const SizedBox(height: 20),
                                 buildLabel("gender_question".tr(context)),

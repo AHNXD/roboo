@@ -13,9 +13,15 @@ import 'token_vault.dart';
 /// The token is read once at startup by [load] and then served from memory,
 /// because request headers are built synchronously per call.
 class SessionStore {
-  SessionStore(this._vault);
+  SessionStore(this._vault, {this.onUserChanged});
 
   final TokenVault _vault;
+
+  /// Called when a user signs in or out, so in-memory data of the previous one
+  /// (cart, favorites, unread count) can be dropped. Not called when [save]
+  /// only replaces the token of the user already signed in.
+  final void Function()? onUserChanged;
+
   String? _token;
 
   static const String userKey = 'user';
@@ -41,10 +47,12 @@ class SessionStore {
     required String token,
     required Map<String, dynamic> userJson,
   }) async {
+    final isNewSignIn = !hasSession;
     await _vault.write(token);
     _token = token;
     await CacheHelper.setString(key: userKey, value: jsonEncode(userJson));
     isGuest = false;
+    if (isNewSignIn) onUserChanged?.call();
   }
 
   /// The in-memory session ends first and unconditionally; a storage failure
@@ -53,6 +61,7 @@ class SessionStore {
   Future<void> clear() async {
     _token = null;
     isGuest = true;
+    onUserChanged?.call();
     // Two separate attempts: a keystore failure must not leave the cached
     // user profile behind.
     try {

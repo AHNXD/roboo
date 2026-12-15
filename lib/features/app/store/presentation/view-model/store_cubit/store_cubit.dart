@@ -28,11 +28,18 @@ class StoreCubit extends Cubit<StoreState> with SafeEmit<StoreState> {
   PaginationModel _pagination = PaginationModel.single;
   bool _isLoadingMore = false;
 
+  /// Bumped whenever the list is replaced, so an answer that belongs to a
+  /// filter the user has already left is ignored.
+  int _listVersion = 0;
+
   Future<void> getStoreData() async {
     safeEmit(StoreLoading());
 
-    final categoriesResult = await _storeRepo.getCategories();
+    // Independent requests: fire both, then await.
+    final categoriesFuture = _storeRepo.getCategories();
+    final productsFuture = _storeRepo.getProducts();
 
+    final categoriesResult = await categoriesFuture;
     final categoryFailure = categoriesResult.fold(
       (failure) => failure,
       (_) => null,
@@ -44,7 +51,7 @@ class StoreCubit extends Cubit<StoreState> with SafeEmit<StoreState> {
 
     _categories = categoriesResult.getOrElse(() => const []);
 
-    final productsResult = await _storeRepo.getProducts();
+    final productsResult = await productsFuture;
 
     productsResult.fold(
       (failure) => safeEmit(StoreError(errorMsg: failure.message)),
@@ -70,6 +77,7 @@ class StoreCubit extends Cubit<StoreState> with SafeEmit<StoreState> {
     if (_isLoadingMore || !_pagination.hasMore) return;
 
     _isLoadingMore = true;
+    final version = _listVersion;
     safeEmit(
       StoreLoaded(
         categories: _categories,
@@ -87,6 +95,7 @@ class StoreCubit extends Cubit<StoreState> with SafeEmit<StoreState> {
       page: _pagination.nextPage,
     );
 
+    if (version != _listVersion) return;
     _isLoadingMore = false;
 
     result.fold(
@@ -146,6 +155,8 @@ class StoreCubit extends Cubit<StoreState> with SafeEmit<StoreState> {
   }
 
   Future<void> _loadProducts() async {
+    final version = ++_listVersion;
+    _isLoadingMore = false;
     safeEmit(
       StoreProductsLoading(
         categories: _categories,
@@ -159,6 +170,7 @@ class StoreCubit extends Cubit<StoreState> with SafeEmit<StoreState> {
       categoryId: _categoryIdForIndex(_selectedIndex),
       search: _query.isEmpty ? null : _query,
     );
+    if (version != _listVersion) return;
 
     productsResult.fold(
       (failure) => safeEmit(

@@ -7,8 +7,6 @@ sealed class CartState extends Equatable {
 
   List<CartItemModel> get items => cart.items;
 
-  String get displayTotalPrice => cart.displaySubtotal;
-
   @override
   List<Object?> get props => [cart];
 }

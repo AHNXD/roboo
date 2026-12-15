@@ -52,7 +52,12 @@ flutter_launcher_icons:
   android: "launcher_icon"
   ios: true
   remove_alpha_ios: true
-  image_path: "assets/icons/appIcon.png"
+  # Sources live outside assets/ so they are not shipped inside the app.
+  image_path: "design/app_icon/icon.png"
+  adaptive_icon_background: "design/app_icon/background.png"
+  adaptive_icon_foreground: "design/app_icon/foreground.png"
+  adaptive_icon_monochrome: "design/app_icon/monochrome.png"
+  adaptive_icon_foreground_inset: 0
   min_sdk_android: 21
 
 flutter:
@@ -62,12 +67,6 @@ flutter:
     - assets/images/
     - assets/icons/
     - assets/animations/
-
-  fonts:
-    - family: cocon-next-arabic
-      fonts:
-        - asset: assets/fonts/cocon-next-arabic.ttf
-    - family: Hacen Beirut
-      fonts:
-        - asset: assets/fonts/Hacen Beirut.ttf
+    # google_fonts looks its files up here by name before going to the network.
+    - assets/google_fonts/
 

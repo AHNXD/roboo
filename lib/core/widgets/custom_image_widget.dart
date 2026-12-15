@@ -2,12 +2,18 @@ import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:shimmer/shimmer.dart';
 
+import '../utils/image_cache_size.dart';
+
 class CustomImageWidget extends StatelessWidget {
   final String? imageUrl;
   final String placeholderAsset;
   final double? height;
   final double? width;
   final BoxFit fit;
+
+  /// The width the picture really takes when [width] does not say, e.g. a card
+  /// in a grid. Only limits how large it is decoded, never its layout.
+  final double? decodeWidth;
 
   const CustomImageWidget({
     super.key,
@@ -16,6 +22,7 @@ class CustomImageWidget extends StatelessWidget {
     this.height,
     this.width,
     this.fit = BoxFit.cover,
+    this.decodeWidth,
   });
   Widget _buildShimmerPlaceholder() {
     return Shimmer.fromColors(
@@ -41,7 +48,11 @@ class CustomImageWidget extends StatelessWidget {
       height: height,
       width: width,
       fit: fit,
-
+      memCacheWidth: imageCacheWidth(
+        context,
+        width: decodeWidth ?? width,
+        height: height,
+      ),
       placeholder: (context, url) => _buildShimmerPlaceholder(),
       errorWidget: (context, url, error) =>
           Image.asset(placeholderAsset, height: height, width: width, fit: fit),

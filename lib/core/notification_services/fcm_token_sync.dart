@@ -1,4 +1,5 @@
 import '../../features/app/profile/data/repos/profile_repo.dart';
+import '../session/session_store.dart';
 import '../utils/cache_helper.dart';
 
 /// Owns the FCM registration token and getting it to the backend.
@@ -13,21 +14,16 @@ import '../utils/cache_helper.dart';
 ///   Firebase rotating it, app reinstall) is pushed with `auth/profile`.
 class FcmTokenSync {
   static const String tokenKey = 'fcm_token';
-  static const String _syncedKey = 'fcm_token_synced';
-  static const String _sessionKey = 'token';
+  static const String syncedKey = 'fcm_token_synced';
 
   final ProfileRepo _profileRepo;
+  final SessionStore _session;
 
-  FcmTokenSync(this._profileRepo);
+  FcmTokenSync(this._profileRepo, this._session);
 
   String? get cachedToken {
     final token = CacheHelper.getData(key: tokenKey)?.toString();
     return (token == null || token.isEmpty) ? null : token;
-  }
-
-  bool get _isLoggedIn {
-    final session = CacheHelper.getData(key: _sessionKey)?.toString();
-    return session != null && session.isNotEmpty;
   }
 
   Future<void> saveToken(String? token) async {
@@ -42,21 +38,21 @@ class FcmTokenSync {
   Future<void> markSyncedWithAuthRequest(String? token) async {
     if (token == null || token.isEmpty) return;
 
-    await CacheHelper.setString(key: _syncedKey, value: token);
+    await CacheHelper.setString(key: syncedKey, value: token);
   }
 
   /// Pushes the token when the backend does not have this one yet. Does nothing
   /// while logged out — the next login carries it instead.
   Future<void> syncIfNeeded() async {
     final token = cachedToken;
-    if (token == null || !_isLoggedIn) return;
+    if (token == null || !_session.hasSession) return;
 
-    final alreadySynced = CacheHelper.getData(key: _syncedKey)?.toString();
+    final alreadySynced = CacheHelper.getData(key: syncedKey)?.toString();
     if (alreadySynced == token) return;
 
     final result = await _profileRepo.updateFcmToken(fcmToken: token);
     if (result.isRight()) {
-      await CacheHelper.setString(key: _syncedKey, value: token);
+      await CacheHelper.setString(key: syncedKey, value: token);
     }
   }
 

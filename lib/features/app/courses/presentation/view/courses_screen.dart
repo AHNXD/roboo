@@ -24,9 +24,20 @@ class CoursesScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) => CoursesCubit(getit.get(), getit.get())..getCoursesData(),
-      // The home screen's fixed shapes ask for a topic by slug; this tab lives
-      // in an IndexedStack, so it is already built and just needs to react.
+      // The home screen's fixed shapes ask for a topic by slug. This tab is
+      // built the first time it is opened, so that request may already be
+      // waiting; later ones arrive through the listener.
+      create: (_) {
+        final navCubit = getit.get<MainNavCubit>();
+        final slug = navCubit.state.pendingTopicSlug;
+        if (slug != null) {
+          WidgetsBinding.instance.addPostFrameCallback(
+            (_) => navCubit.clearPendingTopic(),
+          );
+        }
+        return CoursesCubit(getit.get(), getit.get(), initialTopicSlug: slug)
+          ..getCoursesData();
+      },
       child: BlocListener<MainNavCubit, MainNavState>(
         bloc: getit.get<MainNavCubit>(),
         listenWhen: (previous, current) =>

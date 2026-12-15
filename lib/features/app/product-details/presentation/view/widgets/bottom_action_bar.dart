@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
+import 'package:roboo/core/widgets/bottom_bar_price.dart';
 import 'package:roboo/core/utils/app_localizations.dart';
 import 'package:roboo/core/utils/colors.dart';
 import 'package:roboo/core/widgets/primary_button.dart';
@@ -42,14 +42,7 @@ class ProductBottomBar extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 24),
-            Text(
-              price,
-              style: GoogleFonts.cairo(
-                fontSize: 28,
-                fontWeight: FontWeight.bold,
-                color: Colors.black87,
-              ),
-            ),
+            BottomBarPrice(price: price),
           ],
         ),
       ),

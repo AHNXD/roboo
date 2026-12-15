@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:roboo/core/utils/services_locater.dart';
 import 'package:roboo/core/widgets/custom_drawer.dart';
 import 'package:roboo/core/widgets/load_more_listener.dart';
+import 'package:roboo/core/widgets/refreshable_status.dart';
 import 'package:roboo/core/widgets/status_display_widget.dart';
 import 'package:roboo/core/utils/app_localizations.dart';
 import 'package:roboo/features/app/home/presentation/view/widgets/custom_app_bar.dart';
@@ -37,8 +38,11 @@ class NewsScreen extends StatelessWidget {
                         message: "wait".tr(context),
                         withAnimation: true,
                       ),
-                      NewsError(:final errorMsg) => StatusDisplayWidget(
-                        message: errorMsg.tr(context),
+                      NewsError(:final errorMsg) => RefreshableStatus(
+                        onRefresh: context.read<NewsCubit>().getGalleries,
+                        child: StatusDisplayWidget(
+                          message: errorMsg.tr(context),
+                        ),
                       ),
                       NewsEmpty() => StatusDisplayWidget(
                         message: "no_news_available".tr(context),

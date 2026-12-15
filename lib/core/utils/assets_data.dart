@@ -1,5 +1,4 @@
 class AssetsData {
-  static const appIcon = 'assets/icons/appIcon.png';
   static const logo = 'assets/images/logo.png';
 
   //animations
@@ -24,12 +23,8 @@ class AssetsData {
   static const fav = 'assets/icons/fav.png';
 
   static const classRoom = 'assets/images/class_room.png';
-  static const trophy = 'assets/images/trophy.png';
 
-  static const robot = 'assets/images/robot.png';
-  static const ardRobot = 'assets/images/ard_robot.png';
   static const legoKit = 'assets/images/lego_kit.png';
-  static const sourceCode = 'assets/images/source_code.png';
 
   static const backButton = 'assets/icons/back_arrow.png';
   static const forwardButton = 'assets/icons/forward_arrow.png';
@@ -69,9 +64,7 @@ class AssetsData {
   static const myCourses = 'assets/icons/my_courses.png';
   static const changePassword = 'assets/icons/change_password.png';
 
-  static const logout = 'assets/icons/log_out.png';
   static const aiButtton = 'assets/icons/ai_button.png';
-  static const gamesController = 'assets/icons/games_controller.png';
 
   static const arabic = 'assets/icons/arabic.png';
   static const english = 'assets/icons/english.png';

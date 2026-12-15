@@ -352,5 +352,13 @@
   "cart_is_empty": "سلة التسوق فارغة",
   "lesson_locked": "اشترِ الدورة لمشاهدة هذا الدرس",
   "homework_links": "الروابط",
-  "login_invalid_credentials": "البريد الإلكتروني أو كلمة المرور غير صحيحة."
+  "login_invalid_credentials": "البريد الإلكتروني أو كلمة المرور غير صحيحة.",
+  "birth_date_hint": "يوم/شهر/سنة، مثال: 15/03/2010",
+  "invalid_birth_date": "أدخل تاريخ ولادة صحيحاً، مثال: 15/03/2010",
+  "rating_1": "سيئة جداً",
+  "rating_2": "ليست جيدة",
+  "rating_3": "مقبولة",
+  "rating_4": "جيدة",
+  "rating_5": "ممتازة!",
+  "currency": "ل.س"
 }

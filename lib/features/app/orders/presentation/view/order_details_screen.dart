@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:roboo/core/utils/price.dart';
 import 'package:roboo/core/utils/app_localizations.dart';
 import 'package:roboo/core/utils/colors.dart';
 import 'package:roboo/core/utils/services_locater.dart';
@@ -102,7 +103,7 @@ class _OrderDetailsContent extends StatelessWidget {
               const SizedBox(height: 10),
               _InfoRow(
                 label: "order_total".tr(context),
-                value: order.displayTotalPrice,
+                value: formatPrice(context, order.totalPrice),
               ),
             ],
           ),

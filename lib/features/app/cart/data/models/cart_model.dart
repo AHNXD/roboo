@@ -27,8 +27,6 @@ class CartModel {
     );
   }
 
-  String get displaySubtotal => CartItemModel.formatPrice(subtotal);
-
   double get subtotal => summary.subtotal;
 }
 

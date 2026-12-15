@@ -135,6 +135,7 @@ class CourseProgressCard extends StatelessWidget {
                           ? CustomImageWidget(
                               imageUrl: imageUrl,
                               placeholderAsset: AssetsData.logo,
+                              decodeWidth: _imageHeight * 2,
                             )
                           : const Center(
                               child: Icon(

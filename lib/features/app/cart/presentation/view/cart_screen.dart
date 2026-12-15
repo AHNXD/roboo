@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:roboo/core/utils/price.dart';
 import 'package:roboo/core/widgets/custom_appbar.dart';
 import 'package:roboo/core/utils/app_localizations.dart';
 import 'package:roboo/core/widgets/status_display_widget.dart';
@@ -9,14 +10,26 @@ import 'package:roboo/features/app/cart/presentation/view-model/cart_cubit/cart_
 import 'package:roboo/features/app/cart/presentation/view/widgets/cart_bottom_bar_widget.dart';
 import 'package:roboo/features/app/cart/presentation/view/widgets/cart_item_widget.dart';
 
-class CartScreen extends StatelessWidget {
+class CartScreen extends StatefulWidget {
   static const String routeName = "/cart";
   const CartScreen({super.key});
 
   @override
+  State<CartScreen> createState() => _CartScreenState();
+}
+
+class _CartScreenState extends State<CartScreen> {
+  @override
+  void initState() {
+    super.initState();
+    // Here, not in build, which can run many times while the screen is open.
+    getit<CartCubit>().loadCart();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return BlocProvider.value(
-      value: getit<CartCubit>()..loadCart(),
+      value: getit<CartCubit>(),
       child: BlocConsumer<CartCubit, CartState>(
         listener: (context, state) {
           if (state is CartCheckoutSuccess) {
@@ -33,7 +46,7 @@ class CartScreen extends StatelessWidget {
 
           return Scaffold(
             bottomNavigationBar: CartBottomBar(
-              totalPrice: state.displayTotalPrice,
+              totalPrice: formatPrice(context, state.cart.subtotal),
               isLoading: isCheckoutLoading,
               onConfirm: isCheckoutLoading
                   ? () {}

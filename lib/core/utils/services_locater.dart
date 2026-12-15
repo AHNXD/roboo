@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import '../../features/app/notifications/presentation/view-model/notifications_badge_cubit/notifications_badge_cubit.dart';
 import '../../features/app/notifications/data/repos/notifications_repo.dart';
 import '../../features/app/notifications/data/repos/notifications_repo_impl.dart';
@@ -5,6 +7,7 @@ import '../../features/shared/settings/data/repos/app_settings_repo.dart';
 import '../../features/shared/settings/data/repos/app_settings_repo_impl.dart';
 import 'app_settings_holder.dart';
 import 'package:dio/dio.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import '../../features/app/cart/data/repos/cart_repo.dart';
 import '../../features/app/cart/data/repos/cart_repo_impl.dart';
@@ -62,11 +65,29 @@ import '../Api_services/api_services.dart';
 import '../session/session_store.dart';
 import '../session/token_vault.dart';
 import '../notification_services/fcm_token_sync.dart';
+import '../notification_services/notification.dart';
 import 'google_auth_service.dart';
+import 'cache_helper.dart';
 import '../locale/locale_cubit.dart';
 import '../navigation/main_nav_cubit.dart';
 
 final getit = GetIt.instance;
+
+/// Drops the app-wide cubits that hold one student's data, so the next one to
+/// sign in on this phone never sees the previous cart, favorites or badge.
+void resetUserScopedState() {
+  _resetCubit<CartCubit>();
+  _resetCubit<FavoritesCubit>();
+  _resetCubit<CourseFavoritesCubit>();
+  _resetCubit<NotificationsBadgeCubit>();
+  // The push token has to be registered again for the new account.
+  unawaited(CacheHelper.removeData(key: FcmTokenSync.syncedKey));
+}
+
+void _resetCubit<T extends BlocBase<Object?>>() {
+  if (!getit.isRegistered<T>()) return;
+  getit.resetLazySingleton<T>(disposingFunction: (cubit) => cubit.close());
+}
 
 void setupLocatorServices() {
   // Timeouts and base URL are configured in ApiServices.
@@ -77,6 +98,7 @@ void setupLocatorServices() {
         secure: const SecureTokenVault(),
         legacy: const PrefsTokenVault(),
       ),
+      onUserChanged: resetUserScopedState,
     ),
   );
 
@@ -110,8 +132,9 @@ void setupLocatorServices() {
   getit.registerSingleton<ProfileRepo>(
     ProfileRepoImpl(getit.get<ApiServices>()),
   );
+  getit.registerLazySingleton<FirebaseApi>(() => FirebaseApi());
   getit.registerLazySingleton<FcmTokenSync>(
-    () => FcmTokenSync(getit.get<ProfileRepo>()),
+    () => FcmTokenSync(getit.get<ProfileRepo>(), getit.get<SessionStore>()),
   );
   getit.registerSingleton<LeaderboardRepo>(
     LeaderboardRepoImpl(getit.get<ApiServices>()),

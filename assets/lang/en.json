@@ -352,5 +352,13 @@
   "cart_is_empty": "Your cart is empty",
   "lesson_locked": "Buy the course to watch this lesson",
   "homework_links": "Links",
-  "login_invalid_credentials": "Incorrect email or password."
+  "login_invalid_credentials": "Incorrect email or password.",
+  "birth_date_hint": "Day/Month/Year, e.g. 15/03/2010",
+  "invalid_birth_date": "Enter a valid birth date, e.g. 15/03/2010",
+  "rating_1": "Very bad",
+  "rating_2": "Not good",
+  "rating_3": "Okay",
+  "rating_4": "Good",
+  "rating_5": "Excellent!",
+  "currency": "S.P"
 }

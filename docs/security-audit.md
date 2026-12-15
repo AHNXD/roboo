@@ -32,6 +32,8 @@ rules to check.
 | File system | Attachment file names come from server URLs; `.`/`..` were not rejected. Not exploitable (rename fails), but unsafe. | Rejected; falls back to `attachment`. | `test/core/file_downloader_test.dart`. |
 | Permissions | INTERNET was only present because a plugin's manifest merged it in. | Declared explicitly. | Manifest. |
 | Permissions | Plugins merged in `READ_MEDIA_IMAGES/VIDEO/AUDIO` (`open_filex`, a Google Play policy rejection risk) and `USE_BIOMETRIC/USE_FINGERPRINT` (`flutter_secure_storage`). The app uses none of them. | Removed with `tools:node="remove"`. Merged manifest now: INTERNET, ACCESS_NETWORK_STATE, POST_NOTIFICATIONS, VIBRATE, WAKE_LOCK, C2DM RECEIVE, the dynamic-receiver permission. | Merged manifest after `flutter build apk`. |
+| Permissions | `open_filex` also merged in `READ_EXTERNAL_STORAGE` (maxSdk 32), missed in the first pass. | Removed (D38). | `aapt2 dump badging` of the release APK. |
+| Session | Cart, favorites and unread count of the previous user stayed in memory after logout. | Dropped on every sign-in/sign-out (D32). | `test/core/user_scoped_state_test.dart`. |
 | iOS privacy | Missing `NSPhotoLibraryUsageDescription` / `NSCameraUsageDescription` (App Store rejection). | Added. | `plutil -lint` OK. |
 
 ## Reviewed, no change needed
@@ -59,6 +61,4 @@ rules to check.
 - `CacheHelper` still stores the cached user profile JSON (name, email, birthdate) in plain
   SharedPreferences. It is not a credential and backups are now off. Moving it would add async
   reads to several screens.
-- `GoogleFonts` downloads the Cairo font from Google at runtime, which shows Google the device
-  IP. Bundling the font removes this (see work plan "Not planned").
 - `developer.log` calls remain for diagnostics; they print nothing in release builds.

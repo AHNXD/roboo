@@ -10,10 +10,12 @@ void main() {
   late Dio dio;
   late int bounces;
   late int clears;
+  late String? token;
 
   setUp(() {
     bounces = 0;
     clears = 0;
+    token = 't1';
     adapter = FakeHttpAdapter({
       Urls.authLogin: const FakeReply(401, {
         'success': false,
@@ -28,7 +30,11 @@ void main() {
       ..interceptors.add(
         AuthInterceptor(
           onUnauthorized: () => bounces++,
-          clearSession: () async => clears++,
+          clearSession: () async {
+            token = null;
+            clears++;
+          },
+          currentToken: () => token,
         ),
       );
   });
@@ -69,6 +75,26 @@ void main() {
       expect(bounces, 1);
     },
   );
+
+  Options bearer(String value) =>
+      Options(headers: {'Authorization': 'Bearer $value'});
+
+  test('several requests rejected together bounce to login once', () async {
+    await Future.wait([
+      for (var i = 0; i < 4; i++) dio.get(Urls.cart, options: bearer('t1')),
+    ]);
+
+    expect(clears, 1);
+    expect(bounces, 1);
+  });
+
+  test('a late 401 for an old token leaves the new session alone', () async {
+    token = 't2';
+    await dio.get(Urls.cart, options: bearer('t1'));
+
+    expect(token, 't2');
+    expect(bounces, 0);
+  });
 
   test('a 403 never ends the session', () async {
     await expectLater(dio.get(Urls.orders), throwsA(isA<DioException>()));

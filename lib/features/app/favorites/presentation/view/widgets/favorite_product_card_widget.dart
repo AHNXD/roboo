@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:roboo/core/utils/price.dart';
 import 'package:roboo/core/utils/assets_data.dart';
 import 'package:roboo/core/utils/colors.dart';
 import 'package:roboo/core/widgets/custom_image_widget.dart';
@@ -76,7 +77,7 @@ class FavoriteProductCard extends StatelessWidget {
                           ),
                           const SizedBox(height: 8),
                           Text(
-                            product.displayPrice,
+                            formatPrice(context, product.price),
                             style: GoogleFonts.cairo(
                               fontSize: 18,
                               fontWeight: FontWeight.bold,

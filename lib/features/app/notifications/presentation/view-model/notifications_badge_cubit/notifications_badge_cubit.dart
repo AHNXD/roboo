@@ -14,6 +14,13 @@ class NotificationsBadgeCubit extends Cubit<int> with SafeEmit<int> {
   NotificationsBadgeCubit(this._notificationsRepo) : super(0);
 
   bool _isLoading = false;
+  bool _hasLoaded = false;
+
+  /// For the top bar, which is on four tabs: one fetch covers them all.
+  Future<void> loadIfNeeded() async {
+    if (_hasLoaded) return;
+    await refresh();
+  }
 
   Future<void> refresh() async {
     if (_isLoading) return;
@@ -24,7 +31,10 @@ class NotificationsBadgeCubit extends Cubit<int> with SafeEmit<int> {
 
     // A failure leaves the badge as it was: a wrong count is worse than a
     // stale one, and there is nothing the student could do about an error here.
-    result.fold((_) {}, (page) => safeEmit(page.unreadCount));
+    result.fold((_) {}, (page) {
+      _hasLoaded = true;
+      safeEmit(page.unreadCount);
+    });
   }
 
   /// The notifications screen already knows the count from its own fetch, so it

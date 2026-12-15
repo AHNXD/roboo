@@ -1,6 +1,7 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:roboo/core/utils/colors.dart';
+import 'package:roboo/core/utils/image_cache_size.dart';
 
 class SkewedIcon extends StatelessWidget {
   final IconData icon;
@@ -46,12 +47,12 @@ class SkewedIcon extends StatelessWidget {
             ),
           ],
         ),
-        child: _buildContent(isRtl, skewAmount),
+        child: _buildContent(context, isRtl, skewAmount),
       ),
     );
   }
 
-  Widget _buildContent(bool isRtl, double skewAmount) {
+  Widget _buildContent(BuildContext context, bool isRtl, double skewAmount) {
     final url = imageUrl?.trim();
 
     if (url == null || url.isEmpty) return _buildIcon(isRtl, skewAmount);
@@ -63,6 +64,7 @@ class SkewedIcon extends StatelessWidget {
       fit: BoxFit.cover,
       width: 65,
       height: 65,
+      memCacheWidth: imageCacheWidth(context, width: 65, height: 65),
       placeholder: (_, _) => _buildIcon(isRtl, skewAmount),
       errorWidget: (_, _, _) => _buildIcon(isRtl, skewAmount),
     );

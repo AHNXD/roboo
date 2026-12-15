@@ -77,8 +77,6 @@ class ProductDetailsModel {
     return specifications.isNotEmpty ? specifications : specificationsAr;
   }
 
-  String get displayPrice => price.isEmpty ? '' : '\$$price';
-
   String get primaryImageUrl {
     if (mediaList.isEmpty) return '';
     final thumbnail = mediaList.where((media) {

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:roboo/core/utils/price.dart';
 import 'package:roboo/core/utils/app_localizations.dart';
 import 'package:roboo/core/utils/colors.dart';
 
@@ -74,7 +75,7 @@ class OrderHistoryCard extends StatelessWidget {
             ),
             const SizedBox(width: 12),
             Text(
-              order.displayTotalPrice,
+              formatPrice(context, order.totalPrice),
               style: GoogleFonts.cairo(
                 fontSize: 18,
                 fontWeight: FontWeight.bold,

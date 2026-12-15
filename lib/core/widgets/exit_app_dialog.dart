@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 import '../utils/app_localizations.dart';
 import '../utils/colors.dart';
@@ -7,6 +8,13 @@ import '../utils/styles.dart';
 /// Asks whether to leave the app. Resolves to `true` only when the user
 /// chooses to exit; dismissing or staying gives `false`.
 Future<bool> showExitAppDialog(BuildContext context) async {
+  // A button's textStyle replaces the theme's instead of merging with it, so the
+  // font has to be named here or the buttons fall back to the phone's own.
+  final buttonTextStyle = GoogleFonts.cairo(
+    fontSize: 15,
+    fontWeight: FontWeight.w700,
+  );
+
   final result = await showDialog<bool>(
     context: context,
     barrierDismissible: false,
@@ -37,7 +45,8 @@ Future<bool> showExitAppDialog(BuildContext context) async {
             Expanded(
               child: Text(
                 'exit_app_title'.tr(dialogContext),
-                style: Styles.textStyle18.copyWith(
+                style: GoogleFonts.cairo(
+                  fontSize: 18,
                   color: AppColors.primaryTwoColors,
                   fontWeight: FontWeight.w700,
                 ),
@@ -54,9 +63,7 @@ Future<bool> showExitAppDialog(BuildContext context) async {
             onPressed: () => Navigator.of(dialogContext).pop(false),
             style: TextButton.styleFrom(
               foregroundColor: AppColors.baseShimmerColor,
-              textStyle: Styles.textStyle15.copyWith(
-                fontWeight: FontWeight.w700,
-              ),
+              textStyle: buttonTextStyle,
             ),
             child: Text('stay'.tr(dialogContext)),
           ),
@@ -69,9 +76,7 @@ Future<bool> showExitAppDialog(BuildContext context) async {
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12),
               ),
-              textStyle: Styles.textStyle15.copyWith(
-                fontWeight: FontWeight.w700,
-              ),
+              textStyle: buttonTextStyle,
             ),
             child: Text('exit_app'.tr(dialogContext)),
           ),

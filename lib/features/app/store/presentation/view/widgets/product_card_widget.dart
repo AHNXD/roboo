@@ -62,6 +62,8 @@ class ProductCard extends StatelessWidget {
                           imageUrl: imagePath,
                           placeholderAsset: AssetsData.legoKit,
                           width: double.infinity,
+                          // Two columns; the rest covers landscape photos.
+                          decodeWidth: MediaQuery.sizeOf(context).width * 0.75,
                           fit: BoxFit.cover,
                         ),
                       ),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:roboo/core/utils/price.dart';
 import 'package:roboo/core/utils/app_localizations.dart';
 import 'package:roboo/core/utils/assets_data.dart';
 import 'package:roboo/core/utils/colors.dart';
@@ -69,7 +70,7 @@ class OrderItemCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  "${"unit_price".tr(context)}: ${item.displayUnitPrice}",
+                  "${"unit_price".tr(context)}: ${formatPrice(context, item.unitPrice)}",
                   style: GoogleFonts.cairo(
                     fontSize: 13,
                     color: Colors.grey[700],
@@ -80,7 +81,7 @@ class OrderItemCard extends StatelessWidget {
           ),
           const SizedBox(width: 12),
           Text(
-            item.displayLineTotal,
+            formatPrice(context, item.lineTotal ?? item.unitPrice),
             style: GoogleFonts.cairo(
               fontSize: 16,
               fontWeight: FontWeight.bold,

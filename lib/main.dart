@@ -4,6 +4,7 @@ import 'dart:developer';
 
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -29,12 +30,23 @@ void main() async {
   await CacheHelper.init();
   setupLocatorServices();
   await getit<SessionStore>().load();
+  LicenseRegistry.addLicense(_fontLicenses);
   unawaited(enableScreenshot());
   // Contact details are only needed once a screen with a WhatsApp or social
   // button is built, so this must not hold up the first frame.
   unawaited(getit<AppSettingsHolder>().load());
   await _initFirebase();
   runApp(const Roboo());
+}
+
+/// The bundled fonts' OFL requires their licence to ship with them.
+Stream<LicenseEntry> _fontLicenses() async* {
+  for (final font in const ['Cairo', 'Orbitron']) {
+    final text = await rootBundle.loadString(
+      'assets/google_fonts/$font-OFL.txt',
+    );
+    yield LicenseEntryWithLineBreaks([font], text);
+  }
 }
 
 /// Notifications must never stop the app from starting: a missing or broken
@@ -49,9 +61,8 @@ Future<void> _initFirebase() async {
     // the app from terminated state is handled.
     FirebaseMessaging.onBackgroundMessage(handleBackgroundMessage);
 
-    // Permission prompt, token fetch and the server sync are not worth blocking
-    // the first frame on.
-    unawaited(FirebaseApi().initNotifications());
+    // Token fetch and the server sync are not worth blocking the first frame on.
+    unawaited(getit<FirebaseApi>().initNotifications());
   } catch (error) {
     log('Firebase initialisation failed; push notifications are off: $error');
   }

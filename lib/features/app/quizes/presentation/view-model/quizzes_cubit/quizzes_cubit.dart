@@ -38,14 +38,18 @@ class QuizzesCubit extends Cubit<QuizzesState> with SafeEmit<QuizzesState> {
 
     safeEmit(const QuizzesLoading());
 
-    final topicsResult = await _topicsRepo.getTopics();
+    // Independent requests: fire both, then await.
+    final topicsFuture = _topicsRepo.getTopics();
+    final quizzesFuture = _fetchAllQuizzes();
+
+    final topicsResult = await topicsFuture;
     final topicsFailure = topicsResult.fold((failure) => failure, (_) => null);
     if (topicsFailure != null) {
       safeEmit(QuizzesError(errorMsg: topicsFailure.message));
       return;
     }
 
-    final quizzesResult = await _fetchAllQuizzes();
+    final quizzesResult = await quizzesFuture;
     final quizzesFailure = quizzesResult.fold(
       (failure) => failure,
       (_) => null,

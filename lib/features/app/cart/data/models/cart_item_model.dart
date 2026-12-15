@@ -73,17 +73,6 @@ class CartItemModel {
     return title.isNotEmpty ? title : titleAr;
   }
 
-  String get displayPrice => formatPrice(unitPrice);
-
-  String get displayTotalPrice => formatPrice(totalPrice);
-
-  static String formatPrice(double value) {
-    final formattedValue = value % 1 == 0
-        ? value.toInt().toString()
-        : value.toStringAsFixed(2);
-    return '\$$formattedValue';
-  }
-
   static String _productName(Map<String, dynamic>? product) {
     if (product == null) return '';
     return product['name']?.toString() ?? product['name_ar']?.toString() ?? '';

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:hexagon/hexagon.dart';
 import 'package:roboo/core/utils/app_localizations.dart';
@@ -12,6 +14,7 @@ class Category3DCard extends StatelessWidget {
   final Offset shadowOffset;
   final CardShapeType shapeType;
   final double slopeDepth;
+  final double titleSize;
 
   /// Null leaves the card decorative, as it was before the topics behind these
   /// three shapes were known.
@@ -27,8 +30,48 @@ class Category3DCard extends StatelessWidget {
     required this.shadowOffset,
     required this.shapeType,
     this.slopeDepth = 8.0,
+    this.titleSize = maxTitleSize,
     this.onTap,
   });
+
+  static const double maxTitleSize = 18;
+
+  /// Space kept between a title and each side of its card.
+  static const double _titleInset = 10;
+
+  static TextStyle _titleStyle(double size) => TextStyle(
+    color: Colors.white,
+    fontSize: size,
+    fontWeight: FontWeight.bold,
+    height: 1.2,
+  );
+
+  /// The largest size at which every one of [titles] fits a card [cardWidth]
+  /// wide. Shared by the row, so one long word ("Programming") does not end up
+  /// smaller than its neighbours.
+  static double titleSizeFor(
+    BuildContext context, {
+    required Iterable<String> titles,
+    required double cardWidth,
+  }) {
+    final style = DefaultTextStyle.of(
+      context,
+    ).style.merge(_titleStyle(maxTitleSize));
+    var widest = 0.0;
+    for (final title in titles) {
+      final painter = TextPainter(
+        text: TextSpan(text: title, style: style),
+        textDirection: Directionality.of(context),
+        textScaler: MediaQuery.textScalerOf(context),
+      )..layout();
+      widest = math.max(widest, painter.width);
+      painter.dispose();
+    }
+
+    final available = cardWidth - _titleInset * 2;
+    if (widest <= available) return maxTitleSize;
+    return maxTitleSize * available / widest;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -78,12 +121,7 @@ class Category3DCard extends StatelessWidget {
                           Text(
                             titleKey.tr(context),
                             textAlign: TextAlign.center,
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 18,
-                              fontWeight: FontWeight.bold,
-                              height: 1.2,
-                            ),
+                            style: _titleStyle(titleSize),
                           ),
                           const SizedBox(height: 8),
                           HexagonWidget.pointy(

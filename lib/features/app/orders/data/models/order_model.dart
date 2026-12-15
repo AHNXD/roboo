@@ -41,8 +41,6 @@ class OrderModel {
     );
   }
 
-  String get displayTotalPrice => _formatPrice(totalPrice);
-
   String get displayDate {
     final date = DateTime.tryParse(createdAt ?? '');
     if (date == null) return '';
@@ -51,14 +49,6 @@ class OrderModel {
     final month = localDate.month.toString().padLeft(2, '0');
     final day = localDate.day.toString().padLeft(2, '0');
     return '${localDate.year}/$month/$day';
-  }
-
-  static String _formatPrice(String value) {
-    final normalizedValue = value.trim();
-    if (normalizedValue.isEmpty) return '';
-    return normalizedValue.startsWith(r'$')
-        ? normalizedValue
-        : '\$$normalizedValue';
   }
 
   static int? _parseInt(dynamic value) {
@@ -99,18 +89,10 @@ class OrderItemModel {
     );
   }
 
-  String get displayUnitPrice => OrderModel._formatPrice(unitPrice);
-
-  String get displayLineTotal {
-    final normalizedPrice = unitPrice.replaceAll(RegExp(r'[^0-9.]'), '');
-    final price = double.tryParse(normalizedPrice);
-    if (price == null) return displayUnitPrice;
-
-    final total = price * quantity;
-    final formatted = total % 1 == 0
-        ? total.toInt().toString()
-        : total.toStringAsFixed(2);
-    return '\$$formatted';
+  /// Null when the API sent no usable unit price.
+  double? get lineTotal {
+    final price = double.tryParse(unitPrice.trim());
+    return price == null ? null : price * quantity;
   }
 }
 

@@ -58,9 +58,19 @@ class _MainScreenState extends State<MainScreen> {
     const StoreScreen(),
   ];
 
+  /// A tab is built, and sends its requests, the first time it is opened; after
+  /// that the IndexedStack keeps it alive.
+  final Set<int> _openedTabs = {};
+
   void _onItemTapped(int index) => _navCubit.goToIndex(index);
 
   Future<void> _handleBackPressed() async {
+    // An open drawer is an entry inside this route; back closes it first.
+    if (ModalRoute.of(context)?.willHandlePopInternally ?? false) {
+      Navigator.pop(context);
+      return;
+    }
+
     if (_selectedIndex != 0) {
       _navCubit.goTo(MainTab.home);
       return;
@@ -84,6 +94,8 @@ class _MainScreenState extends State<MainScreen> {
   }
 
   Widget _buildScaffold(BuildContext context, MainTab tab) {
+    _openedTabs.add(tab.index);
+
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, result) async {
@@ -91,7 +103,13 @@ class _MainScreenState extends State<MainScreen> {
         await _handleBackPressed();
       },
       child: Scaffold(
-        body: IndexedStack(index: tab.index, children: _screens),
+        body: IndexedStack(
+          index: tab.index,
+          children: [
+            for (final (index, screen) in _screens.indexed)
+              _openedTabs.contains(index) ? screen : const SizedBox.shrink(),
+          ],
+        ),
         floatingActionButton: DiamondFab(
           onPressed: () {
             Navigator.pushNamed(context, RobooAiScreen.routeName);

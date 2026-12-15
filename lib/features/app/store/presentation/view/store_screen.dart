@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:roboo/core/utils/price.dart';
 import 'package:roboo/features/app/store/presentation/view/widgets/store_action_feedback.dart';
 import 'package:roboo/core/utils/services_locater.dart';
 import 'package:roboo/core/widgets/custom_drawer.dart';
 import 'package:roboo/core/widgets/load_more_listener.dart';
+import 'package:roboo/core/widgets/refreshable_status.dart';
 import 'package:roboo/core/widgets/status_display_widget.dart';
 import 'package:roboo/core/utils/app_localizations.dart';
 import 'package:roboo/features/app/cart/presentation/view-model/cart_cubit/cart_cubit.dart';
@@ -51,8 +53,11 @@ class StoreScreen extends StatelessWidget {
                         ),
                       ),
                       StoreError(:final errorMsg) => Expanded(
-                        child: StatusDisplayWidget(
-                          message: errorMsg.tr(context),
+                        child: RefreshableStatus(
+                          onRefresh: context.read<StoreCubit>().getStoreData,
+                          child: StatusDisplayWidget(
+                            message: errorMsg.tr(context),
+                          ),
                         ),
                       ),
                       StoreProductsLoading(
@@ -278,7 +283,7 @@ class _ProductsGrid extends StatelessWidget {
   ) {
     return ProductCard(
       title: product.nameFor(languageCode),
-      price: product.displayPrice,
+      price: formatPrice(context, product.price),
       imagePath: product.thumbnailUrl,
       isFavorite: favoritesState.isFavorite(
         product.id,

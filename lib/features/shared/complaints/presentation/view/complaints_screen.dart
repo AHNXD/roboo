@@ -1,16 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:roboo/core/utils/app_localizations.dart';
-import 'package:roboo/core/utils/assets_data.dart';
 import 'package:roboo/core/utils/colors.dart';
 import 'package:roboo/core/utils/functions.dart';
 import 'package:roboo/core/utils/services_locater.dart';
 import 'package:roboo/core/widgets/custom_appbar.dart';
+import 'package:roboo/core/widgets/hexagon_avatar_widget.dart';
 import 'package:roboo/core/widgets/primary_button.dart';
+import 'package:roboo/features/app/profile/data/models/cached_profile_user.dart';
 import 'package:roboo/features/shared/complaints/presentation/view-model/feedback_cubit/feedback_cubit.dart';
 import 'package:roboo/features/shared/complaints/presentation/view/widgets/header_text_widget.dart';
 import 'package:roboo/features/shared/complaints/presentation/view/widgets/input_field_widget.dart';
-import 'package:roboo/features/shared/complaints/presentation/view/widgets/rating_row_widget.dart';
+import 'package:roboo/features/shared/complaints/presentation/view/widgets/star_rating_widget.dart';
 
 class ComplaintsScreen extends StatefulWidget {
   static const String routeName = '/complaints';
@@ -22,6 +23,7 @@ class ComplaintsScreen extends StatefulWidget {
 
 class _ComplaintsScreenState extends State<ComplaintsScreen> {
   final TextEditingController _noteController = TextEditingController();
+  final String _userImage = CachedProfileUser.fromCache().image;
   int _rating = 4;
 
   @override
@@ -69,12 +71,16 @@ class _ComplaintsScreenState extends State<ComplaintsScreen> {
                     const SizedBox(height: 20),
                     const ComplaintsHeader(),
                     const SizedBox(height: 20),
-                    ComplaintsRatingRow(
-                      profileImage: AssetsData.profile,
-                      rating: _rating,
-                      onRatingChanged: isSubmitting
-                          ? (_) {}
-                          : (rating) => setState(() => _rating = rating),
+                    HexagonProfileAvatar(imagePath: _userImage, size: 90),
+                    const SizedBox(height: 16),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 24.0),
+                      child: StarRating(
+                        rating: _rating,
+                        onChanged: isSubmitting
+                            ? null
+                            : (rating) => setState(() => _rating = rating),
+                      ),
                     ),
                     const SizedBox(height: 30),
                     Padding(

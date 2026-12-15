@@ -30,9 +30,10 @@ class _FavoritesScreenState extends State<FavoritesScreen>
   void initState() {
     super.initState();
     _tabController = TabController(length: 2, vsync: this);
-    // Courses live in their own app-wide cubit; the products one is refreshed
-    // by the provider below.
+    // Both lists live in app-wide cubits. Loaded here, not in build, which can
+    // run many times while the screen is open.
     getit<CourseFavoritesCubit>().loadFavoriteCourses();
+    getit<FavoritesCubit>().refreshFavorites();
   }
 
   @override
@@ -44,7 +45,7 @@ class _FavoritesScreenState extends State<FavoritesScreen>
   @override
   Widget build(BuildContext context) {
     return BlocProvider.value(
-      value: getit<FavoritesCubit>()..refreshFavorites(),
+      value: getit<FavoritesCubit>(),
       child: BlocConsumer<FavoritesCubit, FavoritesState>(
         listener: showFavoriteToggleFeedback,
         builder: (context, state) {

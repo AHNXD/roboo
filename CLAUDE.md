@@ -23,6 +23,8 @@ Build gotchas:
   `android.builtInKotlin=false`; the app module applies no Kotlin plugin itself. Release signing reads the untracked `android/key.properties`; without it the
   release build is signed with the debug key and cannot go to Play.
 - A base-URL change needs a hot **restart**: `ApiServices` sets `baseUrl` once in its constructor.
+- App icon: edit `design/app_icon/*.svg`, export the PNGs, run `dart run flutter_launcher_icons`.
+  A new `GoogleFonts` weight needs its `.ttf` in `assets/google_fonts/`.
 - iOS builds need Xcode signing set up locally; they are not verified here.
 
 ## Architecture
@@ -85,9 +87,14 @@ Integration status per feature, endpoints and API quirks: `docs/api/feature-api-
 - **Strings**: every visible string is a key, used as `'key'.tr(context)`, present in **both**
   `assets/lang/en.json` and `assets/lang/ar.json`. `Failure.message` is a translation key
   (or a backend message key such as `auth.code_expired`), rendered with `.tr(context)`.
+- **Requests**: start them in a cubit's `create` or in `initState`, never in `build`. Tabs of
+  `MainScreen` are built on first open. Reuse `TopicsRepo.getTopics()`; it is cached.
+- **Network images**: pass `memCacheWidth` from `imageCacheWidth` (`CustomImageWidget` does it).
+- **Prices**: show them with `formatPrice(context, amount)`; models keep the raw amount.
 - **DI**: every new repo is registered in `services_locater.dart`. Widgets never construct repos.
 - **Session**: sign-in paths call `SessionStore.save`, sign-out paths call `SessionStore.clear`;
-  never write the token or `isGuest` directly.
+  never write the token or `isGuest` directly. A new app-wide cubit holding one user's data must be
+  added to `resetUserScopedState` in `services_locater.dart`.
 - **Errors**: 401 becomes `UnauthorizedFailure`. On credential endpoints (login, register,
   OTP, password reset) it is shown to the user; on `auth/me` (startup token check)
   `TokenCubit` clears the session quietly; on any other request

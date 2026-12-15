@@ -149,8 +149,6 @@ class CourseDetailsModel {
 
   bool get isOnline => type?.toLowerCase() == 'online';
 
-  String get displayPrice => price.isEmpty ? '' : '\$$price';
-
   /// Prefers the server's figure; falls back to counting watched lessons for
   /// deployments that do not send `progress` yet.
   double get watchedProgress {
