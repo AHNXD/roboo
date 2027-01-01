@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:roboo/core/Api_services/api_services.dart';
 import 'package:roboo/core/errors/failuer.dart';
+import 'package:roboo/core/locale/locale_cubit.dart';
 import 'package:roboo/core/session/session_store.dart';
 import 'package:roboo/core/utils/cache_helper.dart';
 import 'package:roboo/features/app/roboo-ai/data/models/assistant_reply_model.dart';
@@ -42,6 +43,18 @@ void main() {
     'message': message,
     'data': null,
   }, headers: headers);
+
+  test('a request carries the language chosen in the app', () async {
+    const reply = FakeReply(200, {
+      'success': true,
+      'data': {'reply': 'Hi', 'on_topic': true},
+    });
+    for (final language in ['ar', 'en']) {
+      await LocaleCubit().changeLanguage(language);
+      await ask(reply);
+      expect(adapter.requests.single.headers['Accept-Language'], language);
+    }
+  });
 
   test('sends the question and reads the reply', () async {
     final answer =

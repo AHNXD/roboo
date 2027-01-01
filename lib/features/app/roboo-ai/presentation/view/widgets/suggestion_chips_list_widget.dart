@@ -22,6 +22,8 @@ class SuggestionChipsList extends StatelessWidget {
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         reverse: true,
+        // In line with the input under it; cards still scroll to the edge.
+        padding: const EdgeInsets.symmetric(horizontal: 16),
         itemCount: suggestions.length,
         separatorBuilder: (_, _) => const SizedBox(width: 8),
         itemBuilder: (context, index) {

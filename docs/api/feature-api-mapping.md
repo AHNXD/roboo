@@ -433,6 +433,9 @@ There are no admin folders in the current collection export. Do not invent admin
 - Integration notes:
   - Request submit body is `{ "answers": { "question_id": selected_answer_id } }`.
   - Response example includes `is_correct` on answers. Do not show correctness before submit unless the product requires it.
+  - Since 2027-01-01 the list holds only the quizzes the student can open (general, free lesson or
+    course, or a course they are enrolled in). The page asks again on every opening, so a coupon
+    shows its quizzes. Opening a locked one still answers `403 quiz.locked`.
   - The list response has **no** `questions_count` (only the detail response does), so the list
     item hides the questions chip rather than showing a fabricated number.
   - The list endpoint documents **no** query parameters, so the topic filter is applied on the
