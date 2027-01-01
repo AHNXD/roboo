@@ -8,6 +8,7 @@ import 'package:roboo/core/widgets/custom_appbar.dart';
 import 'package:roboo/core/widgets/hexagon_avatar_widget.dart';
 import 'package:roboo/core/widgets/primary_button.dart';
 import 'package:roboo/features/app/profile/data/models/cached_profile_user.dart';
+import 'package:roboo/features/shared/complaints/data/models/feedback_request_model.dart';
 import 'package:roboo/features/shared/complaints/presentation/view-model/feedback_cubit/feedback_cubit.dart';
 import 'package:roboo/features/shared/complaints/presentation/view/widgets/header_text_widget.dart';
 import 'package:roboo/features/shared/complaints/presentation/view/widgets/input_field_widget.dart';
@@ -25,6 +26,7 @@ class _ComplaintsScreenState extends State<ComplaintsScreen> {
   final TextEditingController _noteController = TextEditingController();
   final String _userImage = CachedProfileUser.fromCache().image;
   int _rating = 4;
+  String _category = 'general';
 
   @override
   void dispose() {
@@ -40,7 +42,11 @@ class _ComplaintsScreenState extends State<ComplaintsScreen> {
       return;
     }
 
-    context.read<FeedbackCubit>().submitFeedback(rating: _rating, note: note);
+    context.read<FeedbackCubit>().submitFeedback(
+      rating: _rating,
+      note: note,
+      category: _category,
+    );
   }
 
   @override
@@ -82,7 +88,32 @@ class _ComplaintsScreenState extends State<ComplaintsScreen> {
                             : (rating) => setState(() => _rating = rating),
                       ),
                     ),
-                    const SizedBox(height: 30),
+                    const SizedBox(height: 24),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 24.0),
+                      child: Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        alignment: WrapAlignment.center,
+                        children: [
+                          for (final category
+                              in FeedbackRequestModel.categories)
+                            ChoiceChip(
+                              label: Text(
+                                'feedback_category_$category'.tr(context),
+                              ),
+                              selected: _category == category,
+                              selectedColor: AppColors.primaryColors.withValues(
+                                alpha: 0.25,
+                              ),
+                              onSelected: isSubmitting
+                                  ? null
+                                  : (_) => setState(() => _category = category),
+                            ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 24),
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 24.0),
                       child: ComplaintInputField(

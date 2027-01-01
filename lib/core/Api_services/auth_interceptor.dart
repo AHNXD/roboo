@@ -29,21 +29,14 @@ class AuthInterceptor extends Interceptor {
     Urls.authResendVerification,
     Urls.authForgotPassword,
     Urls.authResetPassword,
+    Urls.authDeviceChangeRequest,
+    Urls.authDeviceChange,
     // The startup token check handles its own 401 (TokenCubit).
     Urls.authMe,
   };
 
-  static bool isCredentialEndpoint(String path) {
-    var normalized = Uri.parse(path).path;
-    final apiPrefix = Uri.parse(Urls.baseUrl).path;
-    if (normalized.startsWith(apiPrefix)) {
-      normalized = normalized.substring(apiPrefix.length);
-    }
-    while (normalized.startsWith('/')) {
-      normalized = normalized.substring(1);
-    }
-    return credentialEndpoints.contains(normalized);
-  }
+  static bool isCredentialEndpoint(String path) =>
+      credentialEndpoints.contains(apiEndpointOf(path));
 
   bool _isFromEndedSession(RequestOptions request) {
     final sent = request.headers['Authorization'];
@@ -79,4 +72,18 @@ class AuthInterceptor extends Interceptor {
       ),
     );
   }
+}
+
+/// [path] as the `Urls` constant it was built from: no query, no `/api/`
+/// prefix, no leading slash.
+String apiEndpointOf(String path) {
+  var normalized = Uri.parse(path).path;
+  final apiPrefix = Uri.parse(Urls.baseUrl).path;
+  if (normalized.startsWith(apiPrefix)) {
+    normalized = normalized.substring(apiPrefix.length);
+  }
+  while (normalized.startsWith('/')) {
+    normalized = normalized.substring(1);
+  }
+  return normalized;
 }

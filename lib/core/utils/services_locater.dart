@@ -41,6 +41,10 @@ import '../../features/app/profile/data/repos/profile_repo.dart';
 import '../../features/app/profile/data/repos/profile_repo_impl.dart';
 import '../../features/app/profile/data/repos/profile_password_repo.dart';
 import '../../features/app/profile/data/repos/profile_password_repo_impl.dart';
+import '../../features/app/saved-lessons/data/local/saved_lessons_store.dart';
+import '../../features/app/saved-lessons/data/repos/lesson_downloads_repo.dart';
+import '../../features/app/saved-lessons/data/repos/lesson_downloads_repo_impl.dart';
+import '../../features/app/saved-lessons/presentation/view-model/saved_lessons_cubit/saved_lessons_cubit.dart';
 import '../../features/app/store/data/repos/store_repo.dart';
 import '../../features/app/store/data/repos/store_repo_impl.dart';
 import '../../features/auth/data/repos/login_repo/login_repo.dart';
@@ -61,14 +65,22 @@ import '../../features/shared/privacy_policy/data/repos/legal_content_repo.dart'
 import '../../features/shared/privacy_policy/data/repos/legal_content_repo_impl.dart';
 import '../../features/shared/topics/data/repos/topics_repo.dart';
 import '../../features/shared/topics/data/repos/topics_repo_impl.dart';
+import '../../features/auth/data/repos/device_change_repo/device_change_repo.dart';
+import '../../features/auth/data/repos/device_change_repo/device_change_repo_impl.dart';
 import '../Api_services/api_services.dart';
+import '../app_gate/app_gate.dart';
+import '../app_start/app_start.dart';
+import '../device/device_identity.dart';
+import 'constats.dart';
 import '../session/session_store.dart';
 import '../session/token_vault.dart';
+import '../video/saved_video_key.dart';
 import '../notification_services/fcm_token_sync.dart';
 import '../notification_services/notification.dart';
 import 'google_auth_service.dart';
 import 'cache_helper.dart';
 import '../locale/locale_cubit.dart';
+import '../../features/app/quizes/data/local/quiz_attempt_store.dart';
 import '../navigation/main_nav_cubit.dart';
 
 final getit = GetIt.instance;
@@ -80,8 +92,15 @@ void resetUserScopedState() {
   _resetCubit<FavoritesCubit>();
   _resetCubit<CourseFavoritesCubit>();
   _resetCubit<NotificationsBadgeCubit>();
+  // Stops its downloads. The files stay, in a folder only their owner's
+  // account opens.
+  _resetCubit<SavedLessonsCubit>();
   // The push token has to be registered again for the new account.
   unawaited(CacheHelper.removeData(key: FcmTokenSync.syncedKey));
+  // A quiz someone else started on this phone is not the new user's.
+  if (getit.isRegistered<QuizAttemptStore>()) {
+    unawaited(getit.get<QuizAttemptStore>().clearAll());
+  }
 }
 
 void _resetCubit<T extends BlocBase<Object?>>() {
@@ -104,8 +123,17 @@ void setupLocatorServices() {
 
   getit.registerLazySingleton<LocaleCubit>(() => LocaleCubit());
   getit.registerLazySingleton<MainNavCubit>(() => MainNavCubit());
+  getit.registerSingleton<DeviceIdentity>(DeviceIdentity());
+  getit.registerSingleton<AppGate>(
+    AppGate(getit.get<SessionStore>(), navigatorKey),
+  );
   getit.registerLazySingleton<ApiServices>(
-    () => ApiServices(getit.get<Dio>(), getit.get<SessionStore>()),
+    () => ApiServices(
+      getit.get<Dio>(),
+      getit.get<SessionStore>(),
+      deviceIdentity: getit.get<DeviceIdentity>(),
+      gate: getit.get<AppGate>(),
+    ),
   );
 
   // auth singleton
@@ -114,6 +142,9 @@ void setupLocatorServices() {
   );
   getit.registerSingleton<LoginRepo>(
     LoginRepoIpml(getit.get<ApiServices>(), getit.get<SessionStore>()),
+  );
+  getit.registerSingleton<DeviceChangeRepo>(
+    DeviceChangeRepoImpl(getit.get<ApiServices>(), getit.get<SessionStore>()),
   );
   getit.registerLazySingleton<GoogleAuthService>(() => GoogleAuthService());
   getit.registerSingleton<LogoutRepo>(
@@ -154,6 +185,22 @@ void setupLocatorServices() {
   );
   getit.registerSingleton<CourseRepo>(CourseRepoImpl(getit.get<ApiServices>()));
 
+  getit.registerSingleton<SavedVideoKey>(SavedVideoKey());
+  getit.registerSingleton<LessonDownloadsRepo>(
+    LessonDownloadsRepoImpl(getit.get<ApiServices>()),
+  );
+  getit.registerLazySingleton<SavedLessonsCubit>(() {
+    final userId = getit.get<SessionStore>().hasSession
+        ? AppStart.cachedUser()?.id
+        : null;
+    return SavedLessonsCubit(
+      downloadsRepo: getit.get<LessonDownloadsRepo>(),
+      courseRepo: getit.get<CourseRepo>(),
+      store: userId == null ? null : SavedLessonsStore(userId: userId),
+      deviceKey: getit.get<SavedVideoKey>().load,
+    );
+  });
+
   getit.registerLazySingleton<NotificationsBadgeCubit>(
     () => NotificationsBadgeCubit(getit.get<NotificationsRepo>()),
   );
@@ -166,7 +213,10 @@ void setupLocatorServices() {
     AppSettingsRepoImpl(getit.get<ApiServices>()),
   );
   getit.registerSingleton<AppSettingsHolder>(
-    AppSettingsHolder(getit.get<AppSettingsRepo>()),
+    AppSettingsHolder(
+      getit.get<AppSettingsRepo>(),
+      onMaintenance: getit.get<AppGate>().onMaintenance,
+    ),
   );
   getit.registerSingleton<MyCoursesRepo>(
     MyCoursesRepoImpl(getit.get<ApiServices>()),
@@ -197,6 +247,7 @@ void setupLocatorServices() {
     LegalContentRepoImpl(getit.get<ApiServices>()),
   );
   getit.registerSingleton<TopicsRepo>(TopicsRepoImpl(getit.get<ApiServices>()));
+  getit.registerSingleton<QuizAttemptStore>(PrefsQuizAttemptStore());
   getit.registerSingleton<QuizzesRepo>(
     QuizzesRepoImpl(getit.get<ApiServices>()),
   );

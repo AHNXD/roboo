@@ -16,6 +16,8 @@ import 'package:roboo/features/auth/presentation/view-model/logout_cubit/logout_
 import 'package:roboo/features/shared/on-boarding/presentation/view/on_boarding_screen.dart';
 import 'package:roboo/features/shared/settings/view/settings_screen.dart';
 
+import '../../features/app/saved-lessons/presentation/view-model/saved_lessons_cubit/saved_lessons_cubit.dart';
+import '../../features/app/saved-lessons/presentation/view/saved_lessons_screen.dart';
 import 'custom_3d_btn.dart';
 
 class CustomDrawer extends StatelessWidget {
@@ -72,7 +74,8 @@ class CustomDrawer extends StatelessWidget {
 
                 // 2. Menu Items
                 Expanded(
-                  child: Padding(
+                  // Scrolls on short phones, where seven rows do not fit.
+                  child: SingleChildScrollView(
                     padding: const EdgeInsets.symmetric(horizontal: 24.0),
                     child: Column(
                       children: [
@@ -116,6 +119,21 @@ class CustomDrawer extends StatelessWidget {
                             FavoritesScreen.routeName,
                           ),
                         ),
+                        // Only once something is saved: lessons are saved
+                        // from their own page, and the server may not allow it yet.
+                        BlocBuilder<SavedLessonsCubit, SavedLessonsState>(
+                          bloc: getit.get<SavedLessonsCubit>(),
+                          builder: (context, state) => state.lessons.isEmpty
+                              ? const SizedBox.shrink()
+                              : DrawerItem(
+                                  label: "saved_lessons_title".tr(context),
+                                  icon: Icons.download_for_offline_rounded,
+                                  onTap: () => Navigator.pushNamed(
+                                    context,
+                                    SavedLessonsScreen.routeName,
+                                  ),
+                                ),
+                        ),
                         DrawerItem(
                           label: "settings_title".tr(context), // New key
                           imagePath: AssetsData.settings,
@@ -154,13 +172,17 @@ class CustomDrawer extends StatelessWidget {
 
 class DrawerItem extends StatelessWidget {
   final String label;
-  final String imagePath;
+  final String? imagePath;
+
+  /// Used when there is no picture for the row.
+  final IconData? icon;
   final VoidCallback onTap;
 
   const DrawerItem({
     super.key,
     required this.label,
-    required this.imagePath,
+    this.imagePath,
+    this.icon,
     required this.onTap,
   });
 
@@ -172,14 +194,19 @@ class DrawerItem extends StatelessWidget {
         onTap: onTap,
         child: Row(
           children: [
-            Image.asset(imagePath, width: 28, height: 28),
+            if (imagePath case final path?)
+              Image.asset(path, width: 28, height: 28)
+            else
+              Icon(icon, size: 28, color: AppColors.primaryColors),
             const SizedBox(width: 16),
-            Text(
-              label,
-              style: GoogleFonts.cairo(
-                fontSize: 18,
-                color: Colors.grey[600],
-                fontWeight: FontWeight.w600,
+            Expanded(
+              child: Text(
+                label,
+                style: GoogleFonts.cairo(
+                  fontSize: 18,
+                  color: Colors.grey[600],
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ),
           ],

@@ -9,7 +9,6 @@ import 'package:roboo/core/utils/functions.dart';
 import 'package:roboo/core/utils/services_locater.dart';
 import 'package:roboo/core/utils/validation.dart';
 import 'package:roboo/core/widgets/dot_background.dart';
-import 'package:roboo/core/widgets/main_screen.dart';
 import 'package:roboo/core/widgets/password_textfield.dart';
 import 'package:roboo/core/widgets/primary_button.dart';
 import 'package:roboo/core/widgets/robot_message_bubble.dart';
@@ -19,6 +18,8 @@ import 'package:roboo/features/auth/presentation/views/login/view/widgets/forget
 import 'package:roboo/features/auth/presentation/views/register/view/register_screen.dart';
 import '../../../../../../core/widgets/custome_text_field.dart';
 import '../../forget-password/presentation/view/forget_password_screen.dart';
+import '../../move-device/move_device_dialog.dart';
+import '../../widgets/after_sign_in.dart';
 import '../../widgets/auth_footer_widget.dart';
 import '../../widgets/auth_header_widget.dart';
 
@@ -73,12 +74,14 @@ class _LoginScreenState extends State<LoginScreen> {
               RegisterVerificationScreen.routeName,
               arguments: state.email,
             );
-          } else if (state is LoginSuccess) {
-            Navigator.pushNamedAndRemoveUntil(
+          } else if (state is LoginDeviceMismatch) {
+            showMoveDeviceDialog(
               context,
-              MainScreen.routeName,
-              (route) => false,
+              email: state.email,
+              password: state.password,
             );
+          } else if (state is LoginSuccess) {
+            openAppAfterSignIn(context, state.loginResponse.user);
           }
         },
         builder: (context, state) {

@@ -45,6 +45,13 @@
 			</array>
 		</dict>
 	</array>
+	<!-- Saved lessons play from a small server on this phone (127.0.0.1) over
+	     plain HTTP. Nothing else is allowed without HTTPS. -->
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsLocalNetworking</key>
+		<true/>
+	</dict>
 	<!-- image_picker: profile photo and homework attachments are picked from the
 	     photo library. The camera string is required by App Store review because
 	     the plugin links the camera API, even though the app only uses the gallery. -->

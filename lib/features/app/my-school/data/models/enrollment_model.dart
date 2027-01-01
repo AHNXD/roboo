@@ -2,12 +2,17 @@
 /// `is_enrolled: false` and every relation null.
 class EnrollmentModel {
   final bool isEnrolled;
+
+  /// The school, class or section is switched off. Homework lists come back
+  /// empty meanwhile.
+  final bool isPaused;
   final SchoolModel? school;
   final SchoolClassModel? schoolClass;
   final SectionModel? section;
 
   const EnrollmentModel({
     required this.isEnrolled,
+    this.isPaused = false,
     this.school,
     this.schoolClass,
     this.section,
@@ -20,6 +25,7 @@ class EnrollmentModel {
 
     return EnrollmentModel(
       isEnrolled: json['is_enrolled'] == true,
+      isPaused: json['is_paused'] == true,
       school: school is Map<String, dynamic>
           ? SchoolModel.fromJson(school)
           : null,

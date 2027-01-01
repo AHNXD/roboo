@@ -26,23 +26,23 @@ class OrderItemCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
-        color: AppColors.cardBg,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.cardBorder, width: 1),
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: AppColors.borderColor),
       ),
       child: Row(
         children: [
           ClipRRect(
-            borderRadius: BorderRadius.circular(15),
+            borderRadius: BorderRadius.circular(14),
             child: CustomImageWidget(
               imageUrl: product?.thumbnailUrl ?? '',
               placeholderAsset: AssetsData.legoKit,
-              width: 82,
-              height: 82,
+              width: 64,
+              height: 64,
               fit: BoxFit.cover,
             ),
           ),
-          const SizedBox(width: 14),
+          const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -54,38 +54,31 @@ class OrderItemCard extends StatelessWidget {
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: GoogleFonts.cairo(
-                    fontSize: 15,
+                    fontSize: 14,
                     fontWeight: FontWeight.bold,
                     color: Colors.black87,
-                    height: 1.2,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  "${"quantity".tr(context)}: ${item.quantity}",
-                  style: GoogleFonts.cairo(
-                    fontSize: 13,
-                    color: Colors.grey[700],
+                    height: 1.3,
                   ),
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  "${"unit_price".tr(context)}: ${formatPrice(context, item.unitPrice)}",
+                  // "2 × 1,500 ل.س": quantity and the price of one piece.
+                  '${item.quantity} × ${formatPrice(context, item.unitPrice)}',
                   style: GoogleFonts.cairo(
-                    fontSize: 13,
-                    color: Colors.grey[700],
+                    fontSize: 12,
+                    color: AppColors.textColor,
                   ),
                 ),
               ],
             ),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: 10),
           Text(
             formatPrice(context, item.lineTotal ?? item.unitPrice),
             style: GoogleFonts.cairo(
-              fontSize: 16,
+              fontSize: 15,
               fontWeight: FontWeight.bold,
-              color: AppColors.primaryColors,
+              color: AppColors.primaryTwoColors,
             ),
           ),
         ],

@@ -76,6 +76,9 @@ class _CourseDetailsScreenState extends State<CourseDetailsScreen> {
             );
           } else if (state is CourseDetailsActionError) {
             showErrorMessage(context, state.errorMsg.tr(context));
+          } else if (state is CourseDetailsError && state.isGone) {
+            showErrorMessage(context, "item_no_longer_available".tr(context));
+            Navigator.pop(context);
           }
         },
         builder: (context, state) {
@@ -219,6 +222,8 @@ class _CourseDetailsScreenState extends State<CourseDetailsScreen> {
       isUnlocked: course.isUnlocked,
       topicImageUrl: course.topic?.imageUrl ?? '',
       topicColor: course.topic?.displayColor,
+      courseTitle: course.title ?? '',
+      courseTitleAr: course.titleAr ?? '',
       onProgressChanged: () =>
           context.read<CourseDetailsCubit>().getCourseDetails(courseId),
     );
@@ -344,6 +349,8 @@ class _CourseDetailsScreenState extends State<CourseDetailsScreen> {
             initialIndex: firstUnwatched == -1 ? 0 : firstUnwatched,
             topicImageUrl: course.topic?.imageUrl ?? '',
             topicColor: course.topic?.displayColor,
+            courseTitle: course.title ?? '',
+            courseTitleAr: course.titleAr ?? '',
           ),
         ),
       ),

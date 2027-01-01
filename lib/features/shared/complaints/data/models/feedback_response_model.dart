@@ -6,6 +6,12 @@ class FeedbackResponseModel {
   final String? createdAt;
   final String? updatedAt;
   final String message;
+  final String? category;
+
+  /// The administrator's answer; it also arrives as a `feedback_reply`
+  /// notification.
+  final String? reply;
+  final String? repliedAt;
 
   const FeedbackResponseModel({
     this.id,
@@ -15,6 +21,9 @@ class FeedbackResponseModel {
     this.createdAt,
     this.updatedAt,
     required this.message,
+    this.category,
+    this.reply,
+    this.repliedAt,
   });
 
   factory FeedbackResponseModel.fromJson(Map<String, dynamic> json) {
@@ -31,6 +40,9 @@ class FeedbackResponseModel {
       createdAt: feedbackData['created_at']?.toString(),
       updatedAt: feedbackData['updated_at']?.toString(),
       message: json['message']?.toString() ?? '',
+      category: feedbackData['category']?.toString(),
+      reply: feedbackData['reply']?.toString(),
+      repliedAt: feedbackData['replied_at']?.toString(),
     );
   }
 

@@ -7,7 +7,26 @@ import '../utils/styles.dart';
 
 /// Asks whether to leave the app. Resolves to `true` only when the user
 /// chooses to exit; dismissing or staying gives `false`.
-Future<bool> showExitAppDialog(BuildContext context) async {
+Future<bool> showExitAppDialog(BuildContext context) => showConfirmDialog(
+  context,
+  title: 'exit_app_title'.tr(context),
+  message: 'exit_app_message'.tr(context),
+  confirmLabel: 'exit_app'.tr(context),
+  cancelLabel: 'stay'.tr(context),
+  icon: Icons.exit_to_app_rounded,
+);
+
+/// A yes/no question in the app's dialog style. Resolves to `true` only when
+/// the user confirms; cancelling (the dialog cannot be dismissed by tapping
+/// outside) gives `false`.
+Future<bool> showConfirmDialog(
+  BuildContext context, {
+  required String title,
+  required String message,
+  required String confirmLabel,
+  required String cancelLabel,
+  IconData icon = Icons.help_outline_rounded,
+}) async {
   // A button's textStyle replaces the theme's instead of merging with it, so the
   // font has to be named here or the buttons fall back to the phone's own.
   final buttonTextStyle = GoogleFonts.cairo(
@@ -35,16 +54,12 @@ Future<bool> showExitAppDialog(BuildContext context) async {
                 color: AppColors.primaryColors.withValues(alpha: 0.16),
                 shape: BoxShape.circle,
               ),
-              child: const Icon(
-                Icons.exit_to_app_rounded,
-                color: AppColors.primaryTwoColors,
-                size: 20,
-              ),
+              child: Icon(icon, color: AppColors.primaryTwoColors, size: 20),
             ),
             const SizedBox(width: 10),
             Expanded(
               child: Text(
-                'exit_app_title'.tr(dialogContext),
+                title,
                 style: GoogleFonts.cairo(
                   fontSize: 18,
                   color: AppColors.primaryTwoColors,
@@ -55,7 +70,7 @@ Future<bool> showExitAppDialog(BuildContext context) async {
           ],
         ),
         content: Text(
-          'exit_app_message'.tr(dialogContext),
+          message,
           style: Styles.textStyle15.copyWith(color: AppColors.lightTextColor),
         ),
         actions: [
@@ -65,7 +80,7 @@ Future<bool> showExitAppDialog(BuildContext context) async {
               foregroundColor: AppColors.baseShimmerColor,
               textStyle: buttonTextStyle,
             ),
-            child: Text('stay'.tr(dialogContext)),
+            child: Text(cancelLabel),
           ),
           ElevatedButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
@@ -78,7 +93,7 @@ Future<bool> showExitAppDialog(BuildContext context) async {
               ),
               textStyle: buttonTextStyle,
             ),
-            child: Text('exit_app'.tr(dialogContext)),
+            child: Text(confirmLabel),
           ),
         ],
       );

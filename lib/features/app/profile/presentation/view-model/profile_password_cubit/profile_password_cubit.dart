@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../../../core/errors/failuer.dart';
 import '../../../data/models/profile_password_update_response_model.dart';
 import '../../../data/repos/profile_password_repo.dart';
 import '../../../../../../core/utils/safe_emit.dart';
@@ -18,7 +19,7 @@ class ProfilePasswordCubit extends Cubit<ProfilePasswordState>
     emit(ProfilePasswordLoading());
     final result = await _profilePasswordRepo.requestPasswordUpdateCode();
     result.fold(
-      (failure) => emit(ProfilePasswordError(errorMsg: failure.message)),
+      (failure) => emit(ProfilePasswordError.from(failure)),
       (message) => emit(ProfilePasswordCodeSent(message: message)),
     );
   }
@@ -27,7 +28,7 @@ class ProfilePasswordCubit extends Cubit<ProfilePasswordState>
     emit(ProfilePasswordResendLoading());
     final result = await _profilePasswordRepo.requestPasswordUpdateCode();
     result.fold(
-      (failure) => emit(ProfilePasswordError(errorMsg: failure.message)),
+      (failure) => emit(ProfilePasswordError.from(failure)),
       (message) => emit(ProfilePasswordCodeResent(message: message)),
     );
   }
@@ -44,7 +45,7 @@ class ProfilePasswordCubit extends Cubit<ProfilePasswordState>
       passwordConfirmation: passwordConfirmation,
     );
     result.fold(
-      (failure) => emit(ProfilePasswordError(errorMsg: failure.message)),
+      (failure) => emit(ProfilePasswordError.from(failure)),
       (response) => emit(ProfilePasswordUpdateSuccess(response: response)),
     );
   }

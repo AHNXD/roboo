@@ -19,6 +19,17 @@ final class QuizEmpty extends QuizState {
   const QuizEmpty();
 }
 
+/// Loaded and not started: the "ready?" page. The countdown starts only when
+/// the student confirms.
+final class QuizReady extends QuizState {
+  final QuizModel quiz;
+
+  const QuizReady({required this.quiz});
+
+  @override
+  List<Object?> get props => [quiz.id];
+}
+
 final class QuizQuestionLoaded extends QuizState {
   final QuestionModel question;
   final int questionIndex;
@@ -90,10 +101,13 @@ final class QuizCompleted extends QuizState {
 final class QuizError extends QuizState {
   final String errorMsg;
 
-  const QuizError({required this.errorMsg});
+  /// `404`: the quiz was deleted or hidden. The screen says so and leaves.
+  final bool isGone;
+
+  const QuizError({required this.errorMsg, this.isGone = false});
 
   @override
-  List<Object?> get props => [errorMsg];
+  List<Object?> get props => [errorMsg, isGone];
 }
 
 /// The countdown ran out before a single answer was given. There is nothing to

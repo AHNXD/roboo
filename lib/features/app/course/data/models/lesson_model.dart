@@ -1,4 +1,5 @@
 import 'course_quiz_model.dart';
+import 'lesson_download_option.dart';
 
 class LessonModel {
   final int? id;
@@ -30,6 +31,10 @@ class LessonModel {
   /// Only some lessons have one.
   final CourseQuizModel? quiz;
 
+  /// The qualities this lesson can be saved in for watching offline, lowest
+  /// first. Empty when it may not be saved.
+  final List<LessonDownloadOption> downloadOptions;
+
   const LessonModel({
     this.id,
     this.courseId,
@@ -47,6 +52,7 @@ class LessonModel {
     required this.isLocked,
     required this.isWatched,
     this.quiz,
+    this.downloadOptions = const [],
   });
 
   factory LessonModel.fromJson(Map<String, dynamic> json) {
@@ -69,6 +75,7 @@ class LessonModel {
       quiz: json['quiz'] is Map<String, dynamic>
           ? CourseQuizModel.fromJson(json['quiz'] as Map<String, dynamic>)
           : null,
+      downloadOptions: LessonDownloadOption.listFrom(json['download_options']),
     );
   }
 

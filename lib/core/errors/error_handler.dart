@@ -17,6 +17,7 @@ class ErrorHandler {
   static const String internalServerError = "internalServerError";
   static const String validationError = "validationError";
   static const String errorTryAgain = "error_tryAgain";
+  static const String tooManyRequests = "too_many_requests";
 
   static String defaultMessage() => errorTryAgain;
 
@@ -64,10 +65,11 @@ class ErrorHandler {
       case 401:
         return UnauthorizedFailure(_messageFrom(data, errorTryAgain));
       case 400:
-      case 403:
         return ServerFailure(_messageFrom(data, errorTryAgain));
+      case 403:
+        return _forbidden(data);
       case 404:
-        return ServerFailure(notFound);
+        return NotFoundFailure(notFound);
       // The correct answer to an over-sized upload. Worth naming rather than
       // falling through to a generic server error, so the user is told the file
       // is too big instead of being left to guess.
@@ -75,13 +77,72 @@ class ErrorHandler {
         return ServerFailure(payloadTooLarge);
       case 422:
         return ValidationFailure(_handleValidationErrors(data));
+      case 429:
+        return RateLimitedFailure(
+          _rateLimitMessage(data),
+          retryAfter: retryAfterOf(response.headers),
+        );
       case 500:
         return ServerFailure(_messageFrom(data, internalServerError));
       case 503:
+        if (isMaintenance(data)) return maintenanceFrom(data);
         return ServerFailure(_messageFrom(data, serverError));
       default:
         return ServerFailure(serverError);
     }
+  }
+
+  /// 403 carries a message key; some of them need more than a message.
+  static Failure _forbidden(dynamic data) {
+    final message = _messageFrom(data, errorTryAgain);
+    switch (message) {
+      case DeviceMismatchFailure.messageKey:
+        return const DeviceMismatchFailure();
+      case AppUpdateRequiredFailure.messageKey:
+        return const AppUpdateRequiredFailure();
+      case ProfileIncompleteFailure.messageKey:
+        return ProfileIncompleteFailure(missingFieldsOf(data));
+      case DownloadNotAllowedFailure.messageKey:
+        return const DownloadNotAllowedFailure();
+    }
+    return ServerFailure(message);
+  }
+
+  /// `data.missing_fields` of a `403 profile.incomplete`.
+  static List<String> missingFieldsOf(dynamic data) {
+    if (data is! Map) return const [];
+    final inner = data['data'];
+    final fields = inner is Map ? inner['missing_fields'] : null;
+    if (fields is! List) return const [];
+    return fields.map((field) => field.toString()).toList();
+  }
+
+  static bool isMaintenance(dynamic data) =>
+      data is Map && data['message'] == MaintenanceFailure.messageKey;
+
+  static MaintenanceFailure maintenanceFrom(dynamic data) {
+    final inner = data is Map ? data['data'] : null;
+    String text(String key) =>
+        inner is Map ? (inner[key]?.toString().trim() ?? '') : '';
+    return MaintenanceFailure(
+      messageEn: text('message'),
+      messageAr: text('message_ar'),
+    );
+  }
+
+  /// The server's own key when it is one the app translates
+  /// (`auth.too_many_attempts`); otherwise a generic "too many tries".
+  static String _rateLimitMessage(dynamic data) {
+    final message = _messageFrom(data, tooManyRequests);
+    return message.startsWith('auth.') ? message : tooManyRequests;
+  }
+
+  /// `Retry-After` in seconds (the API never sends the HTTP-date form).
+  static Duration? retryAfterOf(Headers headers) {
+    final value = headers.value('retry-after');
+    final seconds = int.tryParse(value?.trim() ?? '');
+    if (seconds == null || seconds < 0) return null;
+    return Duration(seconds: seconds);
   }
 
   /// The API envelope's `message`, or [fallback] when the body is not the

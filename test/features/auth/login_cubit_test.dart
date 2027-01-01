@@ -42,4 +42,12 @@ void main() {
     final state = await _loginWith(const NetworkFailure('noInternet'));
     expect((state as LoginError).errorMsg, 'noInternet');
   });
+
+  test('an account bound to another phone offers to move it', () async {
+    final state = await _loginWith(const DeviceMismatchFailure());
+    expect(state, isA<LoginDeviceMismatch>());
+    final mismatch = state as LoginDeviceMismatch;
+    expect(mismatch.email, 'a@b.c');
+    expect(mismatch.password, 'x');
+  });
 }

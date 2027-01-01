@@ -61,7 +61,8 @@ class FullScreenVideoPlayer extends StatelessWidget {
                 ),
               ),
       ),
-      body: Center(
+      // Keeps the player's bottom row clear of the system's gesture bar.
+      body: SafeArea(
         child: AppVideoPlayer(url: url, thumbnailUrl: thumbnailUrl),
       ),
     );

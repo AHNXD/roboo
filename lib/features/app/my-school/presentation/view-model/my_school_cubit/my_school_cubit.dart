@@ -37,15 +37,56 @@ class MySchoolCubit extends Cubit<MySchoolState> with SafeEmit<MySchoolState> {
 
     if (enrollment == null) return;
 
-    if (!enrollment.isEnrolled) {
-      // That homework request was made while the student had no section, so it
-      // came back empty. Drop it: redeeming a code must re-fetch.
+    if (!enrollment.isEnrolled || enrollment.isPaused) {
+      // That homework request was made while the student had no (working)
+      // section, so it came back empty. Drop it: redeeming must re-fetch.
       _pendingHomework = null;
-      safeEmit(const MySchoolNotEnrolled());
+      _showPlacement(enrollment);
       return;
     }
 
     await _loadHomework(enrollment);
+  }
+
+  /// The app came back to the foreground. A teacher may have removed the
+  /// student or an administrator paused or deleted the school meanwhile, so
+  /// the placement is read again — without a loading screen, and keeping
+  /// what is shown when the check fails (offline).
+  Future<void> refreshOnResume() async {
+    if (state is MySchoolLoading || state is MySchoolRedeeming) return;
+
+    final result = await _enrollmentRepo.getEnrollment();
+    final enrollment = result.fold((_) => null, (enrollment) => enrollment);
+    if (enrollment == null) return;
+
+    if (!enrollment.isEnrolled || enrollment.isPaused) {
+      _enrollment = null;
+      _homework = const [];
+      _showPlacement(enrollment);
+      return;
+    }
+
+    final homework = await _homeworkRepo.getHomework();
+    homework.fold((_) {}, (page) {
+      _enrollment = enrollment;
+      _homework = page.items;
+      _pagination = page.pagination;
+      safeEmit(
+        MySchoolLoaded(
+          enrollment: enrollment,
+          homework: _homework,
+          hasMore: page.hasMore,
+        ),
+      );
+    });
+  }
+
+  void _showPlacement(EnrollmentModel enrollment) {
+    safeEmit(
+      enrollment.isEnrolled
+          ? MySchoolPaused(enrollment: enrollment)
+          : const MySchoolNotEnrolled(),
+    );
   }
 
   /// Joins a section with a teacher-issued coupon. A used or unknown code comes
@@ -64,6 +105,10 @@ class MySchoolCubit extends Cubit<MySchoolState> with SafeEmit<MySchoolState> {
       },
       (enrollment) async {
         safeEmit(const MySchoolRedeemSuccess());
+        if (enrollment.isPaused) {
+          _showPlacement(enrollment);
+          return;
+        }
         await _loadHomework(enrollment);
       },
     );

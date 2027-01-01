@@ -15,6 +15,10 @@ class ResetPasswordRepoImpl implements ResetPasswordRepo {
 
   ResetPasswordRepoImpl(this._apiServices, this._session);
 
+  /// The message of the [DeviceMismatchFailure] a reset answers with
+  /// `data.device_blocked`: the new password works, on the other phone.
+  static const String passwordChangedKey = 'reset_password_device_blocked';
+
   @override
   Future<Either<Failure, String>> requestPasswordReset({
     required String email,
@@ -59,6 +63,12 @@ class ResetPasswordRepoImpl implements ResetPasswordRepo {
 
       if (resp.statusCode == 200 && resp.data["success"] == true) {
         final resetResponse = LoginResponseModel.fromJson(resp.data);
+
+        // The password did change, but the account is bound to another phone,
+        // so there is no token to sign in with here.
+        if (resetResponse.deviceBlocked != null) {
+          return left(const DeviceMismatchFailure(passwordChangedKey));
+        }
 
         if (resetResponse.token.isEmpty) {
           return left(ServerFailure(ErrorHandler.defaultMessage()));

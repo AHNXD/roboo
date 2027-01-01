@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../../core/errors/failuer.dart';
 import '../../../data/models/login_response_model.dart';
 import '../../../data/repos/reset_password_repo/reset_password_repo.dart';
 import '../../../../../core/utils/safe_emit.dart';
@@ -16,7 +17,7 @@ class ResetPasswordCubit extends Cubit<ResetPasswordState>
     emit(ResetPasswordLoading());
     final result = await _resetPasswordRepo.requestPasswordReset(email: email);
     result.fold(
-      (failure) => emit(ResetPasswordError(errorMsg: failure.message)),
+      (failure) => emit(ResetPasswordError.from(failure)),
       (message) => emit(PasswordResetCodeSent(message: message)),
     );
   }
@@ -35,7 +36,14 @@ class ResetPasswordCubit extends Cubit<ResetPasswordState>
       passwordConfirmation: passwordConfirmation,
     );
     result.fold(
-      (failure) => emit(ResetPasswordError(errorMsg: failure.message)),
+      (failure) => emit(
+        failure is DeviceMismatchFailure
+            ? ResetPasswordDeviceBlocked(
+                passwordChanged:
+                    failure.message != DeviceMismatchFailure.messageKey,
+              )
+            : ResetPasswordError.from(failure),
+      ),
       (loginResponse) =>
           emit(ResetPasswordSuccess(loginResponse: loginResponse)),
     );
@@ -45,7 +53,7 @@ class ResetPasswordCubit extends Cubit<ResetPasswordState>
     emit(ResetPasswordResendLoading());
     final result = await _resetPasswordRepo.requestPasswordReset(email: email);
     result.fold(
-      (failure) => emit(ResetPasswordError(errorMsg: failure.message)),
+      (failure) => emit(ResetPasswordError.from(failure)),
       (message) => emit(ResendCodeSuccess(message: message)),
     );
   }

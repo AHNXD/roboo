@@ -1,5 +1,6 @@
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+
+import 'cached_image.dart';
 
 /// The little icon on a filter chip.
 ///
@@ -29,15 +30,15 @@ class FilterChipIcon extends StatelessWidget {
     if (path == null || path.isEmpty) return const SizedBox.shrink();
 
     if (_isNetwork) {
-      return CachedNetworkImage(
-        imageUrl: path,
+      return CachedImage(
+        url: path,
         width: size,
         height: size,
         fit: BoxFit.contain,
         // No spinner: a chip is small enough that a flash of empty space reads
         // better than a loading indicator inside it.
-        placeholder: (_, _) => SizedBox(width: size, height: size),
-        errorWidget: (_, _, _) => const SizedBox.shrink(),
+        placeholder: (_) => SizedBox(width: size, height: size),
+        error: (_) => const SizedBox.shrink(),
       );
     }
 

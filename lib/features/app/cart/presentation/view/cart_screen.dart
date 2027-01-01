@@ -45,13 +45,20 @@ class _CartScreenState extends State<CartScreen> {
           final isCheckoutLoading = state is CartCheckoutLoading;
 
           return Scaffold(
-            bottomNavigationBar: CartBottomBar(
-              totalPrice: formatPrice(context, state.cart.subtotal),
-              isLoading: isCheckoutLoading,
-              onConfirm: isCheckoutLoading
-                  ? () {}
-                  : context.read<CartCubit>().checkout,
-            ),
+            // Nothing to confirm in an empty cart.
+            bottomNavigationBar: state.items.isEmpty
+                ? null
+                : CartBottomBar(
+                    totalPrice: formatPrice(context, state.cart.subtotal),
+                    itemCount: state.items.fold(
+                      0,
+                      (total, item) => total + item.quantity,
+                    ),
+                    isLoading: isCheckoutLoading,
+                    onConfirm: isCheckoutLoading
+                        ? () {}
+                        : context.read<CartCubit>().checkout,
+                  ),
             backgroundColor: Colors.white,
             appBar: CustomAppbar(
               title: "cart_title".tr(context),
@@ -89,7 +96,7 @@ class _CartScreenState extends State<CartScreen> {
       child: ListView.separated(
         padding: const EdgeInsets.all(20),
         itemCount: state.items.length,
-        separatorBuilder: (c, i) => const SizedBox(height: 16),
+        separatorBuilder: (c, i) => const SizedBox(height: 14),
         itemBuilder: (context, index) {
           final item = state.items[index];
           final isItemLoading =

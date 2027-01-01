@@ -41,6 +41,18 @@ class NotificationModel {
 
   bool get isCourseNotification => type == 'new_course' && courseId != null;
 
+  /// When it was sent, in the phone's time zone.
+  DateTime? get localCreatedAt => DateTime.tryParse(createdAt ?? '')?.toLocal();
+
+  /// `14:05`, for a list already grouped by day.
+  String get displayTime {
+    final date = localCreatedAt;
+    if (date == null) return '';
+    final hour = date.hour.toString().padLeft(2, '0');
+    final minute = date.minute.toString().padLeft(2, '0');
+    return '$hour:$minute';
+  }
+
   String get displayDate {
     final date = DateTime.tryParse(createdAt ?? '');
     if (date == null) return '';

@@ -12,6 +12,17 @@ class LegalHtmlContentWidget extends StatelessWidget {
     required this.updatedAtLabel,
   });
 
+  /// The day of `updated_at` (`2026-12-27T22:14:05Z` → `2026/12/27`), or the
+  /// text as sent when it is not a timestamp.
+  static String displayDate(String raw) {
+    final parsed = DateTime.tryParse(raw.trim());
+    if (parsed == null) return raw.trim();
+    final local = parsed.toLocal();
+    final month = local.month.toString().padLeft(2, '0');
+    final day = local.day.toString().padLeft(2, '0');
+    return '${local.year}/$month/$day';
+  }
+
   @override
   Widget build(BuildContext context) {
     final paragraphs = _htmlToParagraphs(html);
@@ -20,6 +31,17 @@ class LegalHtmlContentWidget extends StatelessWidget {
       physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
       children: [
+        // Above the text: the backend removed the typed date line from it.
+        if (updatedAt?.trim().isNotEmpty == true) ...[
+          Text(
+            '$updatedAtLabel ${displayDate(updatedAt!)}',
+            style: const TextStyle(
+              fontStyle: FontStyle.italic,
+              color: Colors.black45,
+            ),
+          ),
+          const Divider(height: 32, color: Colors.grey),
+        ],
         ...paragraphs.map(
           (paragraph) => Padding(
             padding: const EdgeInsets.only(bottom: 12),
@@ -33,16 +55,6 @@ class LegalHtmlContentWidget extends StatelessWidget {
             ),
           ),
         ),
-        if (updatedAt?.trim().isNotEmpty == true) ...[
-          const Divider(height: 40, color: Colors.grey),
-          Text(
-            '$updatedAtLabel ${updatedAt!}',
-            style: const TextStyle(
-              fontStyle: FontStyle.italic,
-              color: Colors.black45,
-            ),
-          ),
-        ],
       ],
     );
   }

@@ -2,6 +2,7 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../../../core/errors/error_handler.dart';
+import '../../../../../../core/errors/failuer.dart';
 import '../../../../../../core/utils/device_id_provider.dart';
 import '../../../data/models/course_details_model.dart';
 import '../../../data/repos/course_repo.dart';
@@ -28,7 +29,12 @@ class CourseDetailsCubit extends Cubit<CourseDetailsState>
 
     final result = await _courseRepo.getCourseDetails(courseId: courseId);
     result.fold(
-      (failure) => safeEmit(CourseDetailsError(errorMsg: failure.message)),
+      (failure) => safeEmit(
+        CourseDetailsError(
+          errorMsg: failure.message,
+          isGone: failure is NotFoundFailure,
+        ),
+      ),
       (course) => safeEmit(CourseDetailsLoaded(course: course)),
     );
   }

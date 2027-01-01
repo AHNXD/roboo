@@ -1,4 +1,10 @@
+import '../../../../../core/models/question_media_model.dart';
 import 'enrollment_model.dart' show localizedInt, localizedText;
+
+/// How one question is answered. Only question-by-question homework
+/// (`per_question: true`) sends `answer_type`; otherwise a question with
+/// options is multiple choice and one without is written.
+enum HomeworkAnswerType { mcq, text, image, video }
 
 class HomeworkQuestionModel {
   final int? id;
@@ -8,6 +14,12 @@ class HomeworkQuestionModel {
   final int? score;
   final List<HomeworkOptionModel> options;
 
+  /// `answer_type` as sent; null outside question-by-question homework.
+  final HomeworkAnswerType? declaredAnswerType;
+
+  /// A picture or video shown above the answers, or null.
+  final QuestionMediaModel? media;
+
   const HomeworkQuestionModel({
     this.id,
     this.question,
@@ -15,7 +27,23 @@ class HomeworkQuestionModel {
     this.order,
     this.score,
     required this.options,
+    this.declaredAnswerType,
+    this.media,
   });
+
+  /// What the student has to give for this question.
+  HomeworkAnswerType get answerType =>
+      declaredAnswerType ??
+      (options.isNotEmpty ? HomeworkAnswerType.mcq : HomeworkAnswerType.text);
+
+  static HomeworkAnswerType? _answerType(dynamic value) =>
+      switch (value?.toString().toLowerCase()) {
+        'mcq' => HomeworkAnswerType.mcq,
+        'text' => HomeworkAnswerType.text,
+        'image' => HomeworkAnswerType.image,
+        'video' => HomeworkAnswerType.video,
+        _ => null,
+      };
 
   factory HomeworkQuestionModel.fromJson(Map<String, dynamic> json) {
     final options = json['options'];
@@ -32,6 +60,8 @@ class HomeworkQuestionModel {
                 .map(HomeworkOptionModel.fromJson)
                 .toList()
           : const [],
+      declaredAnswerType: _answerType(json['answer_type']),
+      media: QuestionMediaModel.tryParse(json['media']),
     );
   }
 

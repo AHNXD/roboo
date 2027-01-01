@@ -19,6 +19,10 @@ class LoginCubit extends Cubit<LoginState> with SafeEmit<LoginState> {
     final resp = await _loginRepo.login(email: email, password: password);
     resp.fold(
       (failure) {
+        if (failure is DeviceMismatchFailure) {
+          emit(LoginDeviceMismatch(email: email, password: password));
+          return;
+        }
         // The API answers wrong credentials with 401 and a message that must
         // not reveal whether the email exists; show one fixed sentence.
         emit(
@@ -60,17 +64,22 @@ class LoginCubit extends Cubit<LoginState> with SafeEmit<LoginState> {
         return;
       case GoogleAuthSuccess(:final idToken):
         final resp = await _loginRepo.loginWithGoogle(idToken: idToken);
-        resp.fold((failure) => emit(LoginError(errorMsg: failure.message)), (
-          loginResponse,
-        ) {
-          if (loginResponse.mustVerify) {
-            final verifiedEmail = loginResponse.user.email;
-            emit(LoginNeedsVerification(email: verifiedEmail ?? ''));
-            return;
-          }
+        resp.fold(
+          (failure) => emit(
+            failure is DeviceMismatchFailure
+                ? const LoginDeviceMismatch()
+                : LoginError(errorMsg: failure.message),
+          ),
+          (loginResponse) {
+            if (loginResponse.mustVerify) {
+              final verifiedEmail = loginResponse.user.email;
+              emit(LoginNeedsVerification(email: verifiedEmail ?? ''));
+              return;
+            }
 
-          emit(LoginSuccess(loginResponse: loginResponse));
-        });
+            emit(LoginSuccess(loginResponse: loginResponse));
+          },
+        );
     }
   }
 }

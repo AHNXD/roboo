@@ -10,6 +10,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'core/device/device_identity.dart';
 import 'core/locale/locale_cubit.dart';
 import 'core/session/session_store.dart';
 import 'core/notification_services/notification.dart';
@@ -19,6 +20,7 @@ import 'core/utils/cache_helper.dart';
 import 'core/utils/colors.dart';
 import 'core/utils/constats.dart';
 import 'core/utils/functions.dart';
+import 'core/utils/image_cache.dart';
 import 'core/utils/routs.dart';
 import 'core/utils/services_locater.dart';
 import 'core/utils/styles.dart';
@@ -27,13 +29,16 @@ import 'features/shared/splash/presentation/view/splash_screen.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  setUpImageCache();
   await CacheHelper.init();
   setupLocatorServices();
   await getit<SessionStore>().load();
+  // Every request carries this id, so it is read before the first one.
+  await getit<DeviceIdentity>().load();
   LicenseRegistry.addLicense(_fontLicenses);
   unawaited(enableScreenshot());
-  // Contact details are only needed once a screen with a WhatsApp or social
-  // button is built, so this must not hold up the first frame.
+  // Contact details and the maintenance switch. Not awaited: a maintenance
+  // answer opens its page through AppGate whenever it lands.
   unawaited(getit<AppSettingsHolder>().load());
   await _initFirebase();
   runApp(const Roboo());
@@ -81,6 +86,7 @@ class Roboo extends StatelessWidget {
         builder: (context, state) {
           return MaterialApp(
             navigatorKey: navigatorKey,
+            navigatorObservers: [videoRouteObserver],
             locale: state.locale,
             supportedLocales: const [Locale("en"), Locale("ar")],
             localizationsDelegates: const [
@@ -136,7 +142,17 @@ class Roboo extends StatelessWidget {
                     await SystemNavigator.pop();
                   }
                 },
-                child: child ?? const SizedBox.shrink(),
+                // The default for pages without an app bar. Without it they kept
+                // the white icons of a dark page (video, image viewer) that was
+                // open before, white on white.
+                child: AnnotatedRegion<SystemUiOverlayStyle>(
+                  value: const SystemUiOverlayStyle(
+                    statusBarColor: Colors.transparent,
+                    statusBarIconBrightness: Brightness.dark,
+                    statusBarBrightness: Brightness.light,
+                  ),
+                  child: child ?? const SizedBox.shrink(),
+                ),
               );
             },
           );

@@ -18,10 +18,18 @@ final class RegisterResendLoading extends RegisterState {}
 final class RegisterError extends RegisterState {
   final String errorMsg;
 
-  const RegisterError({required this.errorMsg});
+  /// The wait a `429` asked for, if any.
+  final Duration? retryAfter;
+
+  const RegisterError({required this.errorMsg, this.retryAfter});
+
+  factory RegisterError.from(Failure failure) => RegisterError(
+    errorMsg: failure.message,
+    retryAfter: failure is RateLimitedFailure ? failure.retryAfter : null,
+  );
 
   @override
-  List<Object> get props => [errorMsg];
+  List<Object> get props => [errorMsg, ?retryAfter];
 }
 
 final class RegisterSuccess extends RegisterState {

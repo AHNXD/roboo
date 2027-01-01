@@ -1,8 +1,23 @@
+import 'pending_profile_change_model.dart';
+
 class ProfileModel {
   final String message;
   final ProfileUserModel user;
 
-  const ProfileModel({required this.message, required this.user});
+  /// A change waiting for approval, or null.
+  final PendingProfileChangeModel? pendingChange;
+
+  const ProfileModel({
+    required this.message,
+    required this.user,
+    this.pendingChange,
+  });
+
+  /// `auth/profile` answered "saved as a request": the user keeps the old
+  /// values until an administrator decides.
+  static const String changeRequestedKey = 'profile.change_requested';
+
+  bool get isChangeRequested => message == changeRequestedKey;
 
   factory ProfileModel.fromJson(Map<String, dynamic> json) {
     final data = json['data'] is Map<String, dynamic>
@@ -15,6 +30,7 @@ class ProfileModel {
     return ProfileModel(
       message: json['message']?.toString() ?? '',
       user: ProfileUserModel.fromJson(userJson),
+      pendingChange: PendingProfileChangeModel.tryParse(data['pending_change']),
     );
   }
 }
@@ -38,6 +54,10 @@ class ProfileUserModel {
   final String? createdAt;
   final String? updatedAt;
 
+  /// See `LoginUserModel.profileComplete`.
+  final bool profileComplete;
+  final List<String> missingFields;
+
   const ProfileUserModel({
     this.id,
     this.name,
@@ -56,6 +76,8 @@ class ProfileUserModel {
     this.image,
     this.createdAt,
     this.updatedAt,
+    this.profileComplete = true,
+    this.missingFields = const [],
   });
 
   factory ProfileUserModel.fromJson(Map<String, dynamic> json) {
@@ -77,6 +99,8 @@ class ProfileUserModel {
       image: json['image']?.toString(),
       createdAt: json['created_at']?.toString(),
       updatedAt: json['updated_at']?.toString(),
+      profileComplete: _boolFromJson(json['profile_complete'], fallback: true),
+      missingFields: _stringListFromJson(json['missing_fields']),
     );
   }
 
@@ -98,6 +122,8 @@ class ProfileUserModel {
       'image': image,
       'created_at': createdAt,
       'updated_at': updatedAt,
+      'profile_complete': profileComplete,
+      'missing_fields': missingFields,
     };
   }
 
@@ -120,7 +146,17 @@ class ProfileUserModel {
       image: image ?? fallback.image,
       createdAt: createdAt ?? fallback.createdAt,
       updatedAt: updatedAt ?? fallback.updatedAt,
+      // Always the fresh answer's: the cached value may be out of date.
+      profileComplete: profileComplete,
+      missingFields: missingFields,
     );
+  }
+
+  static bool _boolFromJson(dynamic value, {required bool fallback}) {
+    if (value == null) return fallback;
+    if (value is bool) return value;
+    if (value is num) return value != 0;
+    return value.toString() == 'true' || value.toString() == '1';
   }
 
   static int? _intFromJson(dynamic value) {

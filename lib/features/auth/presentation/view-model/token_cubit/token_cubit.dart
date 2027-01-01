@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../../core/errors/failuer.dart';
 import '../../../../../core/session/session_store.dart';
 import '../../../../../core/utils/safe_emit.dart';
+import '../../../data/models/login_response_model.dart';
 import '../../../data/repos/token_repo/token_repo.dart';
 
 part 'token_state.dart';
@@ -37,6 +38,13 @@ class TokenCubit extends Cubit<TokenState> with SafeEmit<TokenState> {
       return;
     }
 
-    emit(IsVaildToken());
+    if (failure is MaintenanceFailure ||
+        failure is DeviceMismatchFailure ||
+        failure is AppUpdateRequiredFailure) {
+      emit(TokenBlocked());
+      return;
+    }
+
+    emit(IsVaildToken(user: result.fold((_) => null, (user) => user)));
   }
 }

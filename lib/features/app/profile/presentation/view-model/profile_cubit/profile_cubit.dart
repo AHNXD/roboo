@@ -49,4 +49,22 @@ class ProfileCubit extends Cubit<ProfileState> with SafeEmit<ProfileState> {
       (profile) => emit(ProfileUpdateSuccess(profile: profile)),
     );
   }
+
+  /// Saves the details the backend reported missing.
+  Future<void> completeProfile({
+    String? name,
+    String? birthdate,
+    String? gender,
+  }) async {
+    emit(ProfileSubmitting());
+    final result = await _profileRepo.completeProfile(
+      name: name,
+      birthdate: birthdate,
+      gender: gender,
+    );
+    result.fold(
+      (failure) => emit(ProfileError(errorMsg: failure.message)),
+      (profile) => emit(ProfileUpdateSuccess(profile: profile)),
+    );
+  }
 }

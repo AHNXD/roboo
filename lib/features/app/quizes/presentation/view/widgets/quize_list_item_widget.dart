@@ -28,6 +28,9 @@ class QuizListItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
+      // The whole row is the target, not just the icon and the text in it:
+      // a tap on the gap between title and points used to do nothing.
+      behavior: HitTestBehavior.opaque,
       onTap: onTap,
       child: SizedBox(
         height: 80,

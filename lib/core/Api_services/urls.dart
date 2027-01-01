@@ -18,6 +18,10 @@ class Urls {
   static const String authResendVerification = "auth/resend-verification";
   static const String authForgotPassword = "auth/forgot-password";
   static const String authResetPassword = "auth/reset-password";
+  // "Move the account to this phone": password check e-mails a code, then the
+  // code signs the student in on this device.
+  static const String authDeviceChangeRequest = "auth/device/change-request";
+  static const String authDeviceChange = "auth/device/change";
 
   // current profile endpoints
   static const String authProfile = "auth/profile";
@@ -38,6 +42,10 @@ class Urls {
       "courses/$courseId/reserve-click";
   static String courseMarkWatched(int courseId) =>
       "courses/$courseId/mark-watched";
+
+  /// Not live yet: specified in `docs/api/offline-lessons-backend.md`. Only
+  /// called for lessons that carry `download_options`.
+  static String lessonDownload(int lessonId) => "lessons/$lessonId/download";
   static const String couponsApply = "coupons/apply";
   static const String products = "products";
   static String productDetails(int productId) => "products/$productId";

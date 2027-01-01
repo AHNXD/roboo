@@ -9,6 +9,7 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import '../utils/colors.dart';
 import '../utils/services_locater.dart';
 import 'fcm_token_sync.dart';
+import 'notification_router.dart';
 
 /// Runs in a separate isolate when a message arrives in the background. The
 /// pragma keeps release (AOT) builds from tree-shaking it away.
@@ -52,10 +53,31 @@ class FirebaseApi {
 
   final _localNotifications = FlutterLocalNotificationsPlugin();
 
+  /// A tapped push opens what its payload points at.
   void handleMessage(RemoteMessage? message) {
     if (message == null) return;
     log("Notification opened (type: ${message.data['type']})");
-    // Handle navigation or action based on message data
+    NotificationRouter.instance.openPayload(
+      message.data,
+      title: message.notification?.title,
+      body: message.notification?.body,
+    );
+  }
+
+  /// The banner shown for a push that arrived in the foreground was tapped.
+  void _onLocalNotificationTap(NotificationResponse response) {
+    final payload = response.payload;
+    if (payload == null || payload.isEmpty) return;
+    try {
+      final data = jsonDecode(payload);
+      if (data is! Map) return;
+      final map = Map<String, dynamic>.from(data);
+      final title = map.remove('_title')?.toString();
+      final body = map.remove('_body')?.toString();
+      NotificationRouter.instance.openPayload(map, title: title, body: body);
+    } catch (error) {
+      log('Unreadable notification payload: $error');
+    }
   }
 
   Future initLocalNotifications() async {
@@ -69,7 +91,10 @@ class FirebaseApi {
 
     const settings = InitializationSettings(android: android, iOS: ios);
 
-    await _localNotifications.initialize(settings);
+    await _localNotifications.initialize(
+      settings,
+      onDidReceiveNotificationResponse: _onLocalNotificationTap,
+    );
     final platform = _localNotifications
         .resolvePlatformSpecificImplementation<
           AndroidFlutterLocalNotificationsPlugin
@@ -86,6 +111,11 @@ class FirebaseApi {
       // notifications screen or the top bar fetches.
       if (getit.isRegistered<NotificationsBadgeCubit>()) {
         getit.get<NotificationsBadgeCubit>().increment();
+      }
+
+      // An administrator decided a profile change: show it without a restart.
+      if (message.data['type'] == 'profile_change') {
+        unawaited(NotificationRouter.refreshProfile());
       }
 
       final notification = message.notification;
@@ -111,7 +141,12 @@ class FirebaseApi {
               priority: Priority.high,
             ),
           ),
-          payload: jsonEncode(message.data),
+          // The title and body ride along for the feedback-reply sheet.
+          payload: jsonEncode({
+            ...message.data,
+            '_title': notification.title,
+            '_body': notification.body,
+          }),
         );
       }
     });

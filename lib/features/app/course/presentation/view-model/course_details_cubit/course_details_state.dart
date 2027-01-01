@@ -43,8 +43,11 @@ final class CourseDetailsActionError extends CourseDetailsState {
 final class CourseDetailsError extends CourseDetailsState {
   final String errorMsg;
 
-  const CourseDetailsError({required this.errorMsg});
+  /// `404`: the course was deleted or hidden. The screen says so and leaves.
+  final bool isGone;
+
+  const CourseDetailsError({required this.errorMsg, this.isGone = false});
 
   @override
-  List<Object?> get props => [errorMsg];
+  List<Object?> get props => [errorMsg, isGone];
 }

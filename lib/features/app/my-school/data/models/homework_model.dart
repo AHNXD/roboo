@@ -58,6 +58,13 @@ class HomeworkModel {
   /// whether the student already handed in.
   final HomeworkSubmissionModel? mySubmission;
 
+  /// Each question has its own `answer_type` (mcq, text, image, video), and
+  /// the answers go up as one multipart form.
+  final bool perQuestion;
+
+  /// Files the teacher attached.
+  final List<HomeworkAttachmentModel> attachments;
+
   const HomeworkModel({
     this.id,
     this.title,
@@ -75,6 +82,8 @@ class HomeworkModel {
     required this.questions,
     this.links = const [],
     this.mySubmission,
+    this.perQuestion = false,
+    this.attachments = const [],
   });
 
   factory HomeworkModel.fromJson(Map<String, dynamic> json) {
@@ -84,6 +93,7 @@ class HomeworkModel {
     final creator = json['creator'];
     final submission = json['my_submission'];
     final rawType = json['type']?.toString();
+    final attachments = json['attachments'];
 
     return HomeworkModel(
       id: localizedInt(json['id']),
@@ -129,6 +139,14 @@ class HomeworkModel {
                 .where((link) => link.url.isNotEmpty)
                 .toList()
           : const [],
+      perQuestion: json['per_question'] == true || json['per_question'] == 1,
+      attachments: attachments is List
+          ? attachments
+                .whereType<Map<String, dynamic>>()
+                .map(HomeworkAttachmentModel.fromJson)
+                .where((file) => file.url.isNotEmpty)
+                .toList()
+          : const [],
     );
   }
 
@@ -137,11 +155,35 @@ class HomeworkModel {
   /// A submission can be re-sent — verified live: posting again updates the
   /// same submission rather than being refused — so being submitted does not
   /// close the form.
-  bool get isAnswerable => switch (type) {
-    HomeworkType.mcq => questions.isNotEmpty,
-    HomeworkType.other => false,
-    _ => true,
-  };
+  bool get isAnswerable {
+    if (perQuestion) return questions.isNotEmpty;
+    return switch (type) {
+      HomeworkType.mcq => questions.isNotEmpty,
+      HomeworkType.other => false,
+      _ => true,
+    };
+  }
+
+  /// Every question is multiple choice, so it goes as ordinary MCQ JSON
+  /// (the backend asks for that even for question-by-question homework).
+  bool get isAllMcq =>
+      questions.isNotEmpty &&
+      questions.every((q) => q.answerType == HomeworkAnswerType.mcq);
+
+  /// The past `due_at` is refused (422) as well.
+  bool get isPastDue {
+    final due = DateTime.tryParse(dueAt ?? '');
+    return due != null && due.toLocal().isBefore(DateTime.now());
+  }
+
+  /// Handed in, still open (not `corrected`/`returned`) and not past due.
+  bool get canHandInAgain {
+    final submission = mySubmission;
+    return submission != null &&
+        !submission.isClosed &&
+        !isPastDue &&
+        isAnswerable;
+  }
 
   String titleFor(String languageCode) =>
       localizedText(languageCode, title, titleAr);

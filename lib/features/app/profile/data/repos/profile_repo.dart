@@ -18,6 +18,14 @@ abstract class ProfileRepo {
     String? imageName,
   });
 
+  /// Saves the details the backend reported missing (`missing_fields`). Only
+  /// the non-empty arguments are sent.
+  Future<Either<Failure, ProfileModel>> completeProfile({
+    String? name,
+    String? birthdate,
+    String? gender,
+  });
+
   /// Sends only `fcm_token`. `auth/profile` accepts a partial body, so the rest
   /// of the profile is left untouched.
   Future<Either<Failure, ProfileModel>> updateFcmToken({

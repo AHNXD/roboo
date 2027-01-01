@@ -183,7 +183,8 @@ class _ProductDetailsContentState extends State<_ProductDetailsContent> {
                             imageUrl: imageUrls.isEmpty ? '' : imageUrls[index],
                             placeholderAsset: AssetsData.legoKit,
                             width: double.infinity,
-                            fit: BoxFit.fill,
+                            // `fill` stretched square photos to the width.
+                            fit: BoxFit.contain,
                           ),
                         );
                       },

@@ -1,5 +1,8 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'exit_app_dialog.dart';
+import '../notification_services/notification_router.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:roboo/core/navigation/main_nav_cubit.dart';
@@ -11,6 +14,7 @@ import 'package:roboo/features/app/home/presentation/view/home_screen.dart';
 import 'package:roboo/features/app/news/presentation/view/news_screen.dart';
 import 'package:roboo/features/app/roboo-ai/presentation/view/roboo_ai_screen.dart';
 
+import '../../features/app/saved-lessons/presentation/view-model/saved_lessons_cubit/saved_lessons_cubit.dart';
 import '../../features/app/store/presentation/view/store_screen.dart';
 import '../utils/app_localizations.dart';
 import '../utils/colors.dart';
@@ -63,6 +67,21 @@ class _MainScreenState extends State<MainScreen> {
   final Set<int> _openedTabs = {};
 
   void _onItemTapped(int index) => _navCubit.goToIndex(index);
+
+  @override
+  void initState() {
+    super.initState();
+    // A push that launched the app opens now that the app is on screen.
+    NotificationRouter.instance.attachMain();
+    // Carries on with downloads the last run did not finish.
+    unawaited(getit.get<SavedLessonsCubit>().load());
+  }
+
+  @override
+  void dispose() {
+    NotificationRouter.instance.detachMain();
+    super.dispose();
+  }
 
   Future<void> _handleBackPressed() async {
     // An open drawer is an entry inside this route; back closes it first.

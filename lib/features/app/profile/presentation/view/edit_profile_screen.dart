@@ -19,7 +19,10 @@ import 'package:roboo/core/widgets/custome_text_field.dart';
 import 'package:roboo/core/widgets/gender_selector_row_widget.dart';
 import 'package:roboo/core/widgets/primary_button.dart';
 import 'package:roboo/core/widgets/status_display_widget.dart';
+import 'package:roboo/core/notification_services/notification_router.dart';
+import 'package:roboo/features/app/profile/data/models/pending_profile_change_model.dart';
 import 'package:roboo/features/app/profile/data/models/profile_model.dart';
+import 'package:roboo/features/app/profile/presentation/view/widgets/pending_change_banner_widget.dart';
 import 'package:roboo/features/app/profile/presentation/view-model/profile_cubit/profile_cubit.dart';
 import 'package:roboo/features/app/profile/presentation/view/widgets/editable_profile_avatar_widget.dart';
 import 'package:roboo/features/app/profile/presentation/view/widgets/heard_about_selector_widget.dart';
@@ -65,9 +68,18 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   bool get _hasChanges =>
       _loadedSnapshot != null && _currentSnapshot != _loadedSnapshot;
 
+  /// A change waiting for an administrator, shown above the form.
+  PendingProfileChangeModel? _pendingChange;
+
+  ProfileCubit? _cubit;
+
+  /// A `profile_change` notification: the change was decided, so reload.
+  void _onProfileDecided() => _cubit?.getProfile();
+
   @override
   void initState() {
     super.initState();
+    profileChangeSignal.addListener(_onProfileDecided);
     // Typing in any field is a change the button has to react to.
     for (final controller in [
       _nameController,
@@ -84,6 +96,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
   @override
   void dispose() {
+    profileChangeSignal.removeListener(_onProfileDecided);
     _nameController.dispose();
     _nameArController.dispose();
     _dateController.dispose();
@@ -110,7 +123,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   }
 
   Future<void> _pickImage() async {
-    // The backend accepts up to 10MB and downscales to 1600px at quality 82
+    // The backend accepts up to 50MB and downscales to 1600px at quality 82
     // itself, so there is no reason to ship it a heavily degraded picture.
     // Picking at the server's own target avoids a second lossy pass while
     // still keeping the upload small enough for a phone connection.
@@ -190,19 +203,26 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) => ProfileCubit(getit.get())..getProfile(),
+      create: (_) => _cubit = ProfileCubit(getit.get())..getProfile(),
       child: BlocConsumer<ProfileCubit, ProfileState>(
         listener: (context, state) {
           if (state is ProfileLoaded) {
-            setState(() => _populateForm(state.profile.user));
+            setState(() {
+              _pendingChange = state.profile.pendingChange;
+              // A reload after a decision shows the values now in force.
+              _populateForm(state.profile.user, force: _didPopulate);
+            });
           } else if (state is ProfileUpdateSuccess) {
             setState(() {
               _selectedImagePath = null;
               _selectedImageName = null;
+              _pendingChange = state.profile.pendingChange;
               _populateForm(state.profile.user, force: true);
             });
-            final message = state.profile.message.isNotEmpty
-                ? state.profile.message
+            // A change to filled-in details waits for an administrator; the
+            // old values stay until then.
+            final message = state.profile.isChangeRequested
+                ? ProfileModel.changeRequestedKey
                 : 'profile.updated';
             showSuccessMessage(context, message.tr(context));
           } else if (state is ProfileError) {
@@ -239,6 +259,10 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
+                            if (_pendingChange?.isPending == true) ...[
+                              const SizedBox(height: 16),
+                              PendingChangeBanner(change: _pendingChange!),
+                            ],
                             const SizedBox(height: 20),
                             ProfileAvatarEdit(
                               imagePath: _selectedImagePath ?? _profileImage,

@@ -20,6 +20,17 @@ final class MySchoolNotEnrolled extends MySchoolState {
   const MySchoolNotEnrolled();
 }
 
+/// Enrolled, but the school, class or section is switched off
+/// («المدرسة موقوفة مؤقتاً»). There is no homework to list meanwhile.
+final class MySchoolPaused extends MySchoolState {
+  final EnrollmentModel enrollment;
+
+  const MySchoolPaused({required this.enrollment});
+
+  @override
+  List<Object?> get props => [enrollment];
+}
+
 final class MySchoolRedeeming extends MySchoolState {
   const MySchoolRedeeming();
 }

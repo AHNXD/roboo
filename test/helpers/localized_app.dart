@@ -9,12 +9,14 @@ Future<void> pumpLocalized(
   WidgetTester tester,
   Widget home, {
   Locale locale = const Locale('en'),
+  List<NavigatorObserver> navigatorObservers = const [],
 }) async {
   // rootBundle caches each loadString future; one created under a previous
   // test's fake clock never completes under this one.
   rootBundle.clear();
   await tester.pumpWidget(
     MaterialApp(
+      navigatorObservers: navigatorObservers,
       locale: locale,
       supportedLocales: const [Locale('en'), Locale('ar')],
       localizationsDelegates: const [

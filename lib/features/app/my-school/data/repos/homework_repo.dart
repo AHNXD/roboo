@@ -20,17 +20,36 @@ abstract class HomeworkRepo {
     required Map<int, int> answers,
   });
 
-  /// Everything that is not multiple choice. What the backend requires depends
-  /// on the homework's type, verified live on 2026-08-31:
+  /// Everything that is not plain multiple choice, as one multipart form:
   ///
-  /// - `text` — [content]
-  /// - `image` / `video` — [filePath]
-  /// - `image_text` / `video_text` — both
+  /// - [content]: the written answer of a `text` / `*_text` homework;
+  /// - [filePaths]: up to 6 `files[]` for the image and video types;
+  /// - [answers]: one entry per question, `answers[i][question_id]` plus
+  ///   `option_id`, `text` or `file` — question-by-question homework, and
+  ///   written questions on any type.
   ///
-  /// Re-submitting updates the existing submission rather than being refused.
+  /// Re-submitting replaces the answers sent again. A refused file type comes
+  /// back as `homework_file_refused`.
   Future<Either<Failure, Unit>> submitHomework({
     required int homeworkId,
     String? content,
-    String? filePath,
+    List<String> filePaths = const [],
+    List<HomeworkAnswerInput> answers = const [],
+  });
+}
+
+/// One question's answer on the hand-in form. Exactly one of [optionId],
+/// [text] and [filePath] is set.
+class HomeworkAnswerInput {
+  final int questionId;
+  final int? optionId;
+  final String? text;
+  final String? filePath;
+
+  const HomeworkAnswerInput({
+    required this.questionId,
+    this.optionId,
+    this.text,
+    this.filePath,
   });
 }

@@ -9,7 +9,21 @@ sealed class TokenState extends Equatable {
 
 final class TokenInitial extends TokenState {}
 
-final class IsVaildToken extends TokenState {}
+final class IsVaildToken extends TokenState {
+  /// The fresh user from `auth/me`; null when the check could not finish
+  /// (offline), in which case the session is kept as it was.
+  final LoginUserModel? user;
+
+  const IsVaildToken({this.user});
+
+  @override
+  List<Object> get props => [?user];
+}
+
+/// `auth/me` answered with something that took over the app (maintenance, or
+/// the account bound to another phone): `AppGate` has already opened the
+/// right screen, so the splash must not navigate.
+final class TokenBlocked extends TokenState {}
 
 final class IsNotVaildToken extends TokenState {}
 

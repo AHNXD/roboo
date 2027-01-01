@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../../../core/errors/failuer.dart';
 import '../../../../../../core/utils/safe_emit.dart';
 import '../../../data/models/lesson_model.dart';
 import '../../../data/repos/course_repo.dart';
@@ -43,27 +44,19 @@ class LessonPlayerCubit extends Cubit<LessonPlayerState>
         (id != null && state.watchedLessonIds.contains(id));
   }
 
-  /// Guards the refresh below: one attempt per failure, so a stream that is
-  /// genuinely broken cannot spin the screen in a refetch loop.
   bool _isRefreshingUrls = false;
-  int? _lastRefreshedLessonId;
 
   /// Re-fetches the course to replace expired video urls. They are signed for
   /// two hours from when the response was built, so a player opened long after
   /// the course was loaded fails until the urls are renewed.
-  Future<void> refreshExpiredUrls() async {
-    final lessonId = state.currentLesson?.id;
-    if (_lastRefreshedLessonId == lessonId) return;
-
-    _lastRefreshedLessonId = lessonId;
-    await _reloadLessons();
-  }
+  ///
+  /// The player asks once per outage (and again when the student taps retry),
+  /// so a stream that is genuinely broken cannot turn this into a loop.
+  Future<void> refreshExpiredUrls() => _reloadLessons();
 
   /// Called when the student returns from a lesson quiz. `solved` is computed
   /// server-side and travels with the lesson, so without this the quiz card
   /// still says "open" and lets them back into a quiz they just finished.
-  /// Unguarded, unlike the url refresh: finishing a quiz really did change the
-  /// data, every time.
   Future<void> reloadAfterQuiz() => _reloadLessons();
 
   Future<void> _reloadLessons() async {
@@ -73,7 +66,7 @@ class LessonPlayerCubit extends Cubit<LessonPlayerState>
     final result = await _courseRepo.getCourseDetails(courseId: courseId);
     _isRefreshingUrls = false;
 
-    result.fold((_) {}, (course) {
+    result.fold(_leaveIfGone, (course) {
       if (course.lessons.isEmpty) return;
 
       // Keep the student on the same lesson; only the urls should change.
@@ -87,6 +80,14 @@ class LessonPlayerCubit extends Cubit<LessonPlayerState>
 
       safeEmit(state.copyWith(lessons: refreshed));
     });
+  }
+
+  /// A hidden course answers `404` for its lessons: say so and leave.
+  void _leaveIfGone(Failure failure) {
+    if (failure is! NotFoundFailure) return;
+    safeEmit(
+      state.copyWith(actionErrorMsg: 'item_no_longer_available', isGone: true),
+    );
   }
 
   void clearActionError() {
@@ -124,7 +125,10 @@ class LessonPlayerCubit extends Cubit<LessonPlayerState>
         state.copyWith(
           watchedLessonIds: {...state.watchedLessonIds}..remove(lessonId),
           isMarkingWatched: false,
-          actionErrorMsg: failure.message,
+          actionErrorMsg: failure is NotFoundFailure
+              ? 'item_no_longer_available'
+              : failure.message,
+          isGone: failure is NotFoundFailure,
         ),
       ),
       (_) => safeEmit(state.copyWith(isMarkingWatched: false)),

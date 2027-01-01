@@ -23,10 +23,30 @@ class PasswordResetCodeSent extends ResetPasswordState {
 
 class ResetPasswordError extends ResetPasswordState {
   final String errorMsg;
-  const ResetPasswordError({required this.errorMsg});
+
+  /// The wait a `429` asked for, if any.
+  final Duration? retryAfter;
+
+  const ResetPasswordError({required this.errorMsg, this.retryAfter});
+
+  factory ResetPasswordError.from(Failure failure) => ResetPasswordError(
+    errorMsg: failure.message,
+    retryAfter: failure is RateLimitedFailure ? failure.retryAfter : null,
+  );
 
   @override
-  List<Object> get props => [errorMsg];
+  List<Object> get props => [errorMsg, ?retryAfter];
+}
+
+/// The account is bound to another phone (`auth.device_mismatch`, or
+/// `data.device_blocked` after the password was reset).
+class ResetPasswordDeviceBlocked extends ResetPasswordState {
+  final bool passwordChanged;
+
+  const ResetPasswordDeviceBlocked({required this.passwordChanged});
+
+  @override
+  List<Object> get props => [passwordChanged];
 }
 
 class ResetPasswordSuccess extends ResetPasswordState {

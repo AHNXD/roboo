@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:shimmer/shimmer.dart';
 
-import '../utils/image_cache_size.dart';
+import 'cached_image.dart';
 
 class CustomImageWidget extends StatelessWidget {
   final String? imageUrl;
@@ -43,18 +42,14 @@ class CustomImageWidget extends StatelessWidget {
       );
     }
 
-    return CachedNetworkImage(
-      imageUrl: imageUrl!,
+    return CachedImage(
+      url: imageUrl!,
       height: height,
       width: width,
       fit: fit,
-      memCacheWidth: imageCacheWidth(
-        context,
-        width: decodeWidth ?? width,
-        height: height,
-      ),
-      placeholder: (context, url) => _buildShimmerPlaceholder(),
-      errorWidget: (context, url, error) =>
+      decodeWidth: decodeWidth,
+      placeholder: (_) => _buildShimmerPlaceholder(),
+      error: (_) =>
           Image.asset(placeholderAsset, height: height, width: width, fit: fit),
     );
   }

@@ -16,10 +16,11 @@ class FeedbackCubit extends Cubit<FeedbackState> with SafeEmit<FeedbackState> {
   Future<void> submitFeedback({
     required int rating,
     required String note,
+    String category = 'general',
   }) async {
     emit(FeedbackSubmitting());
     final result = await _feedbackRepo.submitFeedback(
-      FeedbackRequestModel(rating: rating, note: note),
+      FeedbackRequestModel(rating: rating, note: note, category: category),
     );
     result.fold(
       (failure) => emit(FeedbackError(errorMsg: failure.message)),

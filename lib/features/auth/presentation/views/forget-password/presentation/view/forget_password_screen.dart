@@ -7,7 +7,6 @@ import 'package:roboo/core/utils/enums.dart';
 import 'package:roboo/core/utils/functions.dart';
 import 'package:roboo/core/utils/services_locater.dart';
 import 'package:roboo/core/utils/validation.dart';
-import 'package:roboo/core/widgets/main_screen.dart';
 import 'package:roboo/core/utils/colors.dart';
 import 'package:roboo/core/widgets/custom_back_button.dart';
 import 'package:roboo/core/widgets/dot_background.dart';
@@ -18,6 +17,8 @@ import 'package:roboo/features/auth/presentation/views/forget-password/presentat
 import 'package:roboo/features/auth/presentation/views/forget-password/presentation/view/widgets/new_password_form_widget.dart';
 import 'package:roboo/features/auth/presentation/views/forget-password/presentation/view/widgets/otp_form_widget.dart';
 import 'package:roboo/features/auth/presentation/view-model/reset_password_cubit/reset_password_cubit.dart';
+import '../../../move-device/move_device_dialog.dart';
+import '../../../widgets/after_sign_in.dart';
 import '../../../widgets/step_progress_bar.dart';
 
 class ForgotPasswordScreen extends StatefulWidget {
@@ -132,6 +133,22 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
         listener: (context, state) {
           if (state is ResetPasswordError) {
             showErrorMessage(context, state.errorMsg.tr(context));
+            if (state.retryAfter != null && _currentStep == 2) {
+              startResendCountdown(state.retryAfter!.inSeconds);
+            }
+          } else if (state is ResetPasswordDeviceBlocked) {
+            if (state.passwordChanged) {
+              showSuccessMessage(
+                context,
+                'reset_password_device_blocked'.tr(context),
+              );
+            }
+            // The new password is what the move needs, so it goes along.
+            showMoveDeviceDialog(
+              context,
+              email: _emailController.text.trim(),
+              password: state.passwordChanged ? _passController.text : '',
+            );
           } else if (state is PasswordResetCodeSent) {
             final message = state.message.isNotEmpty
                 ? state.message
@@ -150,11 +167,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
                 ? state.loginResponse.message
                 : "reset_password_success";
             showSuccessMessage(context, message.tr(context));
-            Navigator.pushNamedAndRemoveUntil(
-              context,
-              MainScreen.routeName,
-              (route) => false,
-            );
+            openAppAfterSignIn(context, state.loginResponse.user);
           }
         },
         builder: (context, state) {

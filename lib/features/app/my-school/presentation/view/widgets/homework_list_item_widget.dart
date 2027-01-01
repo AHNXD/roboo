@@ -4,7 +4,8 @@ import 'package:roboo/core/utils/app_localizations.dart';
 import 'package:roboo/core/utils/colors.dart';
 import 'package:roboo/core/widgets/skewed_icon_widget.dart';
 import 'package:roboo/features/app/my-school/data/models/homework_model.dart';
-import 'package:roboo/features/app/my-school/data/models/homework_submission_model.dart';
+
+import 'homework_status.dart';
 
 class HomeworkListItem extends StatelessWidget {
   final HomeworkModel homework;
@@ -20,27 +21,28 @@ class HomeworkListItem extends StatelessWidget {
   Widget build(BuildContext context) {
     final dueDate = homework.dueDate;
     final languageCode = Localizations.localeOf(context).languageCode;
+    final progress = homework.progress;
+    final submission = homework.mySubmission;
 
     return GestureDetector(
+      behavior: HitTestBehavior.opaque,
       onTap: onTap,
       child: Container(
-        margin: const EdgeInsets.only(bottom: 16),
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+        margin: const EdgeInsets.only(bottom: 14),
+        padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
           color: AppColors.cardBg,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(20),
           border: Border.all(color: AppColors.cardBorder),
         ),
         child: Row(
-          crossAxisAlignment: CrossAxisAlignment.center,
           children: [
             SkewedIcon(
-              icon: homework.type == HomeworkType.mcq
-                  ? Icons.checklist_rtl
-                  : Icons.edit_note,
-              color: AppColors.primaryColors,
+              icon: homework.typeIcon,
+              color: progress.color,
+              iconSize: 28,
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: 14),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -51,82 +53,50 @@ class HomeworkListItem extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: GoogleFonts.cairo(
                       fontSize: 15,
+                      height: 1.35,
                       fontWeight: FontWeight.bold,
                       color: Colors.black87,
                     ),
                   ),
-                  const SizedBox(height: 6),
-                  if (dueDate.isNotEmpty)
+                  if (dueDate.isNotEmpty) ...[
+                    const SizedBox(height: 2),
                     Row(
                       children: [
                         Icon(
                           Icons.event_outlined,
-                          size: 13,
+                          size: 14,
                           color: homework.isOverdue
                               ? AppColors.red
-                              : Colors.grey,
+                              : AppColors.textColor,
                         ),
                         const SizedBox(width: 4),
-                        Text(
-                          "${"due_on".tr(context)} $dueDate",
-                          style: GoogleFonts.cairo(
-                            fontSize: 12,
-                            color: homework.isOverdue
-                                ? AppColors.red
-                                : Colors.grey,
+                        Flexible(
+                          child: Text(
+                            "${"due_on".tr(context)} $dueDate",
+                            style: GoogleFonts.cairo(
+                              fontSize: 12,
+                              color: homework.isOverdue
+                                  ? AppColors.red
+                                  : AppColors.textColor,
+                            ),
                           ),
                         ),
                       ],
                     ),
-                  const SizedBox(height: 6),
-                  _buildStatusChip(context),
+                  ],
+                  const SizedBox(height: 8),
+                  HomeworkStatusChip(progress: progress),
                 ],
               ),
             ),
-            const Icon(Icons.chevron_right, color: Colors.grey),
+            if (progress == HomeworkProgress.marked && submission != null) ...[
+              const SizedBox(width: 10),
+              HomeworkScoreBadge(
+                score: submission.score,
+                maxScore: homework.maxScore,
+              ),
+            ],
           ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildStatusChip(BuildContext context) {
-    final submission = homework.mySubmission;
-
-    late final String label;
-    late final Color color;
-
-    if (submission == null) {
-      label = homework.isOverdue
-          ? "homework_overdue".tr(context)
-          : "homework_not_submitted".tr(context);
-      color = homework.isOverdue ? AppColors.red : Colors.orange;
-    } else if (submission.hasVisibleScore) {
-      label =
-          "${"homework_score".tr(context)} ${submission.score}/${homework.maxScore ?? '-'}";
-      color = AppColors.shadowGreen;
-    } else if (submission.status == SubmissionStatus.missing) {
-      label = "homework_not_submitted".tr(context);
-      color = Colors.orange;
-    } else {
-      // Submitted or marked, but the teacher has not released the score yet.
-      label = "homework_awaiting_mark".tr(context);
-      color = AppColors.primaryTwoColors;
-    }
-
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: color.withValues(alpha: 0.4)),
-      ),
-      child: Text(
-        label,
-        style: GoogleFonts.cairo(
-          fontSize: 11,
-          fontWeight: FontWeight.bold,
-          color: color,
         ),
       ),
     );

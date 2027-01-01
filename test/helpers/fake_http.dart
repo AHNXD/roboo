@@ -5,9 +5,12 @@ import 'package:dio/dio.dart';
 
 /// A canned HTTP response for [FakeHttpAdapter].
 class FakeReply {
-  const FakeReply(this.statusCode, this.body);
+  const FakeReply(this.statusCode, this.body, {this.headers = const {}});
 
   final int statusCode;
+
+  /// Extra response headers (e.g. `retry-after`).
+  final Map<String, String> headers;
 
   /// A `Map`/`List` is sent as JSON; a `String` is sent as-is (e.g. an HTML
   /// error page).
@@ -41,6 +44,7 @@ class FakeHttpAdapter implements HttpClientAdapter {
         Headers.contentTypeHeader: [
           isJson ? Headers.jsonContentType : 'text/html',
         ],
+        for (final header in reply.headers.entries) header.key: [header.value],
       },
     );
   }

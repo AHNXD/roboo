@@ -53,8 +53,11 @@ final class HomeworkSubmitError extends HomeworkDetailsState {
 final class HomeworkDetailsError extends HomeworkDetailsState {
   final String errorMsg;
 
-  const HomeworkDetailsError({required this.errorMsg});
+  /// `404`: gone, or not for this student's section any more.
+  final bool isGone;
+
+  const HomeworkDetailsError({required this.errorMsg, this.isGone = false});
 
   @override
-  List<Object?> get props => [errorMsg];
+  List<Object?> get props => [errorMsg, isGone];
 }

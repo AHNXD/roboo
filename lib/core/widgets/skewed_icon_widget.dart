@@ -1,7 +1,6 @@
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:roboo/core/utils/colors.dart';
-import 'package:roboo/core/utils/image_cache_size.dart';
+import 'package:roboo/core/widgets/cached_image.dart';
 
 class SkewedIcon extends StatelessWidget {
   final IconData icon;
@@ -59,14 +58,13 @@ class SkewedIcon extends StatelessWidget {
 
     // No counter-skew here: the picture is meant to lean with the shape, the
     // way the cover does on a course card.
-    return CachedNetworkImage(
-      imageUrl: url,
+    return CachedImage(
+      url: url,
       fit: BoxFit.cover,
       width: 65,
       height: 65,
-      memCacheWidth: imageCacheWidth(context, width: 65, height: 65),
-      placeholder: (_, _) => _buildIcon(isRtl, skewAmount),
-      errorWidget: (_, _, _) => _buildIcon(isRtl, skewAmount),
+      placeholder: (_) => _buildIcon(isRtl, skewAmount),
+      error: (_) => _buildIcon(isRtl, skewAmount),
     );
   }
 

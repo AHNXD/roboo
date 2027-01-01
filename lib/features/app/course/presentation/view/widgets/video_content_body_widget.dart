@@ -19,6 +19,9 @@ class VideoContentBody extends StatelessWidget {
   /// can re-fetch and the card stops offering a quiz that is now solved.
   final VoidCallback? onQuizClosed;
 
+  /// Saving the lesson for offline; takes its own space above when shown.
+  final Widget? downloadCard;
+
   const VideoContentBody({
     super.key,
     required this.lesson,
@@ -26,6 +29,7 @@ class VideoContentBody extends StatelessWidget {
     this.isMarkingWatched = false,
     this.onMarkWatched,
     this.onQuizClosed,
+    this.downloadCard,
   });
 
   @override
@@ -81,6 +85,8 @@ class VideoContentBody extends StatelessWidget {
             ],
           ),
 
+          ?downloadCard,
+
           if (description.isNotEmpty) ...[
             const SizedBox(height: 16),
             Text(
@@ -108,9 +114,8 @@ class VideoContentBody extends StatelessWidget {
     );
   }
 
-  /// The slot the mock filled with a non-functional "Download" chip. The app
-  /// has no offline storage, so it carries the lesson's watched state instead:
-  /// a button until the lesson is done, a plain tick afterwards.
+  /// The lesson's watched state: a button until the lesson is done, a plain
+  /// tick afterwards.
   Widget _buildWatchedControl(BuildContext context) {
     // Preview mode: nothing to offer and nothing to report.
     if (!isWatched && onMarkWatched == null) return const SizedBox.shrink();

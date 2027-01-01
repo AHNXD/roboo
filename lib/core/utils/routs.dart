@@ -24,6 +24,7 @@ import '../../features/app/orders/presentation/view/order_history_screen.dart';
 import '../../features/app/product-details/presentation/view/product_details_screen.dart';
 import '../../features/app/my-courses/presentation/view/my_courses_screen.dart';
 import '../../features/app/quizes/presentation/view/quiz_screen.dart';
+import '../../features/app/saved-lessons/presentation/view/saved_lessons_screen.dart';
 import '../../features/app/roboo-ai/presentation/view/roboo_ai_screen.dart';
 import '../../features/auth/presentation/views/login/view/login_screen.dart';
 import '../../features/auth/presentation/views/register/view/register_screen.dart';
@@ -34,7 +35,13 @@ import '../../features/shared/privacy_policy/presentation/view/privacy_policy_sc
 import '../../features/shared/privacy_policy/presentation/view/terms_of_use_screen.dart';
 import '../../features/shared/settings/view/settings_screen.dart';
 import '../../features/shared/splash/presentation/view/splash_screen.dart';
+import '../../features/app/profile/presentation/view/complete_profile_screen.dart';
+import '../../features/auth/presentation/views/move-device/move_device_screen.dart';
+import '../../features/shared/maintenance/presentation/view/maintenance_screen.dart';
 import '../widgets/main_screen.dart';
+
+import '../../features/shared/first-run/presentation/view/choose_language_screen.dart';
+import '../../features/shared/first-run/presentation/view/intro_screen.dart';
 
 class Routes {
   static Map<String, Widget Function(BuildContext)> routes = {
@@ -46,6 +53,16 @@ class Routes {
       return RegisterVerificationScreen(email: email?.toString() ?? '');
     },
     ForgotPasswordScreen.routeName: (context) => ForgotPasswordScreen(),
+    MoveDeviceScreen.routeName: (context) => MoveDeviceScreen.fromRouteArgs(
+      ModalRoute.of(context)?.settings.arguments,
+    ),
+    CompleteProfileScreen.routeName: (context) =>
+        CompleteProfileScreen.fromRouteArgs(
+          ModalRoute.of(context)?.settings.arguments,
+        ),
+    MaintenanceScreen.routeName: (context) => MaintenanceScreen.fromRouteArgs(
+      ModalRoute.of(context)?.settings.arguments,
+    ),
 
     //user
     MainScreen.routeName: (context) => MainScreen(),
@@ -53,6 +70,8 @@ class Routes {
     //shared
     SettingsScreen.routeName: (context) => SettingsScreen(),
     SplashScreen.routeName: (context) => SplashScreen(),
+    ChooseLanguageScreen.routeName: (context) => const ChooseLanguageScreen(),
+    IntroScreen.routeName: (context) => const IntroScreen(),
     PrivacyPolicyScreen.routeName: (context) => PrivacyPolicyScreen(),
     TermsOfUseScreen.routeName: (context) => TermsOfUseScreen(),
     FaqScreen.routeName: (context) => FaqScreen(),
@@ -120,6 +139,8 @@ class Routes {
     ProfileMenuScreen.routeName: (context) => ProfileMenuScreen(),
     EditProfileScreen.routeName: (context) => EditProfileScreen(),
     ChangePasswordScreen.routeName: (context) => ChangePasswordScreen(),
+
+    SavedLessonsScreen.routeName: (context) => const SavedLessonsScreen(),
 
     //course details
     CourseDetailsScreen.routeName: (context) {

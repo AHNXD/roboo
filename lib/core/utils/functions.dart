@@ -1,14 +1,25 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import 'colors.dart';
 import 'constats.dart';
 
+// Some phones can clone an app ("dual apps"); in the copy the plugin is not
+// registered. Lessons then play unprotected instead of failing to open.
 Future<void> enableScreenshot() async {
-  await noScreenshot.screenshotOn();
+  try {
+    await noScreenshot.screenshotOn();
+  } on MissingPluginException {
+    // See above.
+  }
 }
 
 Future<void> disableScreenshot() async {
-  await noScreenshot.screenshotOff();
+  try {
+    await noScreenshot.screenshotOff();
+  } on MissingPluginException {
+    // See above.
+  }
 }
 
 /// Floating snackbar used for short feedback messages.

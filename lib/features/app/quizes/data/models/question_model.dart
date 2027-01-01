@@ -1,3 +1,4 @@
+import '../../../../../core/models/question_media_model.dart';
 import 'answer_model.dart';
 
 class QuestionModel {
@@ -6,11 +7,15 @@ class QuestionModel {
   final String? questionTextAr;
   final List<AnswerModel> answers;
 
+  /// A picture or video shown above the answers, or null.
+  final QuestionMediaModel? media;
+
   const QuestionModel({
     this.id,
     this.questionText,
     this.questionTextAr,
     required this.answers,
+    this.media,
   });
 
   factory QuestionModel.fromJson(Map<String, dynamic> json) {
@@ -26,6 +31,7 @@ class QuestionModel {
                 .map(AnswerModel.fromJson)
                 .toList()
           : const [],
+      media: QuestionMediaModel.tryParse(json['media']),
     );
   }
 

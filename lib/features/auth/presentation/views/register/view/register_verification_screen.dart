@@ -1,6 +1,7 @@
 import 'package:roboo/core/widgets/primary_button_loading.dart';
 
 import 'package:flutter/material.dart';
+import 'package:roboo/core/errors/failuer.dart';
 import 'package:roboo/core/utils/resend_countdown.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:roboo/core/utils/app_localizations.dart';
@@ -8,12 +9,13 @@ import 'package:roboo/core/utils/colors.dart';
 import 'package:roboo/core/utils/functions.dart';
 import 'package:roboo/core/utils/services_locater.dart';
 import 'package:roboo/core/widgets/dot_background.dart';
-import 'package:roboo/core/widgets/main_screen.dart';
 import 'package:roboo/core/widgets/primary_button.dart';
 import 'package:roboo/core/widgets/robot_message_bubble.dart';
 import 'package:roboo/features/auth/presentation/view-model/register_cubit/register_cubit.dart';
 import 'package:roboo/features/auth/presentation/views/forget-password/presentation/view/widgets/otp_form_widget.dart';
 
+import '../../move-device/move_device_dialog.dart';
+import '../../widgets/after_sign_in.dart';
 import '../../widgets/auth_header_widget.dart';
 
 class RegisterVerificationScreen extends StatefulWidget {
@@ -74,18 +76,20 @@ class _RegisterVerificationScreenState extends State<RegisterVerificationScreen>
       create: (_) => RegisterCubit(getit.get()),
       child: BlocConsumer<RegisterCubit, RegisterState>(
         listener: (context, state) {
-          if (state is RegisterError) {
+          if (state is RegisterError &&
+              state.errorMsg == DeviceMismatchFailure.messageKey) {
+            showMoveDeviceDialog(context, email: widget.email);
+          } else if (state is RegisterError) {
             showErrorMessage(context, state.errorMsg.tr(context));
+            if (state.retryAfter != null) {
+              startResendCountdown(state.retryAfter!.inSeconds);
+            }
           } else if (state is RegisterVerificationSuccess) {
             final successMessage = state.loginResponse.message.isNotEmpty
                 ? state.loginResponse.message
                 : 'register_account_verified';
             showSuccessMessage(context, successMessage.tr(context));
-            Navigator.pushNamedAndRemoveUntil(
-              context,
-              MainScreen.routeName,
-              (route) => false,
-            );
+            openAppAfterSignIn(context, state.loginResponse.user);
           } else if (state is RegisterResendSuccess) {
             final resendMessage = state.message.isNotEmpty
                 ? state.message

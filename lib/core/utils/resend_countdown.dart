@@ -18,9 +18,15 @@ mixin ResendCountdown<T extends StatefulWidget> on State<T> {
   /// True once the countdown has run out and a new code may be requested.
   bool get resendReady => _secondsLeft == 0;
 
-  void startResendCountdown() {
+  /// [seconds] defaults to [resendSeconds]; pass the server's `Retry-After`
+  /// after a `429` so the button stays off as long as the server asks.
+  void startResendCountdown([int seconds = resendSeconds]) {
     _resendTimer?.cancel();
-    setState(() => _secondsLeft = resendSeconds);
+    if (seconds <= 0) {
+      setState(() => _secondsLeft = 0);
+      return;
+    }
+    setState(() => _secondsLeft = seconds);
     _resendTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
       if (_secondsLeft <= 1) {
         timer.cancel();
@@ -31,9 +37,12 @@ mixin ResendCountdown<T extends StatefulWidget> on State<T> {
     });
   }
 
-  /// "Resend code 00:ss" in the current language.
-  String resendCountdownLabel(BuildContext context) =>
-      '${'resend_code'.tr(context)} 00:${_secondsLeft.toString().padLeft(2, '0')}';
+  /// "Resend code mm:ss" in the current language.
+  String resendCountdownLabel(BuildContext context) {
+    final minutes = (_secondsLeft ~/ 60).toString().padLeft(2, '0');
+    final seconds = (_secondsLeft % 60).toString().padLeft(2, '0');
+    return '${'resend_code'.tr(context)} $minutes:$seconds';
+  }
 
   @override
   void dispose() {

@@ -14,12 +14,16 @@ final class LessonPlayerState extends Equatable {
   /// Transient: shown once, then cleared with `clearActionError`.
   final String? actionErrorMsg;
 
+  /// The course answered `404` (hidden or deleted): the screen leaves.
+  final bool isGone;
+
   const LessonPlayerState({
     required this.lessons,
     required this.currentIndex,
     this.watchedLessonIds = const {},
     this.isMarkingWatched = false,
     this.actionErrorMsg,
+    this.isGone = false,
   });
 
   LessonModel? get currentLesson =>
@@ -39,6 +43,7 @@ final class LessonPlayerState extends Equatable {
     bool? isMarkingWatched,
     String? actionErrorMsg,
     bool clearActionError = false,
+    bool? isGone,
   }) {
     return LessonPlayerState(
       lessons: lessons ?? this.lessons,
@@ -48,6 +53,7 @@ final class LessonPlayerState extends Equatable {
       actionErrorMsg: clearActionError
           ? null
           : (actionErrorMsg ?? this.actionErrorMsg),
+      isGone: isGone ?? this.isGone,
     );
   }
 
@@ -58,5 +64,6 @@ final class LessonPlayerState extends Equatable {
     watchedLessonIds,
     isMarkingWatched,
     actionErrorMsg,
+    isGone,
   ];
 }

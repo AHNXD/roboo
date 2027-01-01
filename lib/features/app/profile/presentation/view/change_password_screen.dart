@@ -82,6 +82,13 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen>
         listener: (context, state) {
           if (state is ProfilePasswordError) {
             showErrorMessage(context, state.errorMsg.tr(context));
+            // Too many code requests: keep "send" off for as long as the
+            // server asks (Retry-After), or the usual countdown without one.
+            if (state.isRateLimited) {
+              startResendCountdown(
+                state.retryAfter?.inSeconds ?? ResendCountdown.resendSeconds,
+              );
+            }
           } else if (state is ProfilePasswordCodeSent) {
             final message = state.message.isNotEmpty
                 ? state.message
@@ -188,8 +195,21 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen>
                                   enterButton: true,
                                   onTap: () => _codeRequested
                                       ? _updatePassword(context)
-                                      : _requestCode(context),
+                                      : (resendReady
+                                            ? _requestCode(context)
+                                            : null),
                                 ),
+                          if (!_codeRequested && !resendReady) ...[
+                            const SizedBox(height: 12),
+                            Text(
+                              resendCountdownLabel(context),
+                              textAlign: TextAlign.center,
+                              style: GoogleFonts.cairo(
+                                color: Colors.black54,
+                                fontSize: 13,
+                              ),
+                            ),
+                          ],
                           if (_codeRequested) ...[
                             const SizedBox(height: 16),
                             TextButton(

@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../../core/errors/failuer.dart';
 import '../../../data/models/login_response_model.dart';
 import '../../../data/models/register_request_model.dart';
 import '../../../data/models/register_response_model.dart';
@@ -17,7 +18,7 @@ class RegisterCubit extends Cubit<RegisterState> with SafeEmit<RegisterState> {
   Future<void> register(RegisterRequestModel request) async {
     emit(RegisterLoading());
     final data = await _registerRepo.register(request);
-    data.fold((failure) => emit(RegisterError(errorMsg: failure.message)), (
+    data.fold((failure) => emit(RegisterError.from(failure)), (
       registerResponse,
     ) {
       emit(RegisterSuccess(registerResponse: registerResponse));
@@ -30,9 +31,7 @@ class RegisterCubit extends Cubit<RegisterState> with SafeEmit<RegisterState> {
   }) async {
     emit(RegisterVerificationLoading());
     final data = await _registerRepo.verifyAccount(email: email, code: code);
-    data.fold((failure) => emit(RegisterError(errorMsg: failure.message)), (
-      loginResponse,
-    ) {
+    data.fold((failure) => emit(RegisterError.from(failure)), (loginResponse) {
       emit(RegisterVerificationSuccess(loginResponse: loginResponse));
     });
   }
@@ -41,7 +40,7 @@ class RegisterCubit extends Cubit<RegisterState> with SafeEmit<RegisterState> {
     emit(RegisterResendLoading());
     final data = await _registerRepo.resendVerification(email: email);
     data.fold(
-      (failure) => emit(RegisterError(errorMsg: failure.message)),
+      (failure) => emit(RegisterError.from(failure)),
       (message) => emit(RegisterResendSuccess(message: message)),
     );
   }

@@ -5,6 +5,12 @@ This file maps current Flutter feature folders to `docs/api/Roboo — Profession
 For endpoint request/response examples, read `docs/api/endpoint-digest.md`.
 For the code templates each layer must follow, read `.claude/skills/api-feature-integration/`.
 
+**Newest contract (2026-12-28):** the backend handoff `roboo-mobile-api.md` brings the
+collection up to date (device binding, maintenance, profile approval, per-question homework,
+quiz/homework media, notification payloads). What the app does with it, file by file:
+`docs/mobile-api-update-2026-12.md`. Where that handoff and the collection disagree, the
+handoff wins. Production did not run that backend version yet on 2026-12-31.
+
 `Roboo — Professional App API.postman_collection.json` was replaced on 2026-08-26 with the `Roboo — Mobile API` export. It
 adds student enrollment, student homework, an official cart folder, and an entire **teacher app**
 surface, and it is now the highest-precedence contract.
@@ -18,26 +24,26 @@ and risk notes.
 
 | Feature | Repo + Cubit | Screen wired | Notes |
 | --- | --- | --- | --- |
-| `auth` (login/register/reset/logout/token) | yes | yes | aligned to `auth/*` endpoints |
-| `app/profile` | yes | yes | profile + password cubits |
+| `auth` (login/register/reset/logout/token) | yes | yes | aligned to `auth/*` endpoints; `X-Device-Id` on every request, move-to-this-phone (`auth/device/change-request`, `auth/device/change`), 2026-12 |
+| `app/profile` | yes | yes | profile + password cubits; complete-your-details screen, `pending_change` banner, `429` countdown, 2026-12 |
 | `app/news` | yes | yes | `GET galleries` |
 | `app/courses` | yes | yes | `GET courses` + `GET topics` filter tabs |
 | `app/store` | yes | yes | `GET products` |
 | `app/product-details` | yes | yes | `GET products/{id}` |
 | `app/cart` | yes | yes | real `cart/*` endpoints, see precedence note below |
-| `app/orders` | yes | yes | `POST orders`, `GET orders` |
+| `app/orders` | yes | yes | `POST orders`, `GET orders`, `GET orders/{id}`; `status` shown (badge + tracker) since 2027-01-01 |
 | `app/favorites` | yes | yes | `POST products/favorite`, `GET favorites` |
 | `app/leaderboard` | yes | yes | `GET leaderboard` |
 | `shared/faq` | yes | yes | `GET faqs` |
 | `shared/privacy_policy` | yes | yes | `GET privacy-policy`, `GET terms-of-use` |
-| `shared/complaints` | yes | yes | `POST feedbacks` |
+| `shared/complaints` | yes | yes | `POST feedbacks` (with `category`, 2026-12) |
 | `shared/topics` | repo only | n/a | `TopicsRepo` is used by the courses, quizzes and my-courses cubits, and by `TopicColorsCubit` for the home topic cards |
 | `app/quizes` | yes | yes | `GET quizzes`, `GET quizzes/{id}`, `POST quizzes/{id}/submit` |
 | `app/course` (details) | yes | yes | `GET courses/{id}`, `POST coupons/apply`, `POST courses/{id}/reserve-click` |
 | `app/home` | yes | yes | `GET courses/featured` + `GET my/courses` via `HomeCubit` |
 | `app/my-courses` | yes | yes | `GET my/courses` (live endpoint, absent from the collection) |
 | `app/notifications` | yes | yes | `GET notifications`, `POST notifications/{id}/read`, `POST notifications/mark-all-read` |
-| `shared/settings` | yes | yes | `GET settings` (contact links), loaded once by `AppSettingsHolder` |
+| `shared/settings` | yes | yes | `GET settings` (contact links + `maintenance_mode`), loaded once by `AppSettingsHolder` |
 | `app/games`, `app/roboo-ai` | **no** | no | no backend evidence, do not integrate |
 
 API surfaces that exist on the backend with **no app UI at all** — these are new work, not
@@ -46,9 +52,9 @@ integrations of an existing screen:
 | API surface | Endpoints | App status |
 | --- | --- | --- |
 | Student enrollment | `GET enrollment`, `POST enrollment/redeem` | **done** — `lib/features/app/my-school/`, drawer entry "مدرستي" |
-| Student homework | `GET homework`, `GET homework/{id}`, `POST homework/{id}/submit` | **done** — list + detail + mcq/text submit |
+| Student homework | `GET homework`, `GET homework/{id}`, `POST homework/{id}/submit` | **done** — list + detail + mcq/text submit; 2026-12: `per_question` multipart (`answers[i][…]`, `files[]` ≤ 6), media, inline attachments |
 | Student submissions | `GET homework/submissions/mine` | unused: `GET homework` already embeds `my_submission` |
-| Teacher app | `teacher/me`, `teacher/students`, `teacher/homework/*`, `teacher/enrollment-coupons` | no screens; the app has no teacher mode |
+| Teacher app | `teacher/me`, `teacher/students`, `teacher/homework/*`, `teacher/enrollment-coupons` | no screens; the app has no teacher mode. Removed from the mobile contract on 2026-12-28 |
 
 `POST auth/login` already returns `is_student` and `role_name`, so the backend expects the client
 to branch to a teacher experience. The app currently ignores both fields and always opens the
@@ -370,8 +376,10 @@ There are no admin folders in the current collection export. Do not invent admin
     re-fetched afterwards so `is_unlocked` and the lessons come from the server.
   - `reserve-click` needs a `device_id`; `DeviceIdProvider` persists a generated one in
     `CacheHelper` because the project has no device-info package.
-  - No `bunny_demo_video_hls_url` on the course and no `bunny_video_hls_url` on any lesson in the
-    seeded data, so nothing is playable yet.
+  - Video plays from the signed HLS link of the course or the lesson; see `docs/video-player.md`.
+  - Saving a lesson for offline viewing is built in the app and waits for the backend:
+    `download_options` on each lesson and `GET lessons/{lesson_id}/download?quality=720p`. Both are
+    proposals, not live (`docs/api/offline-lessons-backend.md`).
   - Public course detail can be integrated before protected lessons.
   - Lessons and video URLs are protected; handle auth-required errors explicitly.
   - `reserve-click` requires `device_id`.
@@ -562,9 +570,7 @@ What is left, safest first:
 
 1. My Courses everywhere (home card + screen list) — blocked on the backend
 2. Teacher app — the only completely untouched API surface
-2. Video playback — blocked: no lesson carries `bunny_video_hls_url` in the seeded data, and
-   the project has no video player package
-3. `POST courses/{id}/mark-watched` — pointless until playback exists
+3. Offline lessons — app ready, waiting for the backend (`docs/api/offline-lessons-backend.md`)
 
 Blocked on backend, do not attempt: `my-courses`, `games`, `roboo-ai`.
 

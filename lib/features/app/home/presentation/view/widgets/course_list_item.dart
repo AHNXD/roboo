@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:roboo/core/widgets/filter_chip_icon.dart';
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:morphable_shape/morphable_shape.dart';
 import 'package:roboo/core/utils/app_localizations.dart';
-import 'package:roboo/core/utils/image_cache_size.dart';
+import 'package:roboo/core/widgets/cached_image.dart';
 import 'package:roboo/features/app/courses/presentation/view/widgets/course_favorite_button.dart';
 import 'package:roboo/features/app/course/presentation/view/course_details_screen_screen.dart';
 
@@ -189,17 +188,13 @@ class CourseListItem extends StatelessWidget {
                       width: _imageWidth + (_overscan * 2),
                       height: _imageHeight,
                       child: imageUrl?.isNotEmpty == true
-                          ? CachedNetworkImage(
-                              imageUrl: imageUrl!,
+                          ? CachedImage(
+                              url: imageUrl!,
                               fit: BoxFit.cover,
-                              memCacheWidth: imageCacheWidth(
-                                context,
-                                width: _imageWidth,
-                                height: _imageHeight,
-                              ),
-                              placeholder: (context, url) => imagePlaceholder,
-                              errorWidget: (context, url, error) =>
-                                  imagePlaceholder,
+                              decodeWidth: _imageWidth,
+                              decodeHeight: _imageHeight,
+                              placeholder: (_) => imagePlaceholder,
+                              error: (_) => imagePlaceholder,
                             )
                           : imagePlaceholder,
                     ),

@@ -1,6 +1,7 @@
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+
+import 'cached_image.dart';
 
 /// Full-screen viewer for API images: pinch/double-tap to zoom, swipe between
 /// the images of a gallery. Uses `InteractiveViewer` and `PageView`, so it needs
@@ -114,14 +115,17 @@ class _FullScreenImageViewerState extends State<FullScreenImageViewer> {
                   minScale: 1,
                   maxScale: 4,
                   child: Center(
-                    child: CachedNetworkImage(
-                      imageUrl: widget.imageUrls[index],
+                    child: CachedImage(
+                      url: widget.imageUrls[index],
                       fit: BoxFit.contain,
                       width: double.infinity,
-                      placeholder: (context, url) => const Center(
+                      // Twice the screen: sharp when zoomed in, while a photo
+                      // straight from a camera cannot fill the memory.
+                      decodeWidth: MediaQuery.sizeOf(context).width * 2,
+                      placeholder: (_) => const Center(
                         child: CircularProgressIndicator(color: Colors.white),
                       ),
-                      errorWidget: (context, url, error) => const Center(
+                      error: (_) => const Center(
                         child: Icon(
                           Icons.broken_image_outlined,
                           color: Colors.white54,

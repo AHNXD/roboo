@@ -103,24 +103,50 @@ class HomeworkRepoImpl implements HomeworkRepo {
     });
   }
 
+  /// The most files one hand-in may carry.
+  static const int maxFiles = 6;
+
+  /// Message of a 422 that refused an uploaded file's type.
+  static const String fileRefusedKey = 'homework_file_refused';
+
   @override
   Future<Either<Failure, Unit>> submitHomework({
     required int homeworkId,
     String? content,
-    String? filePath,
+    List<String> filePaths = const [],
+    List<HomeworkAnswerInput> answers = const [],
   }) async {
     try {
-      // Multipart either way: a file may ride along, and the backend reads the
-      // written answer from the same form.
-      final formData = FormData.fromMap({
-        if (content != null && content.trim().isNotEmpty)
-          'content': content.trim(),
-        if (filePath != null && filePath.isNotEmpty)
-          'file': await MultipartFile.fromFile(
-            filePath,
-            filename: filePath.split(Platform.pathSeparator).last,
-          ),
-      });
+      // Multipart either way: files may ride along, and the backend reads the
+      // written answers from the same form.
+      final formData = FormData();
+      final text = content?.trim() ?? '';
+      if (text.isNotEmpty) formData.fields.add(MapEntry('content', text));
+
+      for (final path in filePaths.where((p) => p.isNotEmpty).take(maxFiles)) {
+        formData.files.add(MapEntry('files[]', await _file(path)));
+      }
+
+      for (var i = 0; i < answers.length; i++) {
+        final answer = answers[i];
+        final prefix = 'answers[$i]';
+        formData.fields.add(
+          MapEntry('$prefix[question_id]', '${answer.questionId}'),
+        );
+        if (answer.optionId != null) {
+          formData.fields.add(
+            MapEntry('$prefix[option_id]', '${answer.optionId}'),
+          );
+        }
+        final answerText = answer.text?.trim() ?? '';
+        if (answerText.isNotEmpty) {
+          formData.fields.add(MapEntry('$prefix[text]', answerText));
+        }
+        final path = answer.filePath;
+        if (path != null && path.isNotEmpty) {
+          formData.files.add(MapEntry('$prefix[file]', await _file(path)));
+        }
+      }
 
       final response = await _apiServices.postFormData(
         endPoint: Urls.homeworkSubmit(homeworkId),
@@ -136,9 +162,50 @@ class HomeworkRepoImpl implements HomeworkRepo {
 
       return left(_serverFailure(responseData));
     } catch (error) {
-      return left(ErrorHandler.handle(error));
+      return left(_submitFailure(error));
     }
   }
+
+  static Future<MultipartFile> _file(String path) => MultipartFile.fromFile(
+    path,
+    filename: path.split(Platform.pathSeparator).last,
+  );
+
+  /// A 422 under `files…`, `file` or `answers.N.file` saying the type is not
+  /// allowed refused a file (a web page, a script, the wrong kind). The server
+  /// words it in English or Arabic, so the app shows its own sentence. Other
+  /// file errors ("a video upload is required") keep the server's text.
+  static Failure _submitFailure(Object error) {
+    if (error is DioException && error.response?.statusCode == 422) {
+      final data = error.response?.data;
+      final inner = data is Map ? data['data'] : null;
+      final errors = inner is Map ? inner['errors'] : null;
+      if (errors is Map) {
+        final refused = errors.entries.any(
+          (entry) =>
+              _isFileField(entry.key.toString()) &&
+              _saysTypeRefused(entry.value),
+        );
+        if (refused) return const ValidationFailure(fileRefusedKey);
+      }
+    }
+    return ErrorHandler.handle(error);
+  }
+
+  static bool _saysTypeRefused(dynamic messages) {
+    final list = messages is List ? messages : [messages];
+    return list.any((message) {
+      final text = message.toString().toLowerCase();
+      return text.contains('not allowed') ||
+          text.contains('غير مسموح') ||
+          text.contains('must be a file of type');
+    });
+  }
+
+  static bool _isFileField(String key) =>
+      key == 'file' ||
+      key.startsWith('files') ||
+      RegExp(r'^answers\.\d+\.file$').hasMatch(key);
 
   Future<Either<Failure, Unit>> _submit(
     int homeworkId,

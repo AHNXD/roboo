@@ -21,6 +21,10 @@ class CacheHelper {
     await sharedPreferences?.setBool(key, value);
   }
 
+  static Future<void> setInt({required String key, required int value}) async {
+    await sharedPreferences?.setInt(key, value);
+  }
+
   static Object? getData({required String key}) {
     return sharedPreferences?.get(key);
   }

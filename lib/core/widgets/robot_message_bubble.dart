@@ -6,10 +6,16 @@ class RobotMessageBubble extends StatelessWidget {
   final String message;
   final String robotImage;
 
+  /// The width [robotImage] takes at the bubble's robot height. Pass it for an
+  /// image wider than the default robot: the bubble then starts after it, with
+  /// a gap, instead of running into it. Null keeps the default layout.
+  final double? robotWidth;
+
   const RobotMessageBubble({
     super.key,
     required this.message,
     this.robotImage = AssetsData.flyingRoboo,
+    this.robotWidth,
   });
 
   @override
@@ -34,10 +40,11 @@ class RobotMessageBubble extends StatelessWidget {
           children: [
             // 2. The Message Bubble
             Padding(
-              padding: const EdgeInsetsDirectional.only(
-                start:
-                    halfImageSize +
-                    20, // Slightly reduced to let the tail point closer to the robot
+              padding: EdgeInsetsDirectional.only(
+                start: robotWidth == null
+                    // Slightly reduced to let the tail point closer to the robot
+                    ? halfImageSize + 20
+                    : robotWidth! + 12,
                 bottom: halfImageSize + 20,
               ),
               child: Material(
@@ -81,6 +88,7 @@ class RobotMessageBubble extends StatelessWidget {
                 child: Image.asset(
                   robotImage,
                   height: imageSize,
+                  width: robotWidth,
                   fit: BoxFit.contain,
                 ),
               ),

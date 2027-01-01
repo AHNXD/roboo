@@ -1,5 +1,6 @@
 import '../../features/shared/settings/data/models/app_settings_model.dart';
 import '../../features/shared/settings/data/repos/app_settings_repo.dart';
+import '../errors/failuer.dart';
 
 /// Holds the contact details for the whole app.
 ///
@@ -11,14 +12,31 @@ import '../../features/shared/settings/data/repos/app_settings_repo.dart';
 class AppSettingsHolder {
   final AppSettingsRepo _repo;
 
-  AppSettingsHolder(this._repo);
+  /// Told when the settings say the app is under maintenance.
+  final void Function(MaintenanceFailure info)? onMaintenance;
+
+  AppSettingsHolder(this._repo, {this.onMaintenance});
 
   AppSettingsModel _current = AppSettingsModel.empty;
 
   AppSettingsModel get current => _current;
 
-  Future<void> load() async {
+  /// Also the start-up maintenance check: returns whether maintenance is on,
+  /// and with [notify] tells [onMaintenance] so the maintenance page opens.
+  Future<bool> load({bool notify = true}) async {
     final result = await _repo.getSettings();
-    result.fold((_) {}, (settings) => _current = settings);
+    return result.fold((failure) => failure is MaintenanceFailure, (settings) {
+      _current = settings;
+      if (!settings.maintenanceMode) return false;
+      if (notify) {
+        onMaintenance?.call(
+          MaintenanceFailure(
+            messageEn: settings.maintenanceMessage ?? '',
+            messageAr: settings.maintenanceMessageAr ?? '',
+          ),
+        );
+      }
+      return true;
+    });
   }
 }

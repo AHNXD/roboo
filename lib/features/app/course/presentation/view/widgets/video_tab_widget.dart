@@ -33,6 +33,10 @@ class CourseVideosTab extends StatelessWidget {
   /// Forwarded to the player's header badge.
   final Color? topicColor;
 
+  /// Forwarded to the player, for lessons saved for offline.
+  final String courseTitle;
+  final String courseTitleAr;
+
   const CourseVideosTab({
     super.key,
     required this.courseId,
@@ -43,6 +47,8 @@ class CourseVideosTab extends StatelessWidget {
     this.isUnlocked = true,
     this.topicImageUrl = '',
     this.topicColor,
+    this.courseTitle = '',
+    this.courseTitleAr = '',
   });
 
   /// Only a preview whose video is actually uploaded can be played. Course 2's
@@ -137,6 +143,8 @@ class CourseVideosTab extends StatelessWidget {
             canMarkWatched: isUnlocked,
             topicImageUrl: topicImageUrl,
             topicColor: topicColor,
+            courseTitle: courseTitle,
+            courseTitleAr: courseTitleAr,
           ),
         ),
       ),

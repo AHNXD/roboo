@@ -89,7 +89,13 @@ Integration status per feature, endpoints and API quirks: `docs/api/feature-api-
   (or a backend message key such as `auth.code_expired`), rendered with `.tr(context)`.
 - **Requests**: start them in a cubit's `create` or in `initState`, never in `build`. Tabs of
   `MainScreen` are built on first open. Reuse `TopicsRepo.getTopics()`; it is cached.
-- **Network images**: pass `memCacheWidth` from `imageCacheWidth` (`CustomImageWidget` does it).
+- **Network images**: `CachedImage` or `CustomImageWidget` only, never `CachedNetworkImage` or `Image.network`
+  (a test checks). They keep the picture on the phone and limit how large it is decoded.
+- **Video**: `AppVideoPlayer` plays everything (HLS and MP4). Read `docs/video-player.md` before
+  changing it, `ImpellerBackend` in the manifest, or the texture flag in `MainActivity.kt`.
+- **Saved lessons** (`features/app/saved-lessons/`, `core/video/`): encrypted files per account, hidden
+  until the backend sends `download_options`. Same doc; backend contract in
+  `docs/api/offline-lessons-backend.md`.
 - **Prices**: show them with `formatPrice(context, amount)`; models keep the raw amount.
 - **DI**: every new repo is registered in `services_locater.dart`. Widgets never construct repos.
 - **Session**: sign-in paths call `SessionStore.save`, sign-out paths call `SessionStore.clear`;

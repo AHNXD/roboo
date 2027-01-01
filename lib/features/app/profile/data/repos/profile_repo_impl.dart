@@ -39,6 +39,30 @@ class ProfileRepoImpl implements ProfileRepo {
   }
 
   @override
+  Future<Either<Failure, ProfileModel>> completeProfile({
+    String? name,
+    String? birthdate,
+    String? gender,
+  }) async {
+    try {
+      // Only the missing details: an empty detail is saved at once, while
+      // re-sending a filled one would turn into an approval request.
+      final resp = await _apiServices.post(
+        endPoint: Urls.authProfile,
+        data: <String, dynamic>{
+          if (name != null && name.isNotEmpty) 'name': name,
+          if (birthdate != null && birthdate.isNotEmpty) 'birthdate': birthdate,
+          if (gender != null && gender.isNotEmpty) 'gender': gender,
+        },
+      );
+
+      return await _profileResultFromResponse(resp.statusCode, resp.data);
+    } catch (error) {
+      return left(ErrorHandler.handle(error));
+    }
+  }
+
+  @override
   Future<Either<Failure, ProfileModel>> updateFcmToken({
     required String fcmToken,
   }) async {
@@ -153,7 +177,13 @@ class ProfileRepoImpl implements ProfileRepo {
           ? profile.user
           : profile.user.mergeMissingFrom(cachedUser);
       await _cacheUser(user);
-      return right(ProfileModel(message: profile.message, user: user));
+      return right(
+        ProfileModel(
+          message: profile.message,
+          user: user,
+          pendingChange: profile.pendingChange,
+        ),
+      );
     }
 
     return left(

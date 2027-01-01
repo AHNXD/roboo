@@ -1,9 +1,37 @@
 import '../../../../../core/utils/api_media_url_resolver.dart';
 
+/// Where an order is. Staff move it along from the dashboard; a change is also
+/// pushed as an `order_status` notification. New orders start as [pending].
+enum OrderStatus {
+  pending,
+  confirmed,
+  shipped,
+  delivered,
+  cancelled;
+
+  /// Null for anything else, so an unknown future status shows no badge
+  /// instead of a wrong one.
+  static OrderStatus? tryParse(Object? raw) {
+    final value = raw?.toString().trim().toLowerCase();
+    for (final status in values) {
+      if (status.name == value) return status;
+    }
+    return null;
+  }
+
+  /// Translation key of the status label.
+  String get labelKey => 'order_status_$name';
+
+  /// Position on the way to the student: pending 0 … delivered 3. A cancelled
+  /// order is off that path.
+  int? get step => this == cancelled ? null : index;
+}
+
 class OrderModel {
   final int? id;
   final int? userId;
   final String totalPrice;
+  final OrderStatus? status;
   final String? createdAt;
   final String? updatedAt;
   final List<OrderItemModel> items;
@@ -13,6 +41,7 @@ class OrderModel {
     this.id,
     this.userId,
     required this.totalPrice,
+    this.status,
     this.createdAt,
     this.updatedAt,
     required this.items,
@@ -27,6 +56,7 @@ class OrderModel {
       id: _parseInt(json['id']),
       userId: _parseInt(json['user_id']),
       totalPrice: json['total_price']?.toString() ?? '',
+      status: OrderStatus.tryParse(json['status']),
       createdAt: json['created_at']?.toString(),
       updatedAt: json['updated_at']?.toString(),
       items: itemsData is List
@@ -40,6 +70,9 @@ class OrderModel {
           : null,
     );
   }
+
+  /// Pieces in the order, counting each item's quantity.
+  int get pieceCount => items.fold(0, (total, item) => total + item.quantity);
 
   String get displayDate {
     final date = DateTime.tryParse(createdAt ?? '');

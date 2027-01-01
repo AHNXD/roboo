@@ -48,8 +48,11 @@ class QuizResultScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) => QuizResultCubit(getit.get(), getit.get())
-        ..submitQuiz(quizId: args?.quizId, answers: args?.answers ?? const {}),
+      create: (_) => QuizResultCubit(
+        getit.get(),
+        getit.get(),
+        attempts: getit.get(),
+      )..submitQuiz(quizId: args?.quizId, answers: args?.answers ?? const {}),
       child: Scaffold(
         body: SafeArea(
           child: Stack(

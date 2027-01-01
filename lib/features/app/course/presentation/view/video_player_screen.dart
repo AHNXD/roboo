@@ -6,7 +6,11 @@ import 'package:roboo/core/utils/functions.dart';
 import 'package:roboo/core/utils/services_locater.dart';
 import 'package:roboo/core/widgets/app_video_player.dart';
 import 'package:roboo/core/widgets/secure_screen.dart';
+import 'package:roboo/core/widgets/video_frame.dart';
 import 'package:roboo/features/app/course/data/models/lesson_model.dart';
+import 'package:roboo/features/app/saved-lessons/presentation/view-model/saved_lessons_cubit/saved_lessons_cubit.dart';
+import 'package:roboo/features/app/saved-lessons/presentation/view/widgets/lesson_download_card.dart';
+import 'package:roboo/features/app/saved-lessons/presentation/view/widgets/saved_lesson_video.dart';
 import 'package:roboo/features/app/course/presentation/view-model/lesson_player_cubit/lesson_player_cubit.dart';
 import 'package:roboo/features/app/course/presentation/view/widgets/next_video_bottom_bar_widget.dart';
 import 'package:roboo/features/app/course/presentation/view/widgets/video_content_body_widget.dart';
@@ -29,6 +33,10 @@ class VideoPlayerArgs {
   /// The topic's colour for that badge; null keeps the neutral default.
   final Color? topicColor;
 
+  /// Kept with a lesson saved for offline, to group the saved lessons by.
+  final String courseTitle;
+  final String courseTitleAr;
+
   const VideoPlayerArgs({
     required this.courseId,
     required this.lessons,
@@ -36,6 +44,8 @@ class VideoPlayerArgs {
     this.canMarkWatched = true,
     this.topicImageUrl = '',
     this.topicColor,
+    this.courseTitle = '',
+    this.courseTitleAr = '',
   });
 }
 
@@ -51,13 +61,18 @@ class VideoPlayerScreen extends StatelessWidget {
     // Course video is paid content, so capture is blocked for as long as this
     // screen is on top and restored the moment it leaves.
     return SecureScreen(
-      child: BlocProvider(
-        create: (_) => LessonPlayerCubit(
-          courseRepo: getit.get(),
-          courseId: args.courseId,
-          lessons: args.lessons,
-          initialIndex: args.initialIndex,
-        ),
+      child: MultiBlocProvider(
+        providers: [
+          BlocProvider(
+            create: (_) => LessonPlayerCubit(
+              courseRepo: getit.get(),
+              courseId: args.courseId,
+              lessons: args.lessons,
+              initialIndex: args.initialIndex,
+            ),
+          ),
+          BlocProvider.value(value: getit.get<SavedLessonsCubit>()),
+        ],
         child: _VideoPlayerView(args: args),
       ),
     );
@@ -80,6 +95,7 @@ class _VideoPlayerView extends StatelessWidget {
       listener: (context, state) {
         showErrorMessage(context, state.actionErrorMsg!.tr(context));
         context.read<LessonPlayerCubit>().clearActionError();
+        if (state.isGone) Navigator.pop(context, state.hasMarkedAnyWatched);
       },
       builder: (context, state) {
         final cubit = context.read<LessonPlayerCubit>();
@@ -115,11 +131,7 @@ class _VideoPlayerView extends StatelessWidget {
                   ),
                 ),
 
-                SizedBox(
-                  height: MediaQuery.of(context).size.height * 0.3,
-                  width: double.infinity,
-                  child: _buildPlayerArea(context, cubit, lesson),
-                ),
+                VideoFrame(child: _buildPlayerArea(context, cubit, lesson)),
 
                 if (lesson != null)
                   Expanded(
@@ -131,6 +143,14 @@ class _VideoPlayerView extends StatelessWidget {
                           ? cubit.markCurrentWatched
                           : null,
                       onQuizClosed: cubit.reloadAfterQuiz,
+                      downloadCard: LessonDownloadCard(
+                        lesson: lesson,
+                        courseId: args.courseId,
+                        courseTitle: args.courseTitle,
+                        courseTitleAr: args.courseTitleAr,
+                        canMarkWatched: canMarkWatched,
+                        isWatched: cubit.isWatched(lesson),
+                      ),
                     ),
                   ),
               ],
@@ -154,16 +174,23 @@ class _VideoPlayerView extends StatelessWidget {
       return _placeholder(context, "video_not_available".tr(context));
     }
 
-    return AppVideoPlayer(
-      // Rebuilding on the lesson id keeps one controller per lesson instead of
-      // reusing a controller that is mid-playback.
+    final onCompleted = canMarkWatched ? cubit.markCurrentWatched : null;
+    final stream = AppVideoPlayer(
+      // One player per lesson. A new url under the same key is a renewed link
+      // to the same video, and keeps its position.
       key: ValueKey(lesson.id ?? lesson.videoUrl),
       url: lesson.videoUrl!,
       thumbnailUrl: lesson.videoThumbnail,
       // The signed url may simply have expired; refetching replaces it and the
-      // player re-initialises on the new one.
+      // player carries on from where it was.
       onFailed: cubit.refreshExpiredUrls,
-      onCompleted: canMarkWatched ? cubit.markCurrentWatched : null,
+      onCompleted: onCompleted,
+    );
+    return _LessonVideo(
+      key: ValueKey('source-${lesson.id ?? lesson.videoUrl}'),
+      lessonId: lesson.id,
+      stream: stream,
+      onCompleted: onCompleted,
     );
   }
 
@@ -187,6 +214,51 @@ class _VideoPlayerView extends StatelessWidget {
             style: GoogleFonts.cairo(color: Colors.white70),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Plays the copy saved on this phone when there is one, which costs no data,
+/// and the stream otherwise.
+///
+/// Decided once per lesson: a download that finishes while the lesson streams
+/// must not restart it.
+class _LessonVideo extends StatefulWidget {
+  final int? lessonId;
+  final Widget stream;
+  final VoidCallback? onCompleted;
+
+  const _LessonVideo({
+    super.key,
+    required this.lessonId,
+    required this.stream,
+    required this.onCompleted,
+  });
+
+  @override
+  State<_LessonVideo> createState() => _LessonVideoState();
+}
+
+class _LessonVideoState extends State<_LessonVideo> {
+  late bool _isFromDevice = _isSaved(context.read<SavedLessonsCubit>().state);
+
+  bool _isSaved(SavedLessonsState state) =>
+      state.lesson(widget.lessonId)?.isComplete ?? false;
+
+  @override
+  Widget build(BuildContext context) {
+    final lessonId = widget.lessonId;
+    if (!_isFromDevice || lessonId == null) return widget.stream;
+
+    return BlocListener<SavedLessonsCubit, SavedLessonsState>(
+      // Deleted while it was playing.
+      listenWhen: (_, state) => !_isSaved(state),
+      listener: (_, _) => setState(() => _isFromDevice = false),
+      child: SavedLessonVideo(
+        lessonId: lessonId,
+        onCompleted: widget.onCompleted,
+        fallback: widget.stream,
       ),
     );
   }

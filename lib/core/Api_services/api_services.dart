@@ -2,15 +2,21 @@ import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:pretty_dio_logger/pretty_dio_logger.dart';
 import 'package:roboo/features/auth/presentation/views/login/view/login_screen.dart';
+import '../device/device_identity.dart';
 import '../session/session_store.dart';
 import '../utils/cache_helper.dart';
 import '../utils/constats.dart';
+import 'app_gate_interceptor.dart';
 import 'auth_interceptor.dart';
 import 'urls.dart';
 
 class ApiServices {
   final Dio _dio;
   final SessionStore _session;
+  final DeviceIdentity? _deviceIdentity;
+
+  /// Sent on every request: the API binds an account to one phone by it.
+  static const String deviceIdHeader = 'X-Device-Id';
 
   /// Uploads carry an image, so they get a longer window than an ordinary
   /// request before the app gives up on them.
@@ -18,7 +24,16 @@ class ApiServices {
 
   /// [logRequests] defaults to debug builds only: request bodies carry
   /// passwords and OTP codes, and the device log is readable on many phones.
-  ApiServices(this._dio, this._session, {bool logRequests = kDebugMode}) {
+  ///
+  /// [gate] reacts to app-wide answers (maintenance, a device or profile
+  /// block); without one those errors only reach the caller.
+  ApiServices(
+    this._dio,
+    this._session, {
+    bool logRequests = kDebugMode,
+    DeviceIdentity? deviceIdentity,
+    AppGateHandler? gate,
+  }) : _deviceIdentity = deviceIdentity {
     _dio.options.baseUrl = Urls.baseUrl;
     // Dio applies no timeout of its own: without these a stalled request hangs
     // forever behind a spinner with nothing the user can act on. The receive
@@ -43,6 +58,7 @@ class ApiServices {
         ),
       );
     }
+    if (gate != null) _dio.interceptors.add(AppGateInterceptor(gate));
     _dio.interceptors.add(
       AuthInterceptor(
         clearSession: _session.clear,
@@ -80,6 +96,11 @@ class ApiServices {
 
     if (token != null && token.isNotEmpty) {
       headers['Authorization'] = 'Bearer $token';
+    }
+
+    final identity = _deviceIdentity;
+    if (identity != null) {
+      headers[deviceIdHeader] = identity.current ?? await identity.load();
     }
     return headers;
   }

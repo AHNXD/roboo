@@ -4,11 +4,16 @@ class LoginResponseModel {
   final bool mustVerify;
   final LoginUserModel user;
 
+  /// Set by `auth/reset-password` when the password changed but the account
+  /// is bound to another phone (`auth.device_mismatch`): there is no token.
+  final String? deviceBlocked;
+
   const LoginResponseModel({
     required this.message,
     required this.token,
     required this.mustVerify,
     required this.user,
+    this.deviceBlocked,
   });
 
   factory LoginResponseModel.fromJson(Map<String, dynamic> json) {
@@ -25,6 +30,7 @@ class LoginResponseModel {
       token: data['token']?.toString() ?? '',
       mustVerify: _mustVerify(data),
       user: LoginUserModel.fromJson(userJson),
+      deviceBlocked: _nonEmpty(data['device_blocked']),
     );
   }
 
@@ -40,6 +46,11 @@ class LoginResponseModel {
 
     final verifiedAt = user['email_verified_at'];
     return verifiedAt == null || verifiedAt.toString().trim().isEmpty;
+  }
+
+  static String? _nonEmpty(dynamic value) {
+    final text = value?.toString().trim();
+    return (text == null || text.isEmpty || text == 'null') ? null : text;
   }
 
   static bool _boolFromJson(dynamic value) {
@@ -74,6 +85,11 @@ class LoginUserModel {
   final String? createdAt;
   final String? updatedAt;
 
+  /// False while the backend still wants details ([missingFields]: `name`,
+  /// `birthdate`, `gender`). An answer without the key counts as complete.
+  final bool profileComplete;
+  final List<String> missingFields;
+
   const LoginUserModel({
     this.id,
     this.name,
@@ -91,6 +107,8 @@ class LoginUserModel {
     this.image,
     this.createdAt,
     this.updatedAt,
+    this.profileComplete = true,
+    this.missingFields = const [],
   });
 
   factory LoginUserModel.fromJson(Map<String, dynamic> json) {
@@ -111,6 +129,10 @@ class LoginUserModel {
       image: json['image']?.toString(),
       createdAt: json['created_at']?.toString(),
       updatedAt: json['updated_at']?.toString(),
+      profileComplete: json['profile_complete'] == null
+          ? true
+          : LoginResponseModel._boolFromJson(json['profile_complete']),
+      missingFields: _stringListFromJson(json['missing_fields']),
     );
   }
 
@@ -132,6 +154,8 @@ class LoginUserModel {
       'image': image,
       'created_at': createdAt,
       'updated_at': updatedAt,
+      'profile_complete': profileComplete,
+      'missing_fields': missingFields,
     };
   }
 

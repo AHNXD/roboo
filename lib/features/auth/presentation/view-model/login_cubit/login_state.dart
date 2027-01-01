@@ -36,3 +36,15 @@ final class LoginError extends LoginState {
   @override
   List<Object> get props => [errorMsg];
 }
+
+/// `403 auth.device_mismatch`: the account belongs to another phone. The
+/// screen offers to move it here, with what the student typed.
+final class LoginDeviceMismatch extends LoginState {
+  final String email;
+  final String password;
+
+  const LoginDeviceMismatch({this.email = '', this.password = ''});
+
+  @override
+  List<Object> get props => [email, password];
+}
