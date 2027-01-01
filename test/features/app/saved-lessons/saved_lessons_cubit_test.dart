@@ -133,7 +133,18 @@ void main() {
     delays = [];
     now = DateTime(2027, 1, 10);
   });
-  tearDown(() => root.deleteSync(recursive: true));
+  tearDown(() async {
+    // A write the cubit did not wait for can still land in the folder while it
+    // is being deleted.
+    for (var tries = 0; root.existsSync(); tries++) {
+      try {
+        root.deleteSync(recursive: true);
+      } on FileSystemException {
+        if (tries == 20) rethrow;
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+      }
+    }
+  });
 
   SavedLessonsCubit open({
     int? userId = 5,
@@ -237,6 +248,39 @@ void main() {
     expect(delays, [0, 1, 2, 3, 4, 5, 6, 7]);
     downloader.last.finish();
     await until(() => statusOf(cubit, 1) == SavedLessonStatus.complete);
+  });
+
+  test('a busy server is waited out for as long as it asks', () async {
+    final link = links.answer;
+    links.answer = () => left(
+      const RateLimitedFailure(
+        'too_many_requests',
+        retryAfter: Duration(milliseconds: 5),
+      ),
+    );
+    final cubit = open(delay: const Duration(minutes: 1));
+    await cubit.download(_lesson(1));
+    await until(() => links.asked.length > 6);
+    expect(statusOf(cubit, 1), SavedLessonStatus.downloading);
+    expect(delays, isEmpty, reason: 'the wait is the server\'s, not ours');
+
+    links.answer = link;
+    await until(() => downloader.transfers.isNotEmpty);
+    downloader.last.finish();
+    await until(() => statusOf(cubit, 1) == SavedLessonStatus.complete);
+  });
+
+  test('a lost connection does not use up the refusals', () async {
+    final cubit = open();
+    await cubit.download(_lesson(1));
+    for (var i = 1; i <= 5; i++) {
+      await until(() => downloader.transfers.length == i);
+      downloader.last.end(TransferOutcome.offline);
+    }
+    await until(() => downloader.transfers.length == 6);
+    downloader.last.end(TransferOutcome.refused);
+    await until(() => downloader.transfers.length == 7);
+    expect(statusOf(cubit, 1), isNot(SavedLessonStatus.failed));
   });
 
   test('a refusing server is given up on, and retry starts fresh', () async {

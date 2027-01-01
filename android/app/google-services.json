@@ -22,6 +22,14 @@
           }
         },
         {
+          "client_id": "775735976598-hpbv0k0tv730kj0l6f0nb6157c130qui.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "sy.techtoc.roboo",
+            "certificate_hash": "6474d012e9a4b9652b60509b67100db899ae028c"
+          }
+        },
+        {
           "client_id": "775735976598-r6j2bgaakkvt4ned9rl4g8f77gkmkdbk.apps.googleusercontent.com",
           "client_type": 3
         }

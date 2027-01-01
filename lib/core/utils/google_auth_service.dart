@@ -1,5 +1,6 @@
 import 'dart:developer';
 
+import 'package:flutter/foundation.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 
 /// Result of asking the user to pick a Google account.
@@ -73,7 +74,22 @@ class GoogleAuthService {
     } on GoogleSignInException catch (error) {
       log('Google sign-in failed: ${error.code} ${error.description}');
 
-      return switch (error.code) {
+      return resultOf(error);
+    } catch (error) {
+      log('Google sign-in failed: $error');
+      return const GoogleAuthFailure('auth.google_login_failed');
+    }
+  }
+
+  @visibleForTesting
+  static GoogleAuthResult resultOf(GoogleSignInException error) =>
+      switch (error.code) {
+        // Android also says "canceled" when the key that signed this build is
+        // not registered in Firebase. Taken for the user's own cancel, the
+        // button did nothing and said nothing.
+        GoogleSignInExceptionCode.canceled
+            when error.description?.contains('reauth failed') ?? false =>
+          const GoogleAuthFailure('google_login_unavailable'),
         GoogleSignInExceptionCode.canceled => const GoogleAuthCancelled(),
         GoogleSignInExceptionCode.interrupted ||
         GoogleSignInExceptionCode.uiUnavailable => const GoogleAuthFailure(
@@ -84,11 +100,6 @@ class GoogleAuthService {
           const GoogleAuthFailure('google_login_unavailable'),
         _ => const GoogleAuthFailure('auth.google_login_failed'),
       };
-    } catch (error) {
-      log('Google sign-in failed: $error');
-      return const GoogleAuthFailure('auth.google_login_failed');
-    }
-  }
 
   /// Lets the account chooser appear again on the next sign-in.
   Future<void> signOut() async {

@@ -16,14 +16,19 @@ class SavedLessonVideo extends StatefulWidget {
   final int lessonId;
   final VoidCallback? onCompleted;
 
-  /// Shown instead of the reason when the copy cannot play, e.g. the stream.
-  final Widget? fallback;
+  /// See [AppVideoPlayer.position].
+  final ValueNotifier<Duration>? position;
+
+  /// Told why the copy cannot play, as a translation key, for an owner that
+  /// has something else to show. Without it the reason is shown here.
+  final ValueChanged<String>? onUnavailable;
 
   const SavedLessonVideo({
     super.key,
     required this.lessonId,
     this.onCompleted,
-    this.fallback,
+    this.position,
+    this.onUnavailable,
   });
 
   @override
@@ -64,6 +69,7 @@ class _SavedLessonVideoState extends State<SavedLessonVideo> {
       _problem = problem;
     });
     old?.close();
+    if (problem != null) widget.onUnavailable?.call(problem);
   }
 
   @override
@@ -76,20 +82,19 @@ class _SavedLessonVideoState extends State<SavedLessonVideo> {
   Widget build(BuildContext context) {
     final problem = _problem;
     if (problem != null) {
-      return widget.fallback ??
-          ColoredBox(
-            color: Colors.black,
-            child: Center(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 24),
-                child: Text(
-                  problem.tr(context),
-                  textAlign: TextAlign.center,
-                  style: GoogleFonts.cairo(color: Colors.white70),
-                ),
-              ),
+      return ColoredBox(
+        color: Colors.black,
+        child: Center(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 24),
+            child: Text(
+              problem.tr(context),
+              textAlign: TextAlign.center,
+              style: GoogleFonts.cairo(color: Colors.white70),
             ),
-          );
+          ),
+        ),
+      );
     }
 
     final server = _server;
@@ -104,6 +109,7 @@ class _SavedLessonVideoState extends State<SavedLessonVideo> {
     return AppVideoPlayer(
       url: server.url,
       isFromDevice: true,
+      position: widget.position,
       onFailed: _open,
       onCompleted: widget.onCompleted,
     );

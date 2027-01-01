@@ -4,7 +4,9 @@ import 'package:roboo/core/utils/colors.dart';
 
 class SuggestionChipsList extends StatelessWidget {
   final List<String> suggestions;
-  final Function(String) onSelect;
+
+  /// Null while no question can be sent.
+  final ValueChanged<String>? onSelect;
 
   const SuggestionChipsList({
     super.key,
@@ -14,6 +16,7 @@ class SuggestionChipsList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final onSelect = this.onSelect;
     return SizedBox(
       height: 46,
       child: ListView.separated(
@@ -26,7 +29,7 @@ class SuggestionChipsList extends StatelessWidget {
           return Padding(
             padding: const EdgeInsets.symmetric(vertical: 4.0),
             child: GestureDetector(
-              onTap: () => onSelect(text),
+              onTap: onSelect == null ? null : () => onSelect(text),
               child: Container(
                 padding: const EdgeInsets.symmetric(
                   horizontal: 16,
@@ -47,7 +50,9 @@ class SuggestionChipsList extends StatelessWidget {
                 child: Text(
                   text,
                   style: TextStyle(
-                    color: AppColors.primaryColors.withValues(alpha: 0.8),
+                    color: AppColors.primaryColors.withValues(
+                      alpha: onSelect == null ? 0.4 : 0.8,
+                    ),
                     fontWeight: FontWeight.bold,
                     fontSize: 12,
                   ),

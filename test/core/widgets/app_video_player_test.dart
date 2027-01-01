@@ -130,6 +130,7 @@ void main() {
     String link = _master,
     bool Function(Uri url)? isBroken,
     bool isFromDevice = false,
+    ValueNotifier<Duration>? position,
   }) async {
     backend = _FakeBackend(tester.binding.clock.now);
     if (isBroken != null) backend.isBroken = isBroken;
@@ -157,6 +158,7 @@ void main() {
                     url: link,
                     backend: backend,
                     isFromDevice: isFromDevice,
+                    position: position,
                     onFailed: () => failures++,
                     onCompleted: () => completions++,
                   ),
@@ -229,6 +231,29 @@ void main() {
     expect(backend.last.value.isPlaying, isTrue);
     expect(first.disposed, isTrue);
     expect(CacheHelper.getData(key: 'preferredVideoHeight'), 720);
+    await close(tester);
+  });
+
+  testWidgets('the next player carries on where this one was', (tester) async {
+    final position = ValueNotifier(Duration.zero);
+    await pumpPlayer(tester, position: position);
+    backend.last.at(const Duration(minutes: 4));
+    await close(tester);
+
+    // The saved copy of the same lesson.
+    await pumpPlayer(
+      tester,
+      link: 'http://127.0.0.1:1/v.mp4',
+      isFromDevice: true,
+      position: position,
+    );
+    expect(backend.last.seeks, [const Duration(minutes: 4)]);
+
+    backend.last.value = backend.last.value.copyWith(
+      position: const Duration(minutes: 10),
+      isCompleted: true,
+    );
+    expect(position.value, Duration.zero, reason: 'watched to the end');
     await close(tester);
   });
 

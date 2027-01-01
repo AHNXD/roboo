@@ -43,8 +43,7 @@ class Urls {
   static String courseMarkWatched(int courseId) =>
       "courses/$courseId/mark-watched";
 
-  /// Not live yet: specified in `docs/api/offline-lessons-backend.md`. Only
-  /// called for lessons that carry `download_options`.
+  /// Only called for lessons that carry `download_options`.
   static String lessonDownload(int lessonId) => "lessons/$lessonId/download";
   static const String couponsApply = "coupons/apply";
   static const String products = "products";
@@ -70,6 +69,7 @@ class Urls {
   static const String quizzes = "quizzes";
   static String quizDetails(int quizId) => "quizzes/$quizId";
   static String quizSubmit(int quizId) => "quizzes/$quizId/submit";
+  static const String assistantChat = "assistant/chat";
 
   // protected shop endpoints
   static const String cart = "cart";

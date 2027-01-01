@@ -29,7 +29,7 @@ Exact code templates for each layer: `references/patterns.md`.
 
 `lib/core/Api_services/urls.dart` groups paths by area (`// current auth endpoints`, `// protected shop endpoints`, …); add new paths to the matching group as `static const`. Never hardcode a path string inside a repository.
 
-If the collection has no endpoint for what the UI needs, stop and report it. Do not invent endpoints — there is no backend for `games` or `roboo-ai`.
+If the collection has no endpoint for what the UI needs, stop and report it. Do not invent endpoints — there is no backend for `games`.
 
 ## The six edits every integration makes
 

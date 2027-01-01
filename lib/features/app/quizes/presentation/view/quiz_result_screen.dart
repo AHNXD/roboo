@@ -7,6 +7,7 @@ import 'package:roboo/core/utils/colors.dart';
 import 'package:roboo/core/utils/services_locater.dart';
 import 'package:roboo/core/widgets/dot_background.dart';
 import 'package:roboo/core/widgets/primary_button.dart';
+import 'package:roboo/core/widgets/secure_screen.dart';
 import 'package:roboo/core/widgets/status_display_widget.dart';
 import 'package:roboo/features/app/quizes/data/models/question_model.dart';
 import 'package:roboo/features/app/quizes/data/models/quiz_result_model.dart';
@@ -53,36 +54,41 @@ class QuizResultScreen extends StatelessWidget {
         getit.get(),
         attempts: getit.get(),
       )..submitQuiz(quizId: args?.quizId, answers: args?.answers ?? const {}),
-      child: Scaffold(
-        body: SafeArea(
-          child: Stack(
-            children: [
-              const Positioned.fill(child: DotBackground()),
+      // It lists the questions with their right answers.
+      child: SecureScreen(child: _page()),
+    );
+  }
 
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 24.0),
-                child: BlocBuilder<QuizResultCubit, QuizResultState>(
-                  builder: (context, state) {
-                    return switch (state) {
-                      QuizResultInitial() ||
-                      QuizResultLoading() => StatusDisplayWidget(
-                        message: "quiz_submitting".tr(context),
-                        withAnimation: true,
-                      ),
-                      QuizResultError(:final errorMsg) => _ErrorView(
-                        message: errorMsg.tr(context),
-                      ),
-                      QuizResultLoaded(:final result) => _ResultView(
-                        result: result,
-                        quizId: args?.quizId,
-                        questions: args?.questions ?? const [],
-                      ),
-                    };
-                  },
-                ),
+  Widget _page() {
+    return Scaffold(
+      body: SafeArea(
+        child: Stack(
+          children: [
+            const Positioned.fill(child: DotBackground()),
+
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 24.0),
+              child: BlocBuilder<QuizResultCubit, QuizResultState>(
+                builder: (context, state) {
+                  return switch (state) {
+                    QuizResultInitial() ||
+                    QuizResultLoading() => StatusDisplayWidget(
+                      message: "quiz_submitting".tr(context),
+                      withAnimation: true,
+                    ),
+                    QuizResultError(:final errorMsg) => _ErrorView(
+                      message: errorMsg.tr(context),
+                    ),
+                    QuizResultLoaded(:final result) => _ResultView(
+                      result: result,
+                      quizId: args?.quizId,
+                      questions: args?.questions ?? const [],
+                    ),
+                  };
+                },
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

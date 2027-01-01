@@ -30,28 +30,13 @@ final class QuizReady extends QuizState {
   List<Object?> get props => [quiz.id];
 }
 
-final class QuizQuestionLoaded extends QuizState {
-  final QuestionModel question;
-  final int questionIndex;
-  final int totalQuestions;
-  final int? selectedAnswerId;
-
+/// The clock is running: a question is open, or the list of answers.
+sealed class QuizRunning extends QuizState {
   /// Null when the quiz carries no `time_limit` — an untimed quiz shows no
   /// countdown rather than a frozen one.
   final int? remainingSeconds;
 
-  final bool isSubmitting;
-
-  const QuizQuestionLoaded({
-    required this.question,
-    required this.questionIndex,
-    required this.totalQuestions,
-    required this.selectedAnswerId,
-    this.remainingSeconds,
-    this.isSubmitting = false,
-  });
-
-  bool get isLastQuestion => questionIndex >= totalQuestions - 1;
+  const QuizRunning({this.remainingSeconds});
 
   bool get isTimed => remainingSeconds != null;
 
@@ -64,6 +49,46 @@ final class QuizQuestionLoaded extends QuizState {
     final seconds = (total % 60).toString().padLeft(2, '0');
     return '$minutes:$seconds';
   }
+}
+
+/// Every question with the chosen answer, before handing in. Any of them can
+/// be opened again.
+final class QuizReviewing extends QuizRunning {
+  final List<QuestionModel> questions;
+
+  /// Question id to chosen answer id.
+  final Map<int, int> answers;
+
+  const QuizReviewing({
+    required this.questions,
+    required this.answers,
+    super.remainingSeconds,
+  });
+
+  @override
+  List<Object?> get props => [questions, answers, remainingSeconds];
+}
+
+final class QuizQuestionLoaded extends QuizRunning {
+  final QuestionModel question;
+  final int questionIndex;
+  final int totalQuestions;
+  final int? selectedAnswerId;
+
+  /// Opened from the review: the button leads back there, not to the next
+  /// question.
+  final bool isReviewing;
+
+  const QuizQuestionLoaded({
+    required this.question,
+    required this.questionIndex,
+    required this.totalQuestions,
+    required this.selectedAnswerId,
+    super.remainingSeconds,
+    this.isReviewing = false,
+  });
+
+  bool get isLastQuestion => questionIndex >= totalQuestions - 1;
 
   @override
   List<Object?> get props => [
@@ -72,7 +97,7 @@ final class QuizQuestionLoaded extends QuizState {
     totalQuestions,
     selectedAnswerId,
     remainingSeconds,
-    isSubmitting,
+    isReviewing,
   ];
 }
 

@@ -3,6 +3,9 @@ import 'package:roboo/core/utils/assets_data.dart';
 import 'package:roboo/core/utils/colors.dart';
 import 'package:roboo/features/app/roboo-ai/data/models/message_model.dart';
 
+/// How far a bubble's tail sticks out.
+const double _tailWidth = 12.0;
+
 class ChatBubble extends StatelessWidget {
   final ChatMessage message;
 
@@ -10,90 +13,100 @@ class ChatBubble extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isUser = message.isUser;
+    final text = Text(
+      message.text,
+      textDirection:
+          chatTextDirection(message.text) ?? Directionality.of(context),
+      style: TextStyle(
+        color: message.isUser ? Colors.white : Colors.black87,
+        fontSize: 14,
+        height: message.isUser ? null : 1.6,
+      ),
+    );
 
-    // Get the app's current text direction (LTR or RTL) to format the text properly inside the bubbles
-    final appDirection = Directionality.of(context);
+    if (!message.isUser) return RobotBubble(child: text);
 
-    // 1. Use absolute Alignment (Not Directional) so they NEVER swap sides
-    final align = isUser ? Alignment.centerRight : Alignment.centerLeft;
-    final bgColor = isUser ? AppColors.primaryColors : const Color(0xFFE8ECEC);
-    final textColor = isUser ? Colors.white : Colors.black87;
-
-    const double tailWidth = 12.0;
-
-    if (!isUser) {
-      // AI Message with Icon
-      return Padding(
-        padding: const EdgeInsets.only(bottom: 16.0),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          // Force the Row itself to layout LTR so the Robot Avatar is ALWAYS on the Left
-          textDirection: TextDirection.ltr,
-          children: [
-            Image.asset(AssetsData.flyingRoboo, width: 40),
-            const SizedBox(width: 8),
-            Expanded(
-              child: ClipPath(
-                clipper: ChatBubbleClipper(isSender: false), // Left Tail
-                child: Container(
-                  // Absolute padding (Left tail always gets the extra padding)
-                  padding: const EdgeInsets.only(
-                    left: 16 + tailWidth,
-                    right: 16,
-                    top: 14,
-                    bottom: 14,
-                  ),
-                  color: bgColor,
-                  // Restore the correct language direction for the text inside
-                  child: Directionality(
-                    textDirection: appDirection,
-                    child: Text(
-                      message.text,
-                      style: TextStyle(
-                        color: textColor,
-                        fontSize: 14,
-                        height: 1.6,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ),
-      );
-    }
-
-    // User Message
+    // Absolute alignment (not directional), so the sides never swap.
     return Align(
-      alignment: align,
+      alignment: Alignment.centerRight,
       child: Container(
-        // Absolute margin (Always push from the left)
         margin: const EdgeInsets.only(bottom: 16, left: 50),
         child: ClipPath(
-          clipper: ChatBubbleClipper(isSender: true), // Right Tail
+          clipper: ChatBubbleClipper(isSender: true),
           child: Container(
-            // Absolute padding (Right tail always gets the extra padding)
             padding: const EdgeInsets.only(
               left: 20,
-              right: 20 + tailWidth,
+              right: 20 + _tailWidth,
               top: 14,
               bottom: 14,
             ),
-            color: bgColor,
-            child: Directionality(
-              textDirection: appDirection,
-              child: Text(
-                message.text,
-                style: TextStyle(color: textColor, fontSize: 14),
-              ),
-            ),
+            color: AppColors.primaryColors,
+            child: text,
           ),
         ),
       ),
     );
   }
+}
+
+/// The assistant's side of the chat: the robot, always on the left, and a
+/// bubble around [child].
+class RobotBubble extends StatelessWidget {
+  final Widget child;
+  final Color color;
+
+  const RobotBubble({
+    super.key,
+    required this.child,
+    this.color = const Color(0xFFE8ECEC),
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 16.0),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        textDirection: TextDirection.ltr,
+        children: [
+          Image.asset(
+            AssetsData.flyingRoboo,
+            width: 40,
+            excludeFromSemantics: true,
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: ClipPath(
+              clipper: ChatBubbleClipper(isSender: false),
+              child: Container(
+                padding: const EdgeInsets.only(
+                  left: 16 + _tailWidth,
+                  right: 16,
+                  top: 14,
+                  bottom: 14,
+                ),
+                color: color,
+                child: child,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+final _arabicLetters = RegExp(r'[\u0620-\u064A\u066E-\u06D3]');
+final _latinLetters = RegExp(r'[A-Za-z]');
+
+/// The direction [text] is mostly written in, which need not be the app's: the
+/// assistant answers in the language it was asked in. Null without letters.
+TextDirection? chatTextDirection(String text) {
+  final arabic = _arabicLetters.allMatches(text).length;
+  final latin = _latinLetters.allMatches(text).length;
+  if (arabic == 0 && latin == 0) return null;
+  // Arabic replies are full of English terms, so a third is enough.
+  return arabic * 2 >= latin ? TextDirection.rtl : TextDirection.ltr;
 }
 
 // ---------------------------------------------------------

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:roboo/core/Api_services/api_services.dart';
@@ -90,5 +92,37 @@ void main() {
     );
     // Today's API sends nothing, and the lesson page then offers nothing.
     expect(LessonModel.fromJson({'id': 1}).downloadOptions, isEmpty);
+  });
+
+  test('the debug log never shows the link', () async {
+    final printed = StringBuffer();
+    await runZoned(
+      () async {
+        final dio = Dio()
+          ..httpClientAdapter = FakeHttpAdapter({
+            path: const FakeReply(200, {
+              'success': true,
+              'data': {'url': 'https://cdn.example.com/v.mp4?token=secret'},
+            }),
+            'faqs': const FakeReply(200, {'data': 'ordinary answer'}),
+          });
+        final api = ApiServices(
+          dio,
+          SessionStore(FakeTokenVault()),
+          logRequests: true,
+        );
+        await LessonDownloadsRepoImpl(
+          api,
+        ).getLink(lessonId: 172, quality: '720p');
+        await api.get(endPoint: 'faqs');
+      },
+      zoneSpecification: ZoneSpecification(
+        print: (_, _, _, line) => printed.writeln(line),
+      ),
+    );
+    expect('$printed', contains('ordinary answer'));
+    expect('$printed', contains('lessons/172/download'));
+    expect('$printed', isNot(contains('cdn.example.com')));
+    expect('$printed', isNot(contains('secret')));
   });
 }

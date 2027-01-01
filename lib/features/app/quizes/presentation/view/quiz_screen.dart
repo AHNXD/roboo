@@ -10,12 +10,14 @@ import 'package:roboo/core/widgets/exit_app_dialog.dart';
 import 'package:roboo/core/widgets/media_preview_widget.dart';
 import 'package:roboo/core/widgets/primary_button.dart';
 import 'package:roboo/core/widgets/robot_message_bubble.dart';
+import 'package:roboo/core/widgets/secure_screen.dart';
 import 'package:roboo/core/widgets/status_display_widget.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:roboo/core/utils/app_localizations.dart';
 import 'package:roboo/features/app/quizes/data/models/quiz_model.dart';
 import 'package:roboo/features/app/quizes/presentation/view-model/quiz_cubit/quiz_cubit.dart';
 import 'package:roboo/features/app/quizes/presentation/view/quiz_result_screen.dart';
+import 'package:roboo/features/app/quizes/presentation/view/widgets/quiz_review_view.dart';
 import 'package:roboo/features/app/quizes/presentation/view/widgets/quize_option_item_widget.dart';
 
 import '../../../../auth/presentation/views/widgets/step_progress_bar.dart';
@@ -51,95 +53,124 @@ class QuizScreen extends StatelessWidget {
     return BlocProvider(
       create: (_) =>
           QuizCubit(getit.get(), attempts: getit.get())..getQuiz(quizId),
-      child: Scaffold(
-        body: SafeArea(
-          child: Stack(
-            children: [
-              const Positioned.fill(child: DotBackground()),
+      // Questions must not be passed on to those who have not taken it yet.
+      child: SecureScreen(child: _page()),
+    );
+  }
 
-              BlocConsumer<QuizCubit, QuizState>(
-                listener: (context, state) {
-                  if (state is QuizCompleted) {
-                    if (state.isTimeUp) {
-                      showErrorMessage(context, "quiz_time_up".tr(context));
-                    }
-                    _openResult(context, state);
-                  } else if (state is QuizError && state.isGone) {
-                    showErrorMessage(
-                      context,
-                      "item_no_longer_available".tr(context),
-                    );
-                    Navigator.pop(context);
-                  } else if (state is QuizTimeExpired) {
-                    // Nothing was answered, so there is no result to show.
+  Widget _page() {
+    return Scaffold(
+      body: SafeArea(
+        child: Stack(
+          children: [
+            const Positioned.fill(child: DotBackground()),
+
+            BlocConsumer<QuizCubit, QuizState>(
+              listener: (context, state) {
+                if (state is QuizCompleted ||
+                    state is QuizTimeExpired ||
+                    state is QuizError) {
+                  _closeWhatIsOnTop(context);
+                }
+                if (state is QuizCompleted) {
+                  if (state.isTimeUp) {
                     showErrorMessage(context, "quiz_time_up".tr(context));
-                    Navigator.pop(context);
                   }
-                },
-                builder: (context, state) {
-                  return Column(
-                    children: [
-                      const SizedBox(height: 10),
+                  _openResult(context, state);
+                } else if (state is QuizError && state.isGone) {
+                  showErrorMessage(
+                    context,
+                    "item_no_longer_available".tr(context),
+                  );
+                  Navigator.pop(context);
+                } else if (state is QuizTimeExpired) {
+                  // Nothing was answered, so there is no result to show.
+                  showErrorMessage(context, "quiz_time_up".tr(context));
+                  Navigator.pop(context);
+                }
+              },
+              builder: (context, state) {
+                return Column(
+                  children: [
+                    const SizedBox(height: 10),
 
-                      if (state is QuizReady)
-                        Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 24.0,
-                            vertical: 10,
-                          ),
-                          child: Align(
-                            alignment: AlignmentDirectional.centerStart,
-                            child: CustomBackButton(
-                              onTap: () => Navigator.pop(context),
-                              isWhite: true,
-                            ),
-                          ),
+                    if (state is QuizReady)
+                      Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 24.0,
+                          vertical: 10,
                         ),
-
-                      if (state is QuizQuestionLoaded)
-                        Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 24.0,
-                            vertical: 10,
+                        child: Align(
+                          alignment: AlignmentDirectional.centerStart,
+                          child: CustomBackButton(
+                            onTap: () => Navigator.pop(context),
+                            isWhite: true,
                           ),
-                          child: Row(
-                            children: [
-                              CustomBackButton(
-                                onTap: () => Navigator.pop(context),
-                                isWhite: true,
-                              ),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: StepProgressBar(
-                                  currentStep: state.questionIndex + 1,
-                                  totalSteps: state.totalQuestions,
-                                ),
-                              ),
-                              if (state.isTimed) ...[
-                                const SizedBox(width: 12),
-                                _CountdownPill(state: state),
-                              ],
-                            ],
-                          ),
-                        ),
-
-                      Expanded(
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 24.0),
-                          child: _buildBody(context, state),
                         ),
                       ),
 
-                      const SizedBox(height: 20),
-                    ],
-                  );
-                },
-              ),
-            ],
-          ),
+                    if (state is QuizRunning)
+                      Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 24.0,
+                          vertical: 10,
+                        ),
+                        child: Row(
+                          children: [
+                            CustomBackButton(
+                              onTap: () => Navigator.pop(context),
+                              isWhite: true,
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: switch (state) {
+                                QuizQuestionLoaded() => StepProgressBar(
+                                  currentStep: state.questionIndex + 1,
+                                  totalSteps: state.totalQuestions,
+                                ),
+                                QuizReviewing() => Text(
+                                  'quiz_review'.tr(context),
+                                  style: GoogleFonts.cairo(
+                                    fontSize: 18,
+                                    fontWeight: FontWeight.bold,
+                                    color: AppColors.primaryTwoColors,
+                                  ),
+                                ),
+                              },
+                            ),
+                            if (state.isTimed) ...[
+                              const SizedBox(width: 12),
+                              _CountdownPill(state: state),
+                            ],
+                          ],
+                        ),
+                      ),
+
+                    Expanded(
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 24.0),
+                        child: _buildBody(context, state),
+                      ),
+                    ),
+
+                    const SizedBox(height: 20),
+                  ],
+                );
+              },
+            ),
+          ],
         ),
       ),
     );
+  }
+
+  /// The time can run out under a question's full-screen picture or the
+  /// "finish?" dialog. Left open, they would be what the next step replaces or
+  /// closes, and the finished quiz would stay behind the result.
+  void _closeWhatIsOnTop(BuildContext context) {
+    final quizRoute = ModalRoute.of(context);
+    if (quizRoute == null) return;
+    Navigator.popUntil(context, (route) => route == quizRoute);
   }
 
   /// Replaces the quiz so the finished attempt is not left on the back stack.
@@ -179,6 +210,11 @@ class QuizScreen extends StatelessWidget {
         onStart: context.read<QuizCubit>().start,
       ),
       QuizQuestionLoaded() => _QuestionView(state: state),
+      QuizReviewing() => QuizReviewView(
+        state: state,
+        onEdit: context.read<QuizCubit>().editQuestion,
+        onFinish: context.read<QuizCubit>().finish,
+      ),
     };
   }
 }
@@ -192,7 +228,7 @@ class _QuestionView extends StatelessWidget {
   /// student is asked first, since answers cannot be changed afterwards.
   Future<void> _next(BuildContext context, QuizCubit quizCubit) async {
     if (state.selectedAnswerId == null) return;
-    if (!state.isLastQuestion) {
+    if (!state.isLastQuestion || state.isReviewing) {
       quizCubit.goToNextQuestion();
       return;
     }
@@ -204,7 +240,7 @@ class _QuestionView extends StatelessWidget {
       cancelLabel: 'quiz_finish_review'.tr(context),
       icon: Icons.flag_rounded,
     );
-    if (confirmed) quizCubit.goToNextQuestion();
+    confirmed ? quizCubit.goToNextQuestion() : quizCubit.review();
   }
 
   @override
@@ -271,7 +307,9 @@ class _QuestionView extends StatelessWidget {
         // Answers are no longer graded here — the backend stopped sending the
         // key — so picking one and moving on is the whole interaction.
         PrimaryButton(
-          text: state.isLastQuestion
+          text: state.isReviewing
+              ? "quiz_back_to_review".tr(context)
+              : state.isLastQuestion
               ? "finish_quiz".tr(context)
               : "next".tr(context),
           backgroundColor: state.selectedAnswerId == null
@@ -293,7 +331,7 @@ class _QuestionView extends StatelessWidget {
 /// The remaining time. Turns red for the last minute so the student notices
 /// before the quiz submits itself.
 class _CountdownPill extends StatelessWidget {
-  final QuizQuestionLoaded state;
+  final QuizRunning state;
 
   const _CountdownPill({required this.state});
 

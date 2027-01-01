@@ -1,31 +1,51 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:roboo/core/utils/app_localizations.dart';
+import 'package:roboo/core/utils/colors.dart';
+import 'package:roboo/core/utils/services_locater.dart';
 import 'package:roboo/core/widgets/custom_appbar.dart';
 import 'package:roboo/core/widgets/custom_send_button.dart';
 import 'package:roboo/core/widgets/custome_text_field.dart';
 import 'package:roboo/core/widgets/dot_background.dart';
-import 'package:roboo/core/utils/app_localizations.dart';
-import 'package:roboo/features/app/roboo-ai/data/models/message_model.dart';
+import 'package:roboo/features/app/roboo-ai/data/repos/assistant_repo.dart';
+import 'package:roboo/features/app/roboo-ai/presentation/view-model/assistant_cubit/assistant_cubit.dart';
+import 'package:roboo/features/app/roboo-ai/presentation/view/widgets/assistant_status_bubbles.dart';
 import 'package:roboo/features/app/roboo-ai/presentation/view/widgets/chat_bubble_widget.dart';
 import 'package:roboo/features/app/roboo-ai/presentation/view/widgets/empty_state_widget.dart';
 import 'package:roboo/features/app/roboo-ai/presentation/view/widgets/suggestion_chips_list_widget.dart';
 
-class RobooAiScreen extends StatefulWidget {
+class RobooAiScreen extends StatelessWidget {
   static const String routeName = "/roboo-ai";
   const RobooAiScreen({super.key});
 
   @override
-  State<RobooAiScreen> createState() => _RobooAiScreenState();
+  Widget build(BuildContext context) {
+    return BlocProvider.value(
+      value: getit<AssistantCubit>(),
+      child: const AssistantChatView(),
+    );
+  }
 }
 
-class _RobooAiScreenState extends State<RobooAiScreen> {
+class AssistantChatView extends StatefulWidget {
+  const AssistantChatView({super.key});
+
+  @override
+  State<AssistantChatView> createState() => _AssistantChatViewState();
+}
+
+class _AssistantChatViewState extends State<AssistantChatView> {
   final TextEditingController _controller = TextEditingController();
   final ScrollController _scrollController = ScrollController();
 
-  // Chat History
-  final List<ChatMessage> _messages = [];
-
   // Suggestion Keys (Stored as keys to be translated in the widget)
-  final List<String> _suggestionKeys = ["faq_q1", "faq_q2", "faq_q3", "faq_q4"];
+  static const List<String> _suggestionKeys = [
+    "faq_q1",
+    "faq_q2",
+    "faq_q3",
+    "faq_q4",
+  ];
 
   @override
   void dispose() {
@@ -34,37 +54,22 @@ class _RobooAiScreenState extends State<RobooAiScreen> {
     super.dispose();
   }
 
-  void _sendMessage(String text) {
+  void _sendTyped() {
+    final text = _controller.text;
     if (text.trim().isEmpty) return;
-
-    setState(() {
-      // 1. Add User Message
-      _messages.add(ChatMessage(text: text, isUser: true));
-
-      // 2. Simulate AI Response
-      // Checking for localized string or key keyword
-      // (Simplified logic for demo)
-      if (text.contains("الروبوتيك") || text.contains("robotics")) {
-        _messages.add(
-          ChatMessage(
-            // Use localization for the long text response
-            text: "faq_a1".tr(context),
-            isUser: false,
-          ),
-        );
-      }
-    });
-
+    context.read<AssistantCubit>().ask(text);
     _controller.clear();
+  }
 
+  /// The list is reversed: its start is the newest message.
+  void _showNewest() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (_scrollController.hasClients) {
-        _scrollController.animateTo(
-          _scrollController.position.maxScrollExtent,
-          duration: const Duration(milliseconds: 300),
-          curve: Curves.easeOut,
-        );
-      }
+      if (!mounted || !_scrollController.hasClients) return;
+      _scrollController.animateTo(
+        0,
+        duration: const Duration(milliseconds: 300),
+        curve: Curves.easeOut,
+      );
     });
   }
 
@@ -82,27 +87,21 @@ class _RobooAiScreenState extends State<RobooAiScreen> {
           children: [
             const Positioned.fill(child: DotBackground()),
 
-            Column(
-              children: [
-                // Chat Area
-                Expanded(
-                  child: _messages.isEmpty
-                      ? const AiChatEmptyState()
-                      : ListView.builder(
-                          controller: _scrollController,
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 16,
-                            vertical: 10,
-                          ),
-                          itemCount: _messages.length,
-                          itemBuilder: (context, index) {
-                            return ChatBubble(message: _messages[index]);
-                          },
-                        ),
-                ),
-
-                _buildFooter(),
-              ],
+            BlocConsumer<AssistantCubit, AssistantState>(
+              // Not on every second of a countdown.
+              listenWhen: (before, after) =>
+                  before.runtimeType != after.runtimeType,
+              listener: (_, _) => _showNewest(),
+              builder: (context, state) => Column(
+                children: [
+                  Expanded(
+                    child: state.messages.isEmpty
+                        ? const AiChatEmptyState()
+                        : _buildMessages(state),
+                  ),
+                  _buildFooter(state),
+                ],
+              ),
             ),
           ],
         ),
@@ -110,7 +109,37 @@ class _RobooAiScreenState extends State<RobooAiScreen> {
     );
   }
 
-  Widget _buildFooter() {
+  Widget _buildMessages(AssistantState state) {
+    final status = switch (state) {
+      AssistantReady() => null,
+      AssistantAnswering() => const AssistantThinkingBubble(),
+      AssistantFailed(:final errorMsg, :final canRetry) => AssistantErrorBubble(
+        errorMsg: errorMsg,
+        onRetry: canRetry && state.canAsk
+            ? context.read<AssistantCubit>().retry
+            : null,
+      ),
+    };
+    final newestFirst = [
+      ?status,
+      for (final message in state.messages.reversed)
+        ChatBubble(message: message),
+    ];
+
+    return Align(
+      alignment: Alignment.topCenter,
+      child: ListView.builder(
+        controller: _scrollController,
+        reverse: true,
+        shrinkWrap: true,
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+        itemCount: newestFirst.length,
+        itemBuilder: (_, index) => newestFirst[index],
+      ),
+    );
+  }
+
+  Widget _buildFooter(AssistantState state) {
     return Container(
       padding: const EdgeInsets.only(top: 16, bottom: 16),
       decoration: const BoxDecoration(
@@ -130,7 +159,9 @@ class _RobooAiScreenState extends State<RobooAiScreen> {
             // Suggestions
             SuggestionChipsList(
               suggestions: _suggestionKeys,
-              onSelect: _sendMessage,
+              onSelect: state.canAsk
+                  ? context.read<AssistantCubit>().ask
+                  : null,
             ),
 
             const SizedBox(height: 12),
@@ -144,6 +175,11 @@ class _RobooAiScreenState extends State<RobooAiScreen> {
                     child: CustomTextField(
                       hintText: "ask_hint".tr(context),
                       controller: _controller,
+                      inputFormatters: [
+                        LengthLimitingTextInputFormatter(
+                          AssistantRepo.maxQuestionLength,
+                        ),
+                      ],
                     ),
                   ),
                   const SizedBox(width: 10),
@@ -151,14 +187,55 @@ class _RobooAiScreenState extends State<RobooAiScreen> {
                     width: 45,
                     height: 45,
                     isWhite: false,
-                    onTap: () => _sendMessage(_controller.text),
+                    onTap: state.canAsk ? _sendTyped : null,
                   ),
                 ],
               ),
+            ),
+
+            ValueListenableBuilder(
+              valueListenable: _controller,
+              builder: (context, input, _) {
+                final note = _noteFor(state, input.text);
+                if (note == null) return const SizedBox.shrink();
+                return Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                  child: Text(
+                    note,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      color: AppColors.lightTextColor,
+                      fontSize: 12,
+                    ),
+                  ),
+                );
+              },
             ),
           ],
         ),
       ),
     );
+  }
+
+  /// The line under the input: the most pressing thing to know.
+  String? _noteFor(AssistantState state, String typed) {
+    if (state is AssistantFailed && state.secondsLeft > 0) {
+      return '${'assistant_wait'.tr(context)} ${_clock(state.secondsLeft)}';
+    }
+    if (typed.characters.length >= AssistantRepo.maxQuestionLength) {
+      return 'assistant_question_too_long'.tr(context);
+    }
+    final remaining = state.remainingToday;
+    return remaining == null
+        ? null
+        : '${'assistant_remaining_today'.tr(context)} $remaining';
+  }
+
+  /// `00:45`, or `9:05:00` when the wait lasts until tomorrow.
+  static String _clock(int seconds) {
+    String two(int value) => value.toString().padLeft(2, '0');
+    final hours = seconds ~/ 3600;
+    final rest = '${two(seconds % 3600 ~/ 60)}:${two(seconds % 60)}';
+    return hours == 0 ? rest : '$hours:$rest';
   }
 }

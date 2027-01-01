@@ -21,9 +21,11 @@ class ErrorHandler {
 
   static String defaultMessage() => errorTryAgain;
 
-  static Failure handle(dynamic error) {
+  /// [keepRateLimitText] shows the server's own sentence on a `429`, for the
+  /// endpoints that send one written for the user in their language.
+  static Failure handle(dynamic error, {bool keepRateLimitText = false}) {
     if (error is DioException) {
-      return _handleDioError(error);
+      return _handleDioError(error, keepRateLimitText);
     }
     if (error is SocketException) {
       return NetworkFailure(noInternet);
@@ -31,7 +33,7 @@ class ErrorHandler {
     return UnknownFailure(errorTryAgain);
   }
 
-  static Failure _handleDioError(DioException error) {
+  static Failure _handleDioError(DioException error, bool keepRateLimitText) {
     switch (error.type) {
       case DioExceptionType.connectionTimeout:
         return NetworkFailure(connectionTimeout);
@@ -53,11 +55,14 @@ class ErrorHandler {
       case DioExceptionType.connectionError:
         return NetworkFailure(connectionError);
       case DioExceptionType.badResponse:
-        return _handleResponseError(error);
+        return _handleResponseError(error, keepRateLimitText);
     }
   }
 
-  static Failure _handleResponseError(DioException error) {
+  static Failure _handleResponseError(
+    DioException error,
+    bool keepRateLimitText,
+  ) {
     final response = error.response;
     if (response == null) return ServerFailure(serverError);
     final data = response.data;
@@ -79,11 +84,15 @@ class ErrorHandler {
         return ValidationFailure(_handleValidationErrors(data));
       case 429:
         return RateLimitedFailure(
-          _rateLimitMessage(data),
+          keepRateLimitText
+              ? _messageFrom(data, tooManyRequests)
+              : _rateLimitMessage(data),
           retryAfter: retryAfterOf(response.headers),
         );
       case 500:
         return ServerFailure(_messageFrom(data, internalServerError));
+      case 502:
+        return ServerFailure(_messageFrom(data, serverError));
       case 503:
         if (isMaintenance(data)) return maintenanceFrom(data);
         return ServerFailure(_messageFrom(data, serverError));

@@ -9,6 +9,7 @@ import 'package:roboo/features/app/cart/presentation/view-model/cart_cubit/cart_
 import 'package:roboo/features/app/notifications/presentation/view-model/notifications_badge_cubit/notifications_badge_cubit.dart';
 import 'package:roboo/features/app/profile/data/repos/profile_repo.dart';
 import 'package:roboo/features/app/quizes/data/local/quiz_attempt_store.dart';
+import 'package:roboo/features/app/roboo-ai/presentation/view-model/assistant_cubit/assistant_cubit.dart';
 import 'package:roboo/features/app/saved-lessons/presentation/view-model/saved_lessons_cubit/saved_lessons_cubit.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -46,6 +47,7 @@ void main() {
 
     final cart = getit<CartCubit>();
     final saved = getit<SavedLessonsCubit>();
+    final assistant = getit<AssistantCubit>();
     final badge = getit<NotificationsBadgeCubit>()..setCount(5);
     await CacheHelper.setString(key: FcmTokenSync.syncedKey, value: 'push');
     await getit<QuizAttemptStore>().save(
@@ -63,6 +65,7 @@ void main() {
     expect(badge.isClosed, isTrue);
     // Its downloads stop with it.
     expect(saved.isClosed, isTrue);
+    expect(assistant.isClosed, isTrue, reason: 'a private conversation');
     expect(getit<NotificationsBadgeCubit>().state, 0);
     expect(CacheHelper.getData(key: FcmTokenSync.syncedKey), isNull);
     // A quiz started by the previous user is not carried over.

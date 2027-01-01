@@ -199,7 +199,6 @@
   "terms_of_use_empty": "Terms of use are not available currently",
   "last_updated": "Last updated:",
   "faq_q1": "How do I start learning robotics?",
-  "faq_a1": "Start learning step by step! 🚀\nRobotics means combining engineering and programming to make robots perform real tasks.\n\nDiscover the basic parts:\nMotors ⚙️, Sensors 👀, and the Controller 🧠.\n\nLearn programming playfully:\nUse tools like Scratch or Blockly. Later, move to Python.",
   "faq_q2": "Which programming language should I use?",
   "faq_a2": "You can start with Block-based coding and then move to Python or C++.",
   "faq_q3": "Can I learn AI through this app?",
@@ -486,5 +485,15 @@
   "saved_lesson_needs_internet": "Connect to the internet once to keep watching this saved lesson",
   "saved_lesson_access_ended": "You no longer have access to this saved lesson",
   "megabytes": "MB",
-  "saved_lesson_error_hint": "Try again. If it still does not play, delete it and download it again."
+  "saved_lesson_error_hint": "Try again. If it still does not play, delete it and download it again.",
+  "assistant_thinking": "Roboo is thinking…",
+  "assistant_wait": "You can ask again in",
+  "assistant_remaining_today": "Questions left today:",
+  "assistant_question_too_long": "A question can be up to 500 characters",
+  "watch_offline": "Watch without internet",
+  "quiz_review_hint": "Check your answers. Tap a question to change its answer.",
+  "quiz_back_to_review": "Back to review",
+  "quiz_not_answered": "Not answered",
+  "watch_online": "Watch online and choose the quality",
+  "watch_online_failed": "No connection. Playing the lesson saved on your phone."
 }

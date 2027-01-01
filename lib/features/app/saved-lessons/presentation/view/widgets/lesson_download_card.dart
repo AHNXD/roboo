@@ -23,6 +23,16 @@ class LessonDownloadCard extends StatelessWidget {
   final bool canMarkWatched;
   final bool isWatched;
 
+  /// Whether the page is playing the saved copy right now.
+  final bool isPlayingFromDevice;
+
+  /// Plays the saved copy instead of the stream.
+  final VoidCallback? onPlayFromDevice;
+
+  /// Plays the stream instead of the saved copy, e.g. for a higher quality.
+  /// Null hides the button.
+  final VoidCallback? onPlayOnline;
+
   const LessonDownloadCard({
     super.key,
     required this.lesson,
@@ -31,6 +41,9 @@ class LessonDownloadCard extends StatelessWidget {
     required this.courseTitleAr,
     required this.canMarkWatched,
     required this.isWatched,
+    this.isPlayingFromDevice = false,
+    this.onPlayFromDevice,
+    this.onPlayOnline,
   });
 
   @override
@@ -55,11 +68,89 @@ class LessonDownloadCard extends StatelessWidget {
           child: saved != null
               ? Padding(
                   padding: const EdgeInsetsDirectional.fromSTEB(14, 8, 4, 12),
-                  child: SavedLessonStatusRow(lesson: saved),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      SavedLessonStatusRow(lesson: saved),
+                      if (saved.isComplete) _watch(context),
+                    ],
+                  ),
                 )
               : _offer(context),
         );
       },
+    );
+  }
+
+  /// Says what is playing, and switches between the saved copy and the stream.
+  Widget _watch(BuildContext context) {
+    if (!isPlayingFromDevice) {
+      return _switchButton(
+        context,
+        icon: Icons.offline_pin_outlined,
+        label: 'watch_offline',
+        onPressed: onPlayFromDevice,
+      );
+    }
+    return Column(
+      children: [
+        Row(
+          children: [
+            const Icon(
+              Icons.offline_pin_outlined,
+              size: 16,
+              color: AppColors.primaryTwoColors,
+            ),
+            const SizedBox(width: 6),
+            Expanded(
+              child: Text(
+                'saved_lesson_playing'.tr(context),
+                style: GoogleFonts.cairo(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.primaryTwoColors,
+                ),
+              ),
+            ),
+          ],
+        ),
+        if (onPlayOnline != null)
+          _switchButton(
+            context,
+            icon: Icons.wifi_rounded,
+            label: 'watch_online',
+            onPressed: onPlayOnline,
+          ),
+      ],
+    );
+  }
+
+  Widget _switchButton(
+    BuildContext context, {
+    required IconData icon,
+    required String label,
+    required VoidCallback? onPressed,
+  }) {
+    return Padding(
+      // The row above keeps its buttons' space to the card's edge.
+      padding: const EdgeInsetsDirectional.only(top: 4, end: 10),
+      child: SizedBox(
+        width: double.infinity,
+        child: FilledButton.icon(
+          onPressed: onPressed,
+          style: FilledButton.styleFrom(
+            backgroundColor: AppColors.primaryTwoColors,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
+          ),
+          icon: Icon(icon),
+          label: Text(
+            label.tr(context),
+            style: GoogleFonts.cairo(fontWeight: FontWeight.bold),
+          ),
+        ),
+      ),
     );
   }
 

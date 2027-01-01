@@ -79,12 +79,80 @@ class VideoPlayerScreen extends StatelessWidget {
   }
 }
 
-class _VideoPlayerView extends StatelessWidget {
+class _VideoPlayerView extends StatefulWidget {
   final VideoPlayerArgs args;
 
   const _VideoPlayerView({required this.args});
 
+  @override
+  State<_VideoPlayerView> createState() => _VideoPlayerViewState();
+}
+
+class _VideoPlayerViewState extends State<_VideoPlayerView> {
+  VideoPlayerArgs get args => widget.args;
   bool get canMarkWatched => args.canMarkWatched;
+
+  /// The lesson the fields below are about.
+  Object? _openedLesson;
+
+  /// Plays the copy saved on this phone, which costs no data, instead of the
+  /// stream. Decided when the lesson opens, then up to the student: the copy
+  /// may be in a lower quality than the stream.
+  bool _isFromDevice = false;
+
+  /// The saved copy would not play, so it is not tried again by itself.
+  bool _isCopyUnusable = false;
+
+  /// Shared by both, so switching carries on at the same second.
+  var _position = ValueNotifier(Duration.zero);
+
+  static Object? _keyOf(LessonModel? lesson) => lesson?.id ?? lesson?.videoUrl;
+
+  bool _isSaved(LessonModel? lesson) =>
+      context.read<SavedLessonsCubit>().state.lesson(lesson?.id)?.isComplete ??
+      false;
+
+  void _openLesson(LessonModel? lesson) {
+    final key = _keyOf(lesson);
+    if (key == _openedLesson) return;
+    _openedLesson = key;
+    _isFromDevice = _isSaved(lesson);
+    _isCopyUnusable = false;
+    // Not reset in place: the player of the lesson before still writes to it.
+    _position = ValueNotifier(Duration.zero);
+  }
+
+  void _playFromDevice() => setState(() => _isFromDevice = true);
+
+  void _playOnline() => setState(() => _isFromDevice = false);
+
+  void _onCopyUnusable(String problem) {
+    showErrorMessage(context, problem.tr(context));
+    setState(() {
+      _isFromDevice = false;
+      _isCopyUnusable = true;
+    });
+  }
+
+  /// The signed url may simply have expired; refetching replaces it and the
+  /// player carries on from where it was. When there is no connection to fetch
+  /// it with, the saved copy takes over.
+  Future<void> _onStreamFailed(
+    LessonPlayerCubit cubit,
+    LessonModel lesson,
+  ) async {
+    final isOnline = await cubit.refreshExpiredUrls();
+    if (!mounted ||
+        isOnline ||
+        _isFromDevice ||
+        _isCopyUnusable ||
+        _openedLesson != _keyOf(lesson) ||
+        !_isSaved(lesson)) {
+      return;
+    }
+    showErrorMessage(context, 'watch_online_failed'.tr(context));
+    _playFromDevice();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -101,6 +169,7 @@ class _VideoPlayerView extends StatelessWidget {
         final cubit = context.read<LessonPlayerCubit>();
         final lesson = state.currentLesson;
         final nextLesson = state.nextLesson;
+        _openLesson(lesson);
 
         return PopScope(
           canPop: false,
@@ -150,6 +219,9 @@ class _VideoPlayerView extends StatelessWidget {
                         courseTitleAr: args.courseTitleAr,
                         canMarkWatched: canMarkWatched,
                         isWatched: cubit.isWatched(lesson),
+                        isPlayingFromDevice: _isFromDevice,
+                        onPlayFromDevice: _playFromDevice,
+                        onPlayOnline: lesson.hasVideo ? _playOnline : null,
                       ),
                     ),
                   ),
@@ -170,26 +242,35 @@ class _VideoPlayerView extends StatelessWidget {
       return _placeholder(context, "no_lessons_available".tr(context));
     }
 
+    final onCompleted = canMarkWatched ? cubit.markCurrentWatched : null;
+    final lessonId = lesson.id;
+    if (_isFromDevice && lessonId != null) {
+      return BlocListener<SavedLessonsCubit, SavedLessonsState>(
+        // Deleted while it was playing.
+        listenWhen: (_, _) => !_isSaved(lesson),
+        listener: (_, _) => setState(() => _isFromDevice = false),
+        child: SavedLessonVideo(
+          key: ValueKey('saved-$lessonId'),
+          lessonId: lessonId,
+          position: _position,
+          onCompleted: onCompleted,
+          onUnavailable: _onCopyUnusable,
+        ),
+      );
+    }
+
     if (!lesson.hasVideo) {
       return _placeholder(context, "video_not_available".tr(context));
     }
 
-    final onCompleted = canMarkWatched ? cubit.markCurrentWatched : null;
-    final stream = AppVideoPlayer(
+    return AppVideoPlayer(
       // One player per lesson. A new url under the same key is a renewed link
       // to the same video, and keeps its position.
-      key: ValueKey(lesson.id ?? lesson.videoUrl),
+      key: ValueKey(_keyOf(lesson)),
       url: lesson.videoUrl!,
       thumbnailUrl: lesson.videoThumbnail,
-      // The signed url may simply have expired; refetching replaces it and the
-      // player carries on from where it was.
-      onFailed: cubit.refreshExpiredUrls,
-      onCompleted: onCompleted,
-    );
-    return _LessonVideo(
-      key: ValueKey('source-${lesson.id ?? lesson.videoUrl}'),
-      lessonId: lesson.id,
-      stream: stream,
+      position: _position,
+      onFailed: () => _onStreamFailed(cubit, lesson),
       onCompleted: onCompleted,
     );
   }
@@ -214,51 +295,6 @@ class _VideoPlayerView extends StatelessWidget {
             style: GoogleFonts.cairo(color: Colors.white70),
           ),
         ],
-      ),
-    );
-  }
-}
-
-/// Plays the copy saved on this phone when there is one, which costs no data,
-/// and the stream otherwise.
-///
-/// Decided once per lesson: a download that finishes while the lesson streams
-/// must not restart it.
-class _LessonVideo extends StatefulWidget {
-  final int? lessonId;
-  final Widget stream;
-  final VoidCallback? onCompleted;
-
-  const _LessonVideo({
-    super.key,
-    required this.lessonId,
-    required this.stream,
-    required this.onCompleted,
-  });
-
-  @override
-  State<_LessonVideo> createState() => _LessonVideoState();
-}
-
-class _LessonVideoState extends State<_LessonVideo> {
-  late bool _isFromDevice = _isSaved(context.read<SavedLessonsCubit>().state);
-
-  bool _isSaved(SavedLessonsState state) =>
-      state.lesson(widget.lessonId)?.isComplete ?? false;
-
-  @override
-  Widget build(BuildContext context) {
-    final lessonId = widget.lessonId;
-    if (!_isFromDevice || lessonId == null) return widget.stream;
-
-    return BlocListener<SavedLessonsCubit, SavedLessonsState>(
-      // Deleted while it was playing.
-      listenWhen: (_, state) => !_isSaved(state),
-      listener: (_, _) => setState(() => _isFromDevice = false),
-      child: SavedLessonVideo(
-        lessonId: lessonId,
-        onCompleted: widget.onCompleted,
-        fallback: widget.stream,
       ),
     );
   }

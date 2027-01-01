@@ -8,6 +8,7 @@ import '../utils/cache_helper.dart';
 import '../utils/constats.dart';
 import 'app_gate_interceptor.dart';
 import 'auth_interceptor.dart';
+import 'request_log_filter.dart';
 import 'urls.dart';
 
 class ApiServices {
@@ -55,6 +56,8 @@ class ApiServices {
           request: true,
           compact: true,
           maxWidth: 50,
+          filter: (options, args) =>
+              mayLog(options.path, isAnswer: args.isResponse),
         ),
       );
     }
@@ -109,14 +112,20 @@ class ApiServices {
     return _dio.get(endPoint, options: Options(headers: await _headers()));
   }
 
+  /// [receiveTimeout] replaces the default for a request the server is known to
+  /// take long over.
   Future<Response> post({
     required String endPoint,
     required dynamic data,
+    Duration? receiveTimeout,
   }) async {
     return _dio.post(
       endPoint,
       data: data,
-      options: Options(headers: await _headers()),
+      options: Options(
+        headers: await _headers(),
+        receiveTimeout: receiveTimeout,
+      ),
     );
   }
 

@@ -57,6 +57,10 @@ class AppVideoPlayer extends StatefulWidget {
   /// and no point in a minute of reconnecting.
   final bool isFromDevice;
 
+  /// Where to start, kept up to date while playing. Hand the same one to the
+  /// next player to carry on there, e.g. from the stream to the saved copy.
+  final ValueNotifier<Duration>? position;
+
   /// Fired once, the first time playback reaches the end.
   final VoidCallback? onCompleted;
 
@@ -73,6 +77,7 @@ class AppVideoPlayer extends StatefulWidget {
     this.thumbnailUrl,
     this.autoPlay = true,
     this.isFromDevice = false,
+    this.position,
     this.onCompleted,
     this.onFailed,
     this.backend = const VideoBackend(),
@@ -184,7 +189,7 @@ class _AppVideoPlayerState extends State<AppVideoPlayer>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    _start(play: widget.autoPlay);
+    _start(play: widget.autoPlay, at: widget.position?.value ?? Duration.zero);
   }
 
   @override
@@ -451,6 +456,10 @@ class _AppVideoPlayerState extends State<AppVideoPlayer>
     if (value.isInitialized) {
       _resumeAt = value.position;
       _speed = value.playbackSpeed;
+      // A finished video starts again from the beginning.
+      widget.position?.value = value.isCompleted
+          ? Duration.zero
+          : value.position;
     }
     _ended.value = value.isCompleted;
     if (value.isCompleted) {

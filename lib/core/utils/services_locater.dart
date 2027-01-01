@@ -41,6 +41,9 @@ import '../../features/app/profile/data/repos/profile_repo.dart';
 import '../../features/app/profile/data/repos/profile_repo_impl.dart';
 import '../../features/app/profile/data/repos/profile_password_repo.dart';
 import '../../features/app/profile/data/repos/profile_password_repo_impl.dart';
+import '../../features/app/roboo-ai/data/repos/assistant_repo.dart';
+import '../../features/app/roboo-ai/data/repos/assistant_repo_impl.dart';
+import '../../features/app/roboo-ai/presentation/view-model/assistant_cubit/assistant_cubit.dart';
 import '../../features/app/saved-lessons/data/local/saved_lessons_store.dart';
 import '../../features/app/saved-lessons/data/repos/lesson_downloads_repo.dart';
 import '../../features/app/saved-lessons/data/repos/lesson_downloads_repo_impl.dart';
@@ -92,6 +95,7 @@ void resetUserScopedState() {
   _resetCubit<FavoritesCubit>();
   _resetCubit<CourseFavoritesCubit>();
   _resetCubit<NotificationsBadgeCubit>();
+  _resetCubit<AssistantCubit>();
   // Stops its downloads. The files stay, in a folder only their owner's
   // account opens.
   _resetCubit<SavedLessonsCubit>();
@@ -247,6 +251,12 @@ void setupLocatorServices() {
     LegalContentRepoImpl(getit.get<ApiServices>()),
   );
   getit.registerSingleton<TopicsRepo>(TopicsRepoImpl(getit.get<ApiServices>()));
+  getit.registerSingleton<AssistantRepo>(
+    AssistantRepoImpl(getit.get<ApiServices>()),
+  );
+  getit.registerLazySingleton<AssistantCubit>(
+    () => AssistantCubit(getit.get<AssistantRepo>()),
+  );
   getit.registerSingleton<QuizAttemptStore>(PrefsQuizAttemptStore());
   getit.registerSingleton<QuizzesRepo>(
     QuizzesRepoImpl(getit.get<ApiServices>()),

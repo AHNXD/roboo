@@ -31,7 +31,19 @@ class _Problem {
   /// Trying again cannot help.
   final bool isFinal;
 
-  const _Problem(this.message, {this.isOffline = false, this.isFinal = false});
+  /// The server is busy, not refusing: waited out like a lost connection.
+  final bool isRateLimited;
+
+  /// How long the server asked to wait, when it said.
+  final Duration? retryAfter;
+
+  const _Problem(
+    this.message, {
+    this.isOffline = false,
+    this.isFinal = false,
+    this.isRateLimited = false,
+    this.retryAfter,
+  });
 }
 
 /// Downloads lessons, one at a time, and knows what is saved on this phone.
@@ -222,6 +234,7 @@ class SavedLessonsCubit extends Cubit<SavedLessonsState>
   Future<void> _run(int id) async {
     _setStatus(id, SavedLessonStatus.downloading);
     var attempt = 0;
+    var refusals = 0;
     while (_isActive(id)) {
       final before = _lessons[id]!.receivedBytes;
       _Problem? problem;
@@ -233,14 +246,15 @@ class SavedLessonsCubit extends Cubit<SavedLessonsState>
       }
       if (problem == null || !_isActive(id)) return;
 
-      if (_lessons[id]!.receivedBytes > before) attempt = 0;
-      if (problem.isFinal ||
-          (!problem.isOffline && attempt >= _maxRefusals - 1)) {
+      if (_lessons[id]!.receivedBytes > before) attempt = refusals = 0;
+      if (!problem.isOffline && !problem.isRateLimited) refusals++;
+      if (problem.isFinal || refusals >= _maxRefusals) {
         _setStatus(id, SavedLessonStatus.failed, errorMsg: problem.message);
         return;
       }
       if (problem.isOffline) _setStatus(id, SavedLessonStatus.offline);
-      await _wait(_retryDelay(attempt++));
+      await _wait(problem.retryAfter ?? _retryDelay(attempt));
+      attempt++;
     }
   }
 
@@ -321,11 +335,16 @@ class SavedLessonsCubit extends Cubit<SavedLessonsState>
 
   static _Problem _problemOf(Failure failure) => switch (failure) {
     NetworkFailure() => const _Problem('noInternet', isOffline: true),
-    NotFoundFailure() => const _Problem(
+    NotFoundFailure() || ValidationFailure() => const _Problem(
       'download_not_available',
       isFinal: true,
     ),
     DownloadNotAllowedFailure() => _Problem(failure.message, isFinal: true),
+    RateLimitedFailure(:final retryAfter) => _Problem(
+      failure.message,
+      isRateLimited: true,
+      retryAfter: retryAfter,
+    ),
     _ => _Problem(failure.message),
   };
 

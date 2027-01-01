@@ -43,9 +43,9 @@ clips are often filmed upright), and the app is not locked to portrait.
 
 ## Saved lessons (offline)
 
-The app side is built; the backend side is not live yet. Until `GET courses/{course}` sends
-`download_options` on a lesson, students see nothing of it. What the backend must add is in
-`docs/api/offline-lessons-backend.md`.
+The backend side is live since 2027-01-01 (`docs/mobile-api-update-2027-01.md`). A lesson whose
+`download_options` is empty shows nothing of it. A `429` is waited out for its `Retry-After` and does
+not count as a refusal.
 
 Code: `lib/core/video/` (cipher, key, download, local server) and
 `lib/features/app/saved-lessons/` (files on disk, cubit, screens).
@@ -59,7 +59,8 @@ Code: `lib/core/video/` (cipher, key, download, local server) and
 | Play through `SavedVideoServer` on `127.0.0.1`, never by writing a decrypted file | A plain copy would be left on disk |
 | Cleartext HTTP is allowed for `127.0.0.1` only (`network_security_config.xml`, `NSAllowsLocalNetworking`) | Saved lessons do not open, or the whole app accepts HTTP |
 | Download and encryption run in an isolate, one lesson at a time | The screen stutters during a download |
-| The lesson page decides once per lesson whether to play the saved copy | The video restarts when its download finishes |
+| The lesson page decides once per lesson whether to play the saved copy; after that only the student switches, or a lost connection | The video restarts when its download finishes |
+| A failed stream refreshes its links before the saved copy takes over | An expired link puts a student who chose online back on a low quality |
 
 - One quality is saved per lesson. Losing the connection keeps what was received and carries on by
   itself; a refusal by the server stops after four attempts without progress.

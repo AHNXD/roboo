@@ -142,6 +142,79 @@ void main() {
     expect(state.isTimeUp, isFalse);
   });
 
+  group('review before handing in', () {
+    Future<void> reachReview() async {
+      await cubit.getQuiz(7);
+      cubit.start();
+      for (final answer in [11, 21]) {
+        cubit.selectAnswer(answer);
+        cubit.goToNextQuestion();
+      }
+      cubit.selectAnswer(31);
+      cubit.review();
+    }
+
+    test('lists every answer, the last one included', () async {
+      await reachReview();
+      final state = cubit.state as QuizReviewing;
+      expect(state.answers, {1: 11, 2: 21, 3: 31});
+      expect(state.questions, hasLength(3));
+      expect(state.remainingSeconds, 5 * 60);
+    });
+
+    test(
+      'a changed answer comes back to the review and is handed in',
+      () async {
+        await reachReview();
+        cubit.editQuestion(0);
+        var question = cubit.state as QuizQuestionLoaded;
+        expect(question.questionIndex, 0);
+        expect(question.selectedAnswerId, 11, reason: 'shows what was chosen');
+        expect(question.isReviewing, isTrue);
+
+        cubit.selectAnswer(12);
+        cubit.goToNextQuestion();
+        expect((cubit.state as QuizReviewing).answers, {1: 12, 2: 21, 3: 31});
+
+        // The last question does not hand in by itself any more.
+        cubit.editQuestion(2);
+        question = cubit.state as QuizQuestionLoaded;
+        expect(question.isLastQuestion, isTrue);
+        cubit.goToNextQuestion();
+        expect(cubit.state, isA<QuizReviewing>());
+
+        cubit.finish();
+        expect((cubit.state as QuizCompleted).answers, {1: 12, 2: 21, 3: 31});
+      },
+    );
+
+    test('closing the app keeps the review, and a change made in it', () async {
+      await reachReview();
+      cubit.editQuestion(1);
+      cubit.selectAnswer(22);
+      await cubit.close();
+
+      cubit = makeCubit();
+      await cubit.getQuiz(7);
+      expect((cubit.state as QuizReviewing).answers, {1: 11, 2: 22, 3: 31});
+    });
+
+    test('nothing reopens a quiz whose time ran out', () async {
+      store.saved[7] = QuizAttempt(
+        startedAt: clock.subtract(const Duration(minutes: 6)),
+        answers: const {1: 11},
+      );
+      await cubit.getQuiz(7);
+      final done = cubit.state;
+      expect(done, isA<QuizCompleted>());
+      cubit
+        ..review()
+        ..finish()
+        ..goToNextQuestion();
+      expect(cubit.state, same(done));
+    });
+  });
+
   group('QuizAttempt', () {
     test('survives a JSON round trip', () {
       final attempt = QuizAttempt(

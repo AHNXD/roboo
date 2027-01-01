@@ -60,7 +60,7 @@ Older auth repos are named `_iplm` / `_ipml`; leave those names unless you are r
 them on purpose.
 
 Integration status per feature, endpoints and API quirks: `docs/api/feature-api-mapping.md`.
-`games` and `roboo-ai` are UI only, with no backend; do not invent endpoints for them.
+`games` is UI only, with no backend; do not invent endpoints for it.
 
 ## Conventions the code follows
 
@@ -94,8 +94,10 @@ Integration status per feature, endpoints and API quirks: `docs/api/feature-api-
 - **Video**: `AppVideoPlayer` plays everything (HLS and MP4). Read `docs/video-player.md` before
   changing it, `ImpellerBackend` in the manifest, or the texture flag in `MainActivity.kt`.
 - **Saved lessons** (`features/app/saved-lessons/`, `core/video/`): encrypted files per account, hidden
-  until the backend sends `download_options`. Same doc; backend contract in
-  `docs/api/offline-lessons-backend.md`.
+  on lessons without `download_options`. Same doc; backend contract in
+  `docs/mobile-api-update-2027-01.md`. Never log, store or show the download `url`.
+- **No screen capture**: pages that show lesson video or quiz questions (result included) are wrapped in
+  `SecureScreen`.
 - **Prices**: show them with `formatPrice(context, amount)`; models keep the raw amount.
 - **DI**: every new repo is registered in `services_locater.dart`. Widgets never construct repos.
 - **Session**: sign-in paths call `SessionStore.save`, sign-out paths call `SessionStore.clear`;

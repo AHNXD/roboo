@@ -3,7 +3,8 @@ import 'package:roboo/core/utils/assets_data.dart';
 import 'package:roboo/core/utils/colors.dart';
 
 class CustomSendButton extends StatelessWidget {
-  final VoidCallback onTap;
+  /// Null disables the button.
+  final VoidCallback? onTap;
   final bool isWhite;
   final double width;
   final double height;
@@ -24,11 +25,17 @@ class CustomSendButton extends StatelessWidget {
         width: width,
         height: height,
         decoration: BoxDecoration(
-          color: isWhite ? Colors.white : AppColors.primaryColors,
+          color: isWhite
+              ? Colors.white
+              : onTap == null
+              ? Colors.grey.shade400
+              : AppColors.primaryColors,
           borderRadius: BorderRadius.circular(12),
           boxShadow: [
             BoxShadow(
-              color: AppColors.primaryTwoColors,
+              color: onTap == null
+                  ? Colors.grey.shade500
+                  : AppColors.primaryTwoColors,
               offset: const Offset(0, 3),
               blurRadius: 0,
             ),

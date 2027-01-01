@@ -52,15 +52,17 @@ class LessonPlayerCubit extends Cubit<LessonPlayerState>
   ///
   /// The player asks once per outage (and again when the student taps retry),
   /// so a stream that is genuinely broken cannot turn this into a loop.
-  Future<void> refreshExpiredUrls() => _reloadLessons();
+  ///
+  /// False when the server could not be reached.
+  Future<bool> refreshExpiredUrls() => _reloadLessons();
 
   /// Called when the student returns from a lesson quiz. `solved` is computed
   /// server-side and travels with the lesson, so without this the quiz card
   /// still says "open" and lets them back into a quiz they just finished.
   Future<void> reloadAfterQuiz() => _reloadLessons();
 
-  Future<void> _reloadLessons() async {
-    if (_isRefreshingUrls) return;
+  Future<bool> _reloadLessons() async {
+    if (_isRefreshingUrls) return true;
     _isRefreshingUrls = true;
 
     final result = await _courseRepo.getCourseDetails(courseId: courseId);
@@ -80,6 +82,7 @@ class LessonPlayerCubit extends Cubit<LessonPlayerState>
 
       safeEmit(state.copyWith(lessons: refreshed));
     });
+    return result.isRight();
   }
 
   /// A hidden course answers `404` for its lessons: say so and leave.

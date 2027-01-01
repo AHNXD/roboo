@@ -33,6 +33,11 @@ class QuizCubit extends Cubit<QuizState> with SafeEmit<QuizState> {
   final Map<int, int> _answers = {};
   int _questionIndex = 0;
   int? _selectedAnswerId;
+
+  /// The student has reached the review. From then on a question leads back to
+  /// it, and [_isListShown] says which of the two is on screen.
+  bool _isReviewing = false;
+  bool _isListShown = false;
   DateTime? _startedAt;
   Timer? _countdown;
   int? _remainingSeconds;
@@ -84,7 +89,7 @@ class QuizCubit extends Cubit<QuizState> with SafeEmit<QuizState> {
     _startedAt = _now();
     _saveAttempt();
     _startCountdown(quiz);
-    _emitQuestion();
+    _emitCurrent();
   }
 
   /// Back to a quiz left half-way: same question, same answers, and the time
@@ -102,8 +107,21 @@ class QuizCubit extends Cubit<QuizState> with SafeEmit<QuizState> {
       return;
     }
 
+    final selected = _selectedAnswerId;
+    final isAllAnswered = quiz.questions.indexed.every(
+      (entry) =>
+          _answers.containsKey(entry.$2.id) ||
+          (entry.$1 == _questionIndex && selected != null),
+    );
+    if (isAllAnswered) {
+      // Nothing left but to check and hand in.
+      _commitSelectedAnswer(quiz);
+      _isReviewing = true;
+      _isListShown = true;
+    }
+
     _startCountdown(quiz);
-    _emitQuestion();
+    _emitCurrent();
   }
 
   /// `time_limit` is in minutes and may be absent or zero, which means the quiz
@@ -135,7 +153,7 @@ class QuizCubit extends Cubit<QuizState> with SafeEmit<QuizState> {
         return;
       }
 
-      _emitQuestion();
+      _emitCurrent();
     });
   }
 
@@ -192,35 +210,78 @@ class QuizCubit extends Cubit<QuizState> with SafeEmit<QuizState> {
     // any more, so locking a choice in place would only trap a mis-tap.
     _selectedAnswerId = answerId;
     _saveAttempt();
-    _emitQuestion();
+    _emitCurrent();
   }
 
+  /// On to the next question, or back to the review when the question was
+  /// opened from there. On the last question it hands the quiz in.
   void goToNextQuestion() {
     final quiz = _quiz;
-    final selectedAnswerId = _selectedAnswerId;
-    if (quiz == null || selectedAnswerId == null) return;
-
-    _commitSelectedAnswer(quiz);
-
-    final isLastQuestion = _questionIndex >= quiz.questions.length - 1;
-    if (isLastQuestion) {
-      _stopCountdown();
-      _saveAttempt();
-      // Submitting is the result screen's job, so the student watches the
-      // request run there instead of on the last question.
-      safeEmit(
-        QuizCompleted(
-          answers: Map<int, int>.from(_answers),
-          questions: quiz.questions,
-        ),
-      );
+    if (quiz == null ||
+        _selectedAnswerId == null ||
+        state is! QuizQuestionLoaded) {
       return;
     }
 
-    _questionIndex++;
-    _selectedAnswerId = null;
+    if (_isReviewing) {
+      review();
+      return;
+    }
+
+    _commitSelectedAnswer(quiz);
+    if (_questionIndex >= quiz.questions.length - 1) {
+      _complete(quiz);
+      return;
+    }
+    _openQuestion(quiz, _questionIndex + 1);
+  }
+
+  /// Shows every question with its answer, before handing in.
+  void review() {
+    final quiz = _quiz;
+    // The time may run out while the student is being asked.
+    if (quiz == null || state is! QuizQuestionLoaded) return;
+
+    _commitSelectedAnswer(quiz);
+    _isReviewing = true;
+    _isListShown = true;
     _saveAttempt();
-    _emitQuestion();
+    _emitCurrent();
+  }
+
+  /// Opens question [index] from the review, to read it or change its answer.
+  void editQuestion(int index) {
+    final quiz = _quiz;
+    if (quiz == null || state is! QuizReviewing) return;
+    _openQuestion(quiz, index);
+  }
+
+  /// Hands the quiz in from the review.
+  void finish() {
+    final quiz = _quiz;
+    if (quiz == null || state is! QuizReviewing) return;
+    _complete(quiz);
+  }
+
+  void _openQuestion(QuizModel quiz, int index) {
+    _questionIndex = index;
+    _selectedAnswerId = _answers[quiz.questions[index].id];
+    _isListShown = false;
+    _saveAttempt();
+    _emitCurrent();
+  }
+
+  void _complete(QuizModel quiz) {
+    _stopCountdown();
+    _saveAttempt();
+    // Submitting is the result screen's job, so the student watches the
+    // request run there instead of on the last question.
+    safeEmit(
+      QuizCompleted(
+        answers: Map<int, int>.from(_answers),
+        questions: quiz.questions,
+      ),
+    );
   }
 
   void _saveAttempt() {
@@ -251,12 +312,25 @@ class QuizCubit extends Cubit<QuizState> with SafeEmit<QuizState> {
     _answers.clear();
     _questionIndex = 0;
     _selectedAnswerId = null;
+    _isReviewing = false;
+    _isListShown = false;
     _startedAt = null;
   }
 
-  void _emitQuestion({bool isSubmitting = false}) {
+  void _emitCurrent() {
     final quiz = _quiz;
     if (quiz == null || quiz.questions.isEmpty) return;
+
+    if (_isListShown) {
+      safeEmit(
+        QuizReviewing(
+          questions: quiz.questions,
+          answers: Map<int, int>.from(_answers),
+          remainingSeconds: _remainingSeconds,
+        ),
+      );
+      return;
+    }
 
     safeEmit(
       QuizQuestionLoaded(
@@ -265,7 +339,7 @@ class QuizCubit extends Cubit<QuizState> with SafeEmit<QuizState> {
         totalQuestions: quiz.questions.length,
         selectedAnswerId: _selectedAnswerId,
         remainingSeconds: _remainingSeconds,
-        isSubmitting: isSubmitting,
+        isReviewing: _isReviewing,
       ),
     );
   }

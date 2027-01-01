@@ -44,7 +44,8 @@ and risk notes.
 | `app/my-courses` | yes | yes | `GET my/courses` (live endpoint, absent from the collection) |
 | `app/notifications` | yes | yes | `GET notifications`, `POST notifications/{id}/read`, `POST notifications/mark-all-read` |
 | `shared/settings` | yes | yes | `GET settings` (contact links + `maintenance_mode`), loaded once by `AppSettingsHolder` |
-| `app/games`, `app/roboo-ai` | **no** | no | no backend evidence, do not integrate |
+| `app/roboo-ai` | yes | yes | `POST assistant/chat` (`docs/mobile-api-update-2027-01.md`) |
+| `app/games` | **no** | no | no backend evidence, do not integrate |
 
 API surfaces that exist on the backend with **no app UI at all** — these are new work, not
 integrations of an existing screen:
@@ -73,7 +74,7 @@ branch on `is_student`, not on the role name.
 - **Unverified:** the request body for a text submission. The app sends `{"content": "..."}`,
   inferred from the submission field name — the collection documents only the mcq body.
 
-`games` and `roboo-ai` have no backend; do not integrate them.
+`games` has no backend; do not integrate it.
 
 ## Status Labels
 
@@ -377,9 +378,9 @@ There are no admin folders in the current collection export. Do not invent admin
   - `reserve-click` needs a `device_id`; `DeviceIdProvider` persists a generated one in
     `CacheHelper` because the project has no device-info package.
   - Video plays from the signed HLS link of the course or the lesson; see `docs/video-player.md`.
-  - Saving a lesson for offline viewing is built in the app and waits for the backend:
-    `download_options` on each lesson and `GET lessons/{lesson_id}/download?quality=720p`. Both are
-    proposals, not live (`docs/api/offline-lessons-backend.md`).
+  - Saving a lesson for offline viewing: `download_options` on each lesson and
+    `GET lessons/{lesson_id}/download?quality=720p`, live since 2027-01-01
+    (`docs/mobile-api-update-2027-01.md`).
   - Public course detail can be integrated before protected lessons.
   - Lessons and video URLs are protected; handle auth-required errors explicitly.
   - `reserve-click` requires `device_id`.
@@ -556,7 +557,6 @@ There are no admin folders in the current collection export. Do not invent admin
 
 Do not invent endpoints for these:
 
-- `lib/features/app/roboo-ai`: no chat/AI endpoint
 - `lib/features/app/games`: no games endpoint
 - `lib/features/shared/on-boarding`: no backend endpoint needed/evidenced
 - `lib/features/shared/splash`: no backend endpoint needed/evidenced
@@ -570,9 +570,8 @@ What is left, safest first:
 
 1. My Courses everywhere (home card + screen list) — blocked on the backend
 2. Teacher app — the only completely untouched API surface
-3. Offline lessons — app ready, waiting for the backend (`docs/api/offline-lessons-backend.md`)
 
-Blocked on backend, do not attempt: `my-courses`, `games`, `roboo-ai`.
+Blocked on backend, do not attempt: `my-courses`, `games`.
 
 ## Files Commonly Reused Across Integrations
 
