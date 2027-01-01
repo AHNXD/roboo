@@ -1,3 +1,6 @@
+import 'dart:io';
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -28,4 +31,19 @@ void main() {
       expect(find.text(start), findsOneWidget);
     });
   }
+
+  test('every picture is sharp on the densest phones', () {
+    // The middle icon is up to 280 * 0.42 = 118 points wide, and phones draw up
+    // to 3.5 pixels a point. At 128 pixels it was visibly pixelated.
+    const needed = 118 * 3.5;
+    for (final page in IntroScreen.pages) {
+      for (final path in [page.icon, page.sideIcons.$1, page.sideIcons.$2]) {
+        // A PNG's width is at byte 16.
+        final width = ByteData.sublistView(
+          File(path).readAsBytesSync(),
+        ).getUint32(16);
+        expect(width, greaterThanOrEqualTo(needed), reason: path);
+      }
+    }
+  });
 }
